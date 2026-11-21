@@ -1,0 +1,35 @@
+import { z } from "zod";
+import { locales } from "@/i18n";
+
+export const characterIds = ["luna", "dante"] as const;
+export const genders = ["female", "male", "unspecified"] as const;
+
+export const characterIdSchema = z.enum(characterIds);
+export const genderSchema = z.enum(genders);
+export const localeSchema = z.enum(locales);
+
+const clockTime = z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/);
+
+export const patchMeSchema = z
+  .object({
+    displayName: z.string().trim().min(1).max(80),
+    gender: genderSchema,
+    locale: localeSchema,
+    timezone: z.string().trim().min(1).max(80),
+    birthDate: z.iso.date(),
+    birthTime: clockTime.nullable(),
+    birthTimeKnown: z.boolean(),
+    birthPlace: z.string().trim().max(200).nullable(),
+    birthLat: z.number().gte(-90).lte(90).nullable(),
+    birthLon: z.number().gte(-180).lte(180).nullable(),
+    birthTz: z.string().trim().min(1).max(80).nullable(),
+    defaultCharacter: characterIdSchema,
+    adultConfirmed: z.literal(true),
+    termsAccepted: z.literal(true),
+    marketingOptIn: z.boolean(),
+    pushTime: clockTime,
+    onboardingCompleted: z.literal(true),
+  })
+  .partial();
+
+export type PatchMeInput = z.infer<typeof patchMeSchema>;
