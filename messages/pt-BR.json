@@ -1,0 +1,28 @@
+{
+  "nav": {
+    "label": "Seções",
+    "chat": "Chat",
+    "tarot": "Tarô",
+    "dreams": "Sonhos",
+    "chart": "Mapa",
+    "profile": "Perfil"
+  },
+  "app": {
+    "brand": "Oracul",
+    "loading": "Abrindo o véu…",
+    "authError": "Não consegui abrir uma sessão. Tente de novo.",
+    "retry": "Tentar de novo",
+    "onboardingTitle": "Começar",
+    "onboardingLead": "O ritual de entrada chega no próximo passo.",
+    "chatTitle": "Chat",
+    "chatLead": "A conversa ainda está sendo preparada.",
+    "tarotTitle": "Tarô",
+    "tarotLead": "As cartas chegam em breve.",
+    "dreamsTitle": "Sonhos",
+    "dreamsLead": "O diário dos sonhos chega em breve.",
+    "chartTitle": "Mapa",
+    "chartLead": "O mapa astral chega em breve.",
+    "profileTitle": "Perfil",
+    "profileLead": "Seu perfil chega em breve."
+  }
+}

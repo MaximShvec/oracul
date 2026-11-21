@@ -1,5 +1,22 @@
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getMessages } from "next-intl/server";
+import { AppProviders } from "@/components/app/app-providers";
+import { AppShell } from "@/components/app/app-shell";
 
-export default function AppLayout({ children }: { children: ReactNode }) {
-  return children;
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
+
+export default async function AppLayout({ children }: { children: ReactNode }) {
+  const locale = await getLocale();
+  const messages = await getMessages();
+  return (
+    <NextIntlClientProvider locale={locale} messages={messages}>
+      <AppProviders>
+        <AppShell>{children}</AppShell>
+      </AppProviders>
+    </NextIntlClientProvider>
+  );
 }

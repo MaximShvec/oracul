@@ -7,7 +7,9 @@
   --color-gold: #c9a24b;
   --color-candle: #f3b562;
   --color-accent: #3fa7a3;
-  --font-serif: "Palatino Linotype", Palatino, "Times New Roman", serif;
+  --font-display: var(--font-cinzel), "Times New Roman", serif;
+  --font-serif: var(--font-cormorant), Palatino, "Times New Roman", serif;
+  --font-sans: var(--font-inter), Inter, sans-serif;
 }
 
 html {

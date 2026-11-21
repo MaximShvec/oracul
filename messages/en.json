@@ -1,0 +1,28 @@
+{
+  "nav": {
+    "label": "Sections",
+    "chat": "Chat",
+    "tarot": "Tarot",
+    "dreams": "Dreams",
+    "chart": "Chart",
+    "profile": "Profile"
+  },
+  "app": {
+    "brand": "Oracul",
+    "loading": "Opening the veil…",
+    "authError": "I couldn't open a session. Try again.",
+    "retry": "Try again",
+    "onboardingTitle": "Begin",
+    "onboardingLead": "The entrance ritual comes in the next step.",
+    "chatTitle": "Chat",
+    "chatLead": "The conversation is still being prepared.",
+    "tarotTitle": "Tarot",
+    "tarotLead": "The cards are on their way.",
+    "dreamsTitle": "Dreams",
+    "dreamsLead": "The dream journal is on its way.",
+    "chartTitle": "Chart",
+    "chartLead": "The natal chart is on its way.",
+    "profileTitle": "Profile",
+    "profileLead": "Your profile is on its way."
+  }
+}
