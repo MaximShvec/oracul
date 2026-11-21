@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+coverage/
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+assets-out/
+assets-src/**/*.mp4
+assets-src/**/*.mov
+scripts/**/out/
