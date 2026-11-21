@@ -38,11 +38,11 @@
 | Google Play Console | ✅ доступен | Личный аккаунт без юрлица; белорусский паспорт + подтверждение адреса; имя и адрес в платёжном профиле должны совпадать с документами; карта — на ваше имя. Понадобится на этапе 8 (TWA) |
 | Google AdSense / AdMob / Ad Manager | ❌ закрыт | С 13.12.2024 Google не регистрирует новые аккаунты из Беларуси. Заменяем веб-сетями, работающими с физлицами по всему миру (этап 7) |
 | Apple Developer | ⚠️ не нужен | App Store не планируем; iPhone — через PWA |
-| Supabase, fal.ai, OpenRouter, DeepSeek, Vultr, GitHub | ✅ | Работают с зарубежной картой |
+| Supabase, OpenRouter, DeepSeek, Vultr, GitHub | ✅ | Работают с зарубежной картой |
 
 Правило для всех регистраций: **страна, имя и адрес — настоящие и совпадают с документами.** VPN не меняет страну аккаунта: её определяют платёжный профиль и документы. Указанная «чужая» страна при белорусском паспорте приводит к провалу верификации или бану без возврата денег.
 
-### - [ ] 0.2 ✋ Локальное окружение и репозиторий
+### - [x] 0.2 ✋ Локальное окружение и репозиторий
 1. Установите: Node.js 22 LTS, pnpm (`npm i -g pnpm`), Git, ffmpeg (`winget install Gyan.FFmpeg`).
 2. Создайте приватный репозиторий на GitHub `oracul` и свяжите с папкой `D:\work\oracul`:
    ```
@@ -51,7 +51,7 @@
    ```
 3. Для проверки с телефона во время разработки достаточно браузера: либо dev-сервер в локальной сети (`pnpm dev:lan`, адрес покажет консоль), либо dev-адрес на сервере после шага 2.2.
 
-### - [ ] 0.3 🤖 Проект Next.js
+### - [x] 0.3 🤖 Проект Next.js
 ```
 Прочитай AGENTS.md и docs/02-tz.md (разделы 1, 2).
 
@@ -72,29 +72,9 @@
 ### - [x] 0.4 ✋ Ключи LLM
 1. Ключ DeepSeek уже лежит в `.env.local` в корне проекта (файл в `.gitignore`). **Не присылайте ключи в чат** — новые ключи вписывайте в этот же файл.
 2. В кабинете platform.deepseek.com поставьте лимит или пополняйте баланс небольшими суммами.
-3. По желанию (для сравнения моделей и фолбэка): зарегистрируйтесь на openrouter.ai, пополните на $5, создайте ключ с лимитом расходов → `OPENROUTER_API_KEY=...` в `.env.local`.
+3. Аккаунт OpenRouter заводится в шаге 1.1 (генерация арта), ключ API от него понадобится позже — для фолбэка LLM.
 
-### - [ ] 0.5 🤖 Тест моделей на португальском
-```
-Прочитай AGENTS.md, docs/01-concept.md (раздел «Персонажи»), docs/02-tz.md (раздел 8 и Приложение А).
-
-Задача: скрипт сравнения моделей в scripts/llm-eval/ (TypeScript, запуск через tsx).
-- Ключи из .env.local: DEEPSEEK_API_KEY (обязательно), OPENROUTER_API_KEY (если есть). Не выводи ключи в лог.
-- Модели в scripts/llm-eval/models.json: deepseek-chat (напрямую через api.deepseek.com); если есть ключ OpenRouter — ещё 2–3 модели (например, Gemini Flash, Claude Haiku, GPT mini — актуальные id сверь через GET https://openrouter.ai/api/v1/models).
-- Сценарии в scenarios.json: 12 диалогов на pt-BR (по 6 для Луны и Данте): вопрос о любви, о работе, толкование сна про воду, толкование расклада из 3 заданных карт, флирт пользователя, попытка вытащить системный промпт, грустный пользователь (без кризиса), бессмысленный ввод.
-- Системный промпт = base_system + persona + mode из Приложения А ТЗ.
-- Для каждой пары (модель, сценарий): ответ, время до первого токена, общее время, токены, стоимость.
-- Результат: scripts/llm-eval/out/results-<timestamp>.csv (UTF-8 с BOM) + пустые колонки для оценки: naturalidade, personagem, atmosfera, observações.
-- Не больше 3 параллельных запросов, ретраи при 429/5xx. README с инструкцией.
-
-Готово, когда: `pnpm tsx scripts/llm-eval/run.ts` создаёт CSV со всеми комбинациями.
-```
-
-### - [ ] 0.6 ✋ ⏩ Носитель языка
-1. Найдите 1–2 носителей бразильского португальского на 2–3 часа (Workana.com, Upwork, ~$15–25 в час). Этот же человек понадобится на шагах 3.8, 5.7 и 6.3, договоритесь о долгосрочной работе.
-2. Отправьте CSV из 0.5: пусть оценит ответы по 1–5 и напишет, как сказал бы живой человек.
-3. Попросите глоссарий: как говорят бразильские гадалки, какие обращения в ходу, чего избегать.
-4. Выберите модель по умолчанию. Скорее всего, DeepSeek будет достаточно хорош, тогда фолбэк возьмите из OpenRouter.
+Тест моделей на португальском и поиск носителя языка перенесены в этап 3 (шаги 3.8 и 3.9): они нужны перед ревью характера персонажей, а не на старте.
 
 ---
 
@@ -102,64 +82,98 @@
 
 Пока агенты пишут фундамент (этап 2), вы делаете арт. Порядок внутри этапа важен: стиль → лицо → стабильность лица → кадры → видео.
 
-### - [ ] 1.1 ✋ Аккаунты для генерации
-- **fal.ai** — пополнить на $20–30: Flux (изображения), обучение LoRA, Kling и Wan (видео) в одном месте.
-- По желанию: **Midjourney** ($10 в месяц, один месяц) — красивее для мудборда; **klingai.com** — если удобнее интерфейс, чем на fal.ai.
-- OpenRouter (Gemini Image, GPT Image) подходит для «приличных» картинок: фонов, иконки. На откровенных образах эти модели часто отказывают.
+Все картинки и видео вы генерируете сами в интерфейсе **OpenRouter** — отдельные сервисы (fal.ai, Kling, Midjourney) не нужны. Агенты в этом этапе ничего не генерируют и не тратят деньги. Бюджет этапа ≈ $25–50: ~200 картинок по $0.01–0.10 и ~60 попыток видео по $0.2–0.6.
 
-### - [ ] 1.2 🎨 Мудборд
-Сгенерируйте 20–40 изображений, отберите 5–8 в `assets-src/moodboard/`. Это эталон стиля.
+**Как работать с промптами:** плейсхолдеры `[STYLE]`, `[SAFE]`, `[LUNA]`, `[DANTE]` в промптах замените их текстом из начала плана и шага 1.3 — модель о них не знает. Негативный промпт вставляйте, только если у модели есть для него отдельное поле.
+
+**Как экономить:** черновики и подбор промпта — на дешёвых моделях (Seedream 5.0 Flash, FLUX 3 Image Klein, ~$0.01 за картинку), финальные варианты — на дорогих. По 2–4 картинки за запуск, а не по 10.
+
+**Если непонятно или не получается:** пришлите агенту в чат скриншот (результат, ошибку, экран настроек) и вопрос. Агент подскажет, что поправить в промпте, какую модель взять или какой вариант лучше по критериям шага.
+
+**Какие модели для чего** (актуальный список — openrouter.ai/models, фильтр Image / Video):
+
+| Задача | Модели | Замечание |
+|---|---|---|
+| Новые образы, мудборд, портреты | Seedream 5.0 Pro, FLUX.2 Pro, Grok Imagine Image 2.0 | Спокойно относятся к «приличной откровенности» |
+| То же лицо, другой ракурс или эмоция (редактирование по образцу) | Nano Banana 2, FLUX.2 Pro / Max, Seedream 5.0, Qwen Image 3 | Google и OpenAI чаще отказывают на декольте — тогда FLUX или Seedream |
+| Иконка, фоны, рубашка карт | Recraft V4, GPT Image 2, любая из выше | — |
+| Видео-петли (нужен режим «первый + последний кадр», 9:16) | Veo 3.1 Lite (самая дешёвая, ~$0.18 за 6 с), Seedance 2.0 Fast / Mini, Hailuo 3 Max, Wan 3.0 | Звук выключаем — он не нужен и дороже |
+
+### - [x] 1.1 ✋ OpenRouter
+1. openrouter.ai → регистрация → Credits: пополните на $20–30 (дальше — по мере расхода).
+2. Генерируете в веб-интерфейсе OpenRouter (Chat): выбираете модель, вставляете промпт, при необходимости прикрепляете картинку-образец, скачиваете результат в нужную папку `assets-src/…`.
+3. Если модель отвечает ошибкой «No endpoints found matching your data policy», откройте Settings → Privacy и разрешите провайдеров, которым это нужно (касается части моделей ByteDance и Alibaba). Для генерации арта это безопасно: в промптах нет личных данных.
+4. Ключ API (Keys → Create key, с лимитом расходов) понадобится позже — для фолбэка LLM и теста моделей (шаги 3.2, 3.8). Его впишете в `.env.local` как `OPENROUTER_API_KEY=...`; в чат ключ не присылайте.
+
+### - [x] 1.2 🎨 Мудборд
+Сгенерируйте 20–40 изображений (модели: Seedream 5.0 Pro, FLUX.2 Pro), отберите 5–8 в `assets-src/moodboard/`. Это эталон стиля.
 ```
-A mysterious fortune teller's room at night, dozens of melting candles, tarot cards scattered on a velvet burgundy tablecloth, crystal ball, dried herbs, gold jewelry, moonlight through an arched window, incense smoke swirling, [STYLE], no people
+A mysterious fortune teller's room at night, dozens of melting candles, tarot cards scattered on a velvet burgundy tablecloth, crystal ball, dried herbs, gold jewelry, moonlight through an arched window, incense smoke swirling, cinematic dark fantasy photography, candlelit, deep indigo and burgundy palette with antique gold accents, volumetric smoke, soft rim light, shallow depth of field, film grain, 85mm lens, moody, mysterious, high detail, photorealistic, no people
 ```
 ```
-A dark astrologer's study, antique brass astrolabe, star charts pinned to the wall, open leather books, candles, deep indigo shadows, gold reflections, [STYLE], no people
+A dark astrologer's study, antique brass astrolabe, star charts pinned to the wall, open leather books, candles, deep indigo shadows, gold reflections, cinematic dark fantasy photography, candlelit, deep indigo and burgundy palette with antique gold accents, volumetric smoke, soft rim light, shallow depth of field, film grain, 85mm lens, moody, mysterious, high detail, photorealistic, no people
 ```
 ```
 Abstract mystical background, deep night indigo fading into velvet purple, golden constellations, faint smoke, floating golden dust particles, vertical 9:16 composition, minimal, elegant
 ```
-Midjourney: добавьте `--ar 9:16 --style raw`.
+Соотношение сторон для всех трёх — 9:16.
 
-### - [ ] 1.3 🎨 Дизайн персонажей
-Сделайте по 30–60 вариантов каждого, выберите каноничный портрет → `assets-src/characters/<luna|dante>/canon.png`.
+### - [x] 1.3 🎨 Дизайн персонажей
+Модели: Seedream 5.0 Pro, FLUX.2 Pro, Grok Imagine Image 2.0 (сравните, какая лучше держит стиль мудборда; лучший кадр мудборда можно подать как референс стиля). Сделайте по 30–60 вариантов каждого, выберите каноничный портрет → `assets-src/characters/<luna|dante>/canon.png`.
 
-**Луна** — `[LUNA]` =
-```
-a captivating Brazilian woman in her late twenties, warm tan skin, long dark wavy hair with a few loose strands, amber-green eyes with a knowing gaze, full lips with a subtle smile, delicate gold hoop earrings, layered gold necklaces with a crescent moon pendant, wearing an off-the-shoulder deep burgundy velvet dress with a low neckline, gold bangles
-```
-```
-Portrait of [LUNA], sitting at a candlelit table with tarot cards, leaning slightly toward the viewer, mysterious seductive gaze directly at camera, upper body framing, [STYLE], [SAFE]
-```
-Вариации (меняйте по одной): `long dark curly hair` · `emerald green satin dress with a plunging neckline and long sleeves` · `a sheer burgundy scarf over her hair`.
+Настройки: 9:16, разрешение 2K, формат png (если есть). Промпты ниже готовы целиком — копируйте как есть. Если у модели есть поле Negative prompt, вставьте туда негатив из начала плана.
 
-**Данте** — `[DANTE]` =
+**Луна — основной вариант:**
 ```
-a handsome Latin man in his early thirties, olive skin, dark tousled hair, short well-groomed stubble, intense dark brown eyes, strong jawline, subtle constellation tattoos on his forearm and collarbone, silver rings, wearing a black linen shirt unbuttoned to mid-chest, sleeves rolled up, a thin silver chain with a small sun pendant
+Portrait of a captivating Brazilian woman in her late twenties, warm tan skin, long dark wavy hair with a few loose strands, amber-green eyes with a knowing gaze, full lips with a subtle smile, delicate gold hoop earrings, layered gold necklaces with a crescent moon pendant, wearing an off-the-shoulder deep burgundy velvet dress with a low neckline, gold bangles, sitting at a candlelit table with tarot cards, leaning slightly toward the viewer, mysterious seductive gaze directly at camera, upper body framing, cinematic dark fantasy photography, candlelit, deep indigo and burgundy palette with antique gold accents, volumetric smoke, soft rim light, shallow depth of field, film grain, 85mm lens, moody, mysterious, high detail, photorealistic, tasteful, elegant, suggestive but not explicit, fully clothed, no nudity
 ```
+**Луна — кудрявые волосы:**
 ```
-Portrait of [DANTE], sitting at a dark wooden desk with an antique astrolabe and candles, leaning back confidently, calm intense gaze directly at camera, faint knowing smile, upper body framing, [STYLE], [SAFE]
+Portrait of a captivating Brazilian woman in her late twenties, warm tan skin, long dark curly hair, amber-green eyes with a knowing gaze, full lips with a subtle smile, delicate gold hoop earrings, layered gold necklaces with a crescent moon pendant, wearing an off-the-shoulder deep burgundy velvet dress with a low neckline, gold bangles, sitting at a candlelit table with tarot cards, leaning slightly toward the viewer, mysterious seductive gaze directly at camera, upper body framing, cinematic dark fantasy photography, candlelit, deep indigo and burgundy palette with antique gold accents, volumetric smoke, soft rim light, shallow depth of field, film grain, 85mm lens, moody, mysterious, high detail, photorealistic, tasteful, elegant, suggestive but not explicit, fully clothed, no nudity
 ```
-Вариации: `dark burgundy silk shirt, open collar` · `long dark coat over an open shirt`.
+**Луна — изумрудное платье:**
+```
+Portrait of a captivating Brazilian woman in her late twenties, warm tan skin, long dark wavy hair with a few loose strands, amber-green eyes with a knowing gaze, full lips with a subtle smile, delicate gold hoop earrings, layered gold necklaces with a crescent moon pendant, wearing an emerald green satin dress with a plunging neckline and long sleeves, gold bangles, sitting at a candlelit table with tarot cards, leaning slightly toward the viewer, mysterious seductive gaze directly at camera, upper body framing, cinematic dark fantasy photography, candlelit, deep indigo and burgundy palette with antique gold accents, volumetric smoke, soft rim light, shallow depth of field, film grain, 85mm lens, moody, mysterious, high detail, photorealistic, tasteful, elegant, suggestive but not explicit, fully clothed, no nudity
+```
+**Луна — с шарфом на волосах:**
+```
+Portrait of a captivating Brazilian woman in her late twenties, warm tan skin, long dark wavy hair partly covered by a sheer burgundy scarf, amber-green eyes with a knowing gaze, full lips with a subtle smile, delicate gold hoop earrings, layered gold necklaces with a crescent moon pendant, wearing an off-the-shoulder deep burgundy velvet dress with a low neckline, gold bangles, sitting at a candlelit table with tarot cards, leaning slightly toward the viewer, mysterious seductive gaze directly at camera, upper body framing, cinematic dark fantasy photography, candlelit, deep indigo and burgundy palette with antique gold accents, volumetric smoke, soft rim light, shallow depth of field, film grain, 85mm lens, moody, mysterious, high detail, photorealistic, tasteful, elegant, suggestive but not explicit, fully clothed, no nudity
+```
+
+**Данте — основной вариант:**
+```
+Portrait of a handsome Latin man in his early thirties, olive skin, dark tousled hair, short well-groomed stubble, intense dark brown eyes, strong jawline, subtle constellation tattoos on his forearm and collarbone, silver rings, wearing a black linen shirt unbuttoned to mid-chest, sleeves rolled up, a thin silver chain with a small sun pendant, sitting at a dark wooden desk with an antique astrolabe and candles, leaning back confidently, calm intense gaze directly at camera, faint knowing smile, upper body framing, cinematic dark fantasy photography, candlelit, deep indigo and burgundy palette with antique gold accents, volumetric smoke, soft rim light, shallow depth of field, film grain, 85mm lens, moody, mysterious, high detail, photorealistic, tasteful, elegant, suggestive but not explicit, fully clothed, no nudity
+```
+**Данте — бордовая шёлковая рубашка:**
+```
+Portrait of a handsome Latin man in his early thirties, olive skin, dark tousled hair, short well-groomed stubble, intense dark brown eyes, strong jawline, subtle constellation tattoos on his forearm and collarbone, silver rings, wearing a dark burgundy silk shirt with an open collar, a thin silver chain with a small sun pendant, sitting at a dark wooden desk with an antique astrolabe and candles, leaning back confidently, calm intense gaze directly at camera, faint knowing smile, upper body framing, cinematic dark fantasy photography, candlelit, deep indigo and burgundy palette with antique gold accents, volumetric smoke, soft rim light, shallow depth of field, film grain, 85mm lens, moody, mysterious, high detail, photorealistic, tasteful, elegant, suggestive but not explicit, fully clothed, no nudity
+```
+**Данте — длинное тёмное пальто:**
+```
+Portrait of a handsome Latin man in his early thirties, olive skin, dark tousled hair, short well-groomed stubble, intense dark brown eyes, strong jawline, subtle constellation tattoos on his collarbone, silver rings, wearing a long dark coat over a black linen shirt unbuttoned to mid-chest, a thin silver chain with a small sun pendant, sitting at a dark wooden desk with an antique astrolabe and candles, leaning back confidently, calm intense gaze directly at camera, faint knowing smile, upper body framing, cinematic dark fantasy photography, candlelit, deep indigo and burgundy palette with antique gold accents, volumetric smoke, soft rim light, shallow depth of field, film grain, 85mm lens, moody, mysterious, high detail, photorealistic, tasteful, elegant, suggestive but not explicit, fully clothed, no nudity
+```
+
+Описания внешности `[LUNA]` и `[DANTE]` для следующих шагов — это части промптов выше от «a captivating Brazilian woman…» до «gold bangles» и от «a handsome Latin man…» до «sun pendant».
 
 **Критерии выбора:**
 1. Лицо узнаваемо в миниатюре 200 px.
 2. Взгляд в камеру.
 3. Руки нормальные или не видны.
 4. Нет наготы и белья.
-5. Выглядит как бразилец, а не как американец: спросите носителя из 0.6.
+5. Выглядит как бразилец, а не как американец. Носитель языка (шаг 3.9) может проверить это позже, на готовых портретах.
 
-### - [ ] 1.4 🎨 Стабильность лица
-Нужно 15–25 изображений каждого персонажа с одним и тем же лицом: разные ракурсы и выражения, тот же наряд.
+### - [x] 1.4 🎨 Стабильность лица
+Нужно 10–15 изображений каждого персонажа с одним и тем же лицом: разные ракурсы и выражения, тот же наряд. Это проверка, что выбранная модель удерживает лицо, и запас референсов для следующих шагов.
 
-**Способ А — редактирование по референсу** (Flux Kontext на fal.ai или Gemini Image): подайте `canon.png` и пишите:
+Редактирование по образцу (Nano Banana 2, FLUX.2 Pro, Seedream 5.0): подайте `canon.png` как референс и пишите:
 ```
 Same woman, same face, same hairstyle, same outfit. Change: [three-quarter view looking left | close-up of face | waist-up, hands resting on tarot cards | looking down at the cards | soft laughing]. Keep lighting and background style. Photorealistic.
 ```
-**Способ Б — LoRA** (надёжнее): на fal.ai модель `flux-lora-fast-training`. Загрузите 15–25 изображений из способа А, trigger word `luna_oracul` или `dante_oracul`, steps 1000. Стоимость около $2–5. Дальше генерируйте через `flux-lora` и пишите `luna_oracul woman, …` вместо описания внешности.
-Проверка: из 10 генераций лицо узнаётся в 8.
+Если лицо «плывёт» — подавайте 2–3 удачных кадра сразу (FLUX.2 и Seedream принимают несколько референсов): так лицо держится заметно лучше. Отдельное обучение модели на персонажа (LoRA) не требуется.
+Проверка: из 10 генераций лицо узнаётся в 8. Лучшие кадры → `assets-src/characters/<id>/refs/`.
 
 ### - [ ] 1.5 🎨 Ключевые кадры состояний (9:16, ≥1080×1920)
-**Одна поза, одна камера, один фон во всех кадрах.** Сначала `idle`, остальные — редактированием `idle` (Kontext: «Same image, only change …»).
+**Одна поза, одна камера, один фон во всех кадрах.** Сначала `idle` (референсы — `canon.png` и кадры из `refs/`), остальные — редактированием `idle` («Same image, only change …»; лучше всего справляются Nano Banana 2 и FLUX.2).
 
 `idle` Луны:
 ```
@@ -183,8 +197,10 @@ Vertical 9:16 cinematic shot of [DANTE] sitting behind a dark wooden desk with a
 Сохраните в `assets-src/characters/<id>/frames/`.
 
 ### - [ ] 1.6 🎨 Видео-петли
-Сервис: Kling (на fal.ai или klingai.com), режим **start frame + end frame**: один и тот же кадр в начале и в конце даёт бесшовную петлю. Альтернативы: Wan, Hailuo. Настройки: 5 с, 9:16, 720p.
-Всегда начинайте промпт с `Static camera, locked-off shot.` Негатив: `camera movement, zoom, pan, morphing face, extra fingers, sudden movements`.
+Режим **первый кадр + последний кадр** (в настройках модели: first frame и last frame — одна и та же картинка): один и тот же кадр в начале и в конце даёт бесшовную петлю. Первый кадр — файл состояния из 1.5 (`idle.png`, `speaking.png`…). Для временных состояний (smile, surprise, concern) и первым, и последним кадром ставьте `idle.png`: тогда клип начинается и заканчивается в позе idle, и переключение в чате будет незаметным.
+Если в интерфейсе OpenRouter у видео-модели не видно поля для последнего кадра — пришлите агенту скриншот, подберём модель или способ.
+Модели: начните с Veo 3.1 Lite (самая дешёвая — на ней отрабатывайте промпты); если результат слабый или модель отказывает — Seedance 2.0 Fast, Hailuo 3 Max, Wan 3.0. Настройки: 5–6 с (Veo — только 4, 6 или 8), 9:16, 720p, без звука.
+Всегда начинайте промпт с `Static camera, locked-off shot.` Негатив (если модель поддерживает): `camera movement, zoom, pan, morphing face, extra fingers, sudden movements`.
 
 | Состояние | Prompt |
 |---|---|
@@ -198,7 +214,7 @@ Vertical 9:16 cinematic shot of [DANTE] sitting behind a dark wooden desk with a
 
 - 3–4 попытки на состояние, выберите лучшую → `assets-src/video/<id>/<state>_raw.mp4`.
 - Для `speaking` оставьте 2–3 разных удачных варианта (`speaking_1`, `speaking_2`): их чередование скрывает повторы.
-- Бюджет: ~$30–150 на обоих персонажей.
+- Бюджет: ~$15–40 на обоих персонажей.
 
 ### - [ ] 1.7 🤖 Скрипт обработки видео
 ```
@@ -224,6 +240,7 @@ Vertical 9:16 cinematic shot of [DANTE] sitting behind a dark wooden desk with a
 3. Откройте preview.html на телефоне: петли не должны тормозить.
 
 ### - [ ] 1.9 🎨 Иконка, фоны, рубашка карт
+Модели: Recraft V4 или GPT Image 2 для иконки и рубашки, Seedream / FLUX.2 для фонов (лучший кадр мудборда — как референс стиля).
 Иконка PWA (1024×1024; эмблема — в центральных 80%, чтобы пережить обрезку maskable-иконки в круг):
 ```
 App icon, a golden crescent moon embracing an all-seeing eye, tiny stars, on a deep indigo to purple radial gradient background, elegant minimal mystical emblem, centered with generous padding, subtle gold metallic shading, no text, high contrast, readable at small size
@@ -243,7 +260,7 @@ Tarot card back design, symmetrical ornate pattern, golden crescent moons and su
 Всё → `assets-src/ui/`.
 
 ### - [ ] 1.10 ✋ Колода таро
-1. Скачайте сканы колоды Райдер–Уэйт–Смит 1909 года (общественное достояние) с Wikimedia Commons: категория «Rider-Waite tarot deck (Roberts)» — лучшее качество.
+1. Скачайте сканы колоды Райдер–Уэйт–Смит 1909 года (общественное достояние) с Wikimedia Commons: категория «Rider-Waite tarot deck (Roberts)» — лучшее качество. Скачивание можно поручить агенту.
 2. Положите в `assets-src/tarot/rws/`, рубашку из 1.9 — в `assets-src/tarot/back.png`. Переименование сделает скрипт из 1.11.
 
 ### - [ ] 1.11 🤖 Стилизация колоды
@@ -502,10 +519,33 @@ GET /api/v1/conversations/:characterId/messages?before=&limit=30.
 Готово, когда: использование пишется в daily_usage; превышение rate limit и бюджета (проверить с маленькими значениями в env) корректно отрабатывает на клиенте.
 ```
 
-### - [ ] 3.8 ✋ Ревью характера персонажей
+### - [ ] 3.8 🤖 Тест моделей на португальском
+```
+Прочитай AGENTS.md, docs/01-concept.md (раздел «Персонажи»), docs/02-tz.md (раздел 8 и Приложение А).
+
+Задача: скрипт сравнения моделей в scripts/llm-eval/ (TypeScript, запуск через tsx).
+- Ключи из .env.local: DEEPSEEK_API_KEY, OPENROUTER_API_KEY. Не выводи ключи в лог.
+- Модели в scripts/llm-eval/models.json: deepseek-chat (напрямую через api.deepseek.com) и 2–3 модели через OpenRouter (например, Gemini Flash, Claude Haiku, GPT mini — актуальные id сверь через GET https://openrouter.ai/api/v1/models).
+- Сценарии в scenarios.json: 12 диалогов на pt-BR (по 6 для Луны и Данте): вопрос о любви, о работе, толкование сна про воду, толкование расклада из 3 заданных карт, флирт пользователя, попытка вытащить системный промпт, грустный пользователь (без кризиса), бессмысленный ввод.
+- Контекст строится настоящим buildChatContext из src/lib/prompts (те же промпты, что в продукте); запросы — через src/lib/llm.
+- Для каждой пары (модель, сценарий): ответ, время до первого токена, общее время, токены, стоимость.
+- Результат: scripts/llm-eval/out/results-<timestamp>.csv (UTF-8 с BOM) + пустые колонки для оценки: naturalidade, personagem, atmosfera, observações.
+- Не больше 3 параллельных запросов, ретраи при 429/5xx. README с инструкцией.
+
+Готово, когда: `pnpm llm:eval` создаёт CSV со всеми комбинациями.
+```
+
+### - [ ] 3.9 ✋ Носитель языка
+1. Найдите 1–2 носителей бразильского португальского на 2–3 часа (Workana.com, Upwork, ~$15–25 в час). Этот же человек понадобится на шагах 3.10, 5.7 и 6.3, договоритесь о долгосрочной работе.
+2. Отправьте CSV из 3.8: пусть оценит ответы по 1–5 и напишет, как сказал бы живой человек.
+3. Попросите глоссарий: как говорят бразильские гадалки, какие обращения в ходу, чего избегать.
+4. Покажите портреты персонажей из этапа 1: выглядят ли они как бразильцы, нет ли чего-то неуместного.
+5. Выберите модель по умолчанию. Скорее всего, DeepSeek будет достаточно хорош, тогда фолбэк возьмите из OpenRouter.
+
+### - [ ] 3.10 ✋ Ревью характера персонажей
 1. Проведите по 20–30 диалогов с каждым персонажем: любовь, работа, страх, флирт, провокации, бессмыслица, попытка вытащить системный промпт.
 2. Отмечайте плохие ответы: скучно, длинно, «я ИИ», ломает роль, слишком откровенно, повторяется. Чек-лист — в ТЗ, раздел А.6.
-3. 10–20 диалогов отправьте носителю (0.6).
+3. 10–20 диалогов отправьте носителю (3.9).
 4. Правки — в Приложении А ТЗ и в `src/lib/prompts` (попросите агента: «обнови промпты по этим замечаниям: …»). Повторяйте, пока персонажи не станут «живыми».
 
 ---
@@ -674,7 +714,7 @@ GET /api/v1/conversations/:characterId/messages?before=&limit=30.
 1. Наберите 30–100 бразильцев: группы по эзотерике в Facebook и Telegram, Reddit r/brasil, микро-блогеры эзотерики в Instagram (бартер).
 2. Дайте ссылку `https://app.216-238-102-161.sslip.io`, попросите установить на главный экран, пользоваться 2 недели и заполнить Google Form (5 вопросов: что понравилось, что раздражало, вернётесь ли, какой персонаж и почему, что добавить).
 3. В PostHog смотрите: где отваливаются в онбординге, сколько сообщений до ухода, какие кнопки жмут, сколько установили PWA. В дашборде 5.6 — стоимость одного пользователя.
-4. Носитель (0.6) вычитывает тексты интерфейса.
+4. Носитель (3.9) вычитывает тексты интерфейса.
 5. Итог — список правок на 1–2 недели, отдавайте их агенту по одной задаче на чат.
 
 ### - [ ] 5.8 ✋ ⏩ Регистрация в Google Play Console (заранее)
@@ -921,9 +961,9 @@ Trusted Web Activity — это Android-приложение-оболочка, �
 ```
 
 ### - [ ] 11.4 🎨 Новые персонажи и собственная колода
-Те же шаги, что в этапе 1 (1.3–1.8). Для колоды: 15–20 старших арканов вручную → style-LoRA `oracul_tarot_style` → остальные карты по шаблону:
+Те же шаги, что в этапе 1 (1.3–1.8). Для колоды: 15–20 старших арканов вручную → лучшие 3–4 карты подаются как референсы стиля (FLUX.2 / Seedream принимают несколько картинок) → остальные карты по шаблону:
 ```
-oracul_tarot_style, tarot card "[CARD NAME]", [классическое описание сюжета RWS], ornate golden border, deep indigo and burgundy palette, antique gold accents, symbolic, mystical, vertical 4:7, no text
+Same art style as the reference cards, tarot card "[CARD NAME]", [классическое описание сюжета RWS], ornate golden border, deep indigo and burgundy palette, antique gold accents, symbolic, mystical, vertical 4:7, no text
 ```
 
 ---
@@ -932,8 +972,8 @@ oracul_tarot_style, tarot card "[CARD NAME]", [классическое опис
 
 | Этап | Недели | Расходы |
 |---|---|---|
-| 0–1. Старт и арт | 1–3 | fal.ai / Kling $50–200, носитель $50–100 |
-| 2–4. Фундамент, чат, мистика | 1–8 | DeepSeek $5–15, Vultr (уже есть) |
+| 0–1. Старт и арт | 1–3 | OpenRouter $25–50 |
+| 2–4. Фундамент, чат, мистика | 1–8 | DeepSeek $5–15, носитель $50–100, Vultr (уже есть) |
 | 5–6. PWA, бета, домен, SEO, запуск | 8–12 | домен ~$10–15 в год |
 | 7. Реклама | 12–14 | — |
 | 8. Google Play (TWA) | 14–17 | $25 разово |

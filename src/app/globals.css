@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: #0e0b1f;
+  --color-velvet: #2a1745;
+  --color-bordeaux: #5a1424;
+  --color-gold: #c9a24b;
+  --color-candle: #f3b562;
+  --color-accent: #3fa7a3;
+  --font-serif: "Palatino Linotype", Palatino, "Times New Roman", serif;
+}
+
+html {
+  color-scheme: dark;
+}
