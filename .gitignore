@@ -13,3 +13,4 @@ assets-out/
 assets-src/**/*.mp4
 assets-src/**/*.mov
 scripts/**/out/
+tmp/

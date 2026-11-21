@@ -1,0 +1,15 @@
+node_modules
+.next
+.git
+.github
+coverage
+docs
+assets-src
+assets-out
+tmp
+*.md
+.env
+.env.*
+!.env.example
+*.log
+*.tsbuildinfo
