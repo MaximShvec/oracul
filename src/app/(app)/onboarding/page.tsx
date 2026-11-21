@@ -1,5 +1,7 @@
-import { FramePage } from "@/components/app/frame-page";
+"use client";
+
+import { OnboardingFlow } from "@/components/onboarding/onboarding-flow";
 
 export default function OnboardingPage() {
-  return <FramePage page="onboarding" />;
+  return <OnboardingFlow />;
 }

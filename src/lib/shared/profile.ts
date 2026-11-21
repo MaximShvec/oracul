@@ -6,6 +6,8 @@ export const genders = ["female", "male", "unspecified"] as const;
 
 export const characterIdSchema = z.enum(characterIds);
 export const genderSchema = z.enum(genders);
+export type CharacterId = z.infer<typeof characterIdSchema>;
+export type Gender = z.infer<typeof genderSchema>;
 export const localeSchema = z.enum(locales);
 
 const clockTime = z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/);

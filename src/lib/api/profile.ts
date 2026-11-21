@@ -2,7 +2,7 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
-import type { PatchMeInput } from "@/lib/shared";
+import { sunSign, type PatchMeInput, type SunSign } from "@/lib/shared";
 
 type ProfileRow = typeof profiles.$inferSelect;
 
@@ -24,6 +24,7 @@ export type ProfileDto = {
   termsAcceptedAt: string | null;
   marketingOptIn: boolean;
   onboardingCompleted: boolean;
+  sunSign: SunSign | null;
   pushTime: string;
   createdAt: string;
   updatedAt: string;
@@ -52,6 +53,7 @@ export function toProfileDto(row: ProfileRow): ProfileDto {
     termsAcceptedAt: iso(row.termsAcceptedAt),
     marketingOptIn: row.marketingOptIn,
     onboardingCompleted: row.onboardingCompleted,
+    sunSign: sunSign(row.birthDate),
     pushTime: row.pushTime,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),

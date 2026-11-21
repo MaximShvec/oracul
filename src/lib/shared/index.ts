@@ -10,4 +10,6 @@ export {
   localeSchema,
   patchMeSchema,
 } from "./profile";
-export type { PatchMeInput } from "./profile";
+export type { CharacterId, Gender, PatchMeInput } from "./profile";
+export { sunSign, sunSigns } from "./sun-sign";
+export type { SunSign } from "./sun-sign";
