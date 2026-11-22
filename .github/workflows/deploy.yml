@@ -14,7 +14,22 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
   deploy:
+    needs: check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -50,32 +65,17 @@ jobs:
 
       - name: Trigger Coolify
         env:
-          COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
-          COOLIFY_WEBHOOK_WEB: ${{ secrets.COOLIFY_WEBHOOK_WEB }}
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
         run: |
-          if [ -z "${COOLIFY_WEBHOOK_WEB}" ] || [ -z "${COOLIFY_API_TOKEN}" ]; then
-            echo "Секреты Coolify ещё не заданы: образ опубликован, webhook пропущен."
+          if [ -z "${DEPLOY_SSH_KEY}" ]; then
+            echo "DEPLOY_SSH_KEY не задан: образ опубликован, деплой в Coolify пропущен."
             exit 0
           fi
 
-          # Панель Coolify слушает только 127.0.0.1:8000. С раннера GitHub до неё
-          # не достучаться, порт 8000 открывать нельзя. Если задан ключ — curl
-          # выполняется на самом сервере. Иначе пробуем URL как есть.
-          if [ -n "${DEPLOY_SSH_KEY}" ]; then
-            install -d -m 700 ~/.ssh
-            printf '%s\n' "${DEPLOY_SSH_KEY}" > ~/.ssh/oracul_deploy
-            chmod 600 ~/.ssh/oracul_deploy
-            ssh -i ~/.ssh/oracul_deploy \
-              -o BatchMode=yes \
-              -o StrictHostKeyChecking=accept-new \
-              root@216.238.102.161 \
-              "curl --fail-with-body --silent --show-error --request GET --header \"Authorization: Bearer ${COOLIFY_API_TOKEN}\" --header \"Accept: application/json\" \"${COOLIFY_WEBHOOK_WEB}\""
-            exit 0
-          fi
-
-          curl --fail-with-body --silent --show-error \
-            --request GET \
-            --header "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
-            --header "Accept: application/json" \
-            "${COOLIFY_WEBHOOK_WEB}"
+          # Панель Coolify слушает только 127.0.0.1:8000. Ключ ограничен на сервере
+          # (restrict,command=...) и умеет запускать один скрипт: deploy oracul-web.
+          install -d -m 700 ~/.ssh
+          printf '%s
+' "${DEPLOY_SSH_KEY}" > ~/.ssh/oracul_deploy
+          chmod 600 ~/.ssh/oracul_deploy
+          ssh -i ~/.ssh/oracul_deploy             -o IdentitiesOnly=yes             -o BatchMode=yes             -o StrictHostKeyChecking=accept-new             oracul-deploy@216.238.102.161
