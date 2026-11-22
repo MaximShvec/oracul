@@ -9,7 +9,7 @@ ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 RUN corepack enable && corepack prepare pnpm@12.8.1 --activate
 
 FROM base AS deps
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 # hoisted: standalone-трейс Next теряет пакеты в симлинках pnpm.
 RUN printf 'node-linker=hoisted\n' > .npmrc \
   && pnpm install --frozen-lockfile
