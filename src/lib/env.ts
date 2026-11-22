@@ -10,12 +10,15 @@ function blankToUndefined(value: string | undefined): string | undefined {
 }
 
 export const serverEnvSchema = z.object({
-  DEEPSEEK_API_KEY: z.string().min(1),
-  OPENROUTER_API_KEY: z.string().min(1),
+  // Required by every route that touches the database.
   DATABASE_URL: z.string().min(1),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
-  CRON_SECRET: z.string().min(1),
-  GEONAMES_USERNAME: z.string().min(1),
+  // Optional here: a missing key must not break unrelated routes (e.g. /api/v1/me).
+  // The code that needs one checks it on use and fails with a clear error.
+  DEEPSEEK_API_KEY: z.string().min(1).optional(),
+  OPENROUTER_API_KEY: z.string().min(1).optional(),
+  CRON_SECRET: z.string().min(1).optional(),
+  GEONAMES_USERNAME: z.string().min(1).optional(),
   LIMITS_ENABLED: z
     .enum(["true", "false"])
     .default("false")

@@ -35,3 +35,24 @@ export const patchMeSchema = z
   .partial();
 
 export type PatchMeInput = z.infer<typeof patchMeSchema>;
+
+export type OnboardingState = {
+  displayName?: string | null;
+  gender?: string | null;
+  defaultCharacter?: string | null;
+  birthDate?: string | null;
+  adultConfirmed?: boolean;
+  termsAccepted?: boolean;
+};
+
+// Fields that must be present before onboarding may be marked complete (FR-1.2 - FR-1.7).
+export function onboardingGaps(state: OnboardingState): string[] {
+  const gaps: string[] = [];
+  if (!state.displayName) gaps.push("displayName");
+  if (!state.gender) gaps.push("gender");
+  if (!state.defaultCharacter) gaps.push("defaultCharacter");
+  if (!state.birthDate) gaps.push("birthDate");
+  if (!state.adultConfirmed) gaps.push("adultConfirmed");
+  if (!state.termsAccepted) gaps.push("termsAccepted");
+  return gaps;
+}

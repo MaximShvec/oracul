@@ -28,8 +28,18 @@ it("reads explicit server overrides", () => {
   expect(env.LLM_DAILY_BUDGET_USD).toBe(12.5);
 });
 
-it("rejects a missing server secret", () => {
-  expect(() => parseServerEnv({ ...serverFixture, DEEPSEEK_API_KEY: "" })).toThrow();
+it("rejects a missing database secret", () => {
+  expect(() => parseServerEnv({ ...serverFixture, DATABASE_URL: "" })).toThrow();
+  expect(() => parseServerEnv({ ...serverFixture, SUPABASE_SERVICE_ROLE_KEY: "" })).toThrow();
+});
+
+it("does not require LLM, cron or GeoNames keys", () => {
+  const env = parseServerEnv({
+    DATABASE_URL: serverFixture.DATABASE_URL,
+    SUPABASE_SERVICE_ROLE_KEY: serverFixture.SUPABASE_SERVICE_ROLE_KEY,
+  });
+  expect(env.DEEPSEEK_API_KEY).toBeUndefined();
+  expect(env.GEONAMES_USERNAME).toBeUndefined();
 });
 
 it("parses the public env", () => {

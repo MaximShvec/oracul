@@ -8,8 +8,9 @@ export {
   genderSchema,
   genders,
   localeSchema,
+  onboardingGaps,
   patchMeSchema,
 } from "./profile";
-export type { CharacterId, Gender, PatchMeInput } from "./profile";
+export type { CharacterId, Gender, OnboardingState, PatchMeInput } from "./profile";
 export { sunSign, sunSigns } from "./sun-sign";
 export type { SunSign } from "./sun-sign";

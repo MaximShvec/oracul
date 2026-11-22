@@ -2,9 +2,9 @@ import { expect, it } from "vitest";
 import { clientIp } from "./ip";
 import { MemoryRateLimiter } from "./rate-limit";
 
-it("reads the first address from X-Forwarded-For", () => {
+it("reads the proxy-appended last address from X-Forwarded-For", () => {
   const request = new Request("http://localhost/api/v1/auth/anonymous", {
-    headers: { "x-forwarded-for": "203.0.113.8, 10.0.0.1" },
+    headers: { "x-forwarded-for": "6.6.6.6, 203.0.113.8" },
   });
   expect(clientIp(request)).toBe("203.0.113.8");
 });

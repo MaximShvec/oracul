@@ -3,7 +3,7 @@ import { errorJson, parseBody } from "@/lib/api/http";
 import { loadProfile, updateProfile } from "@/lib/api/profile";
 import { withAuth } from "@/lib/api/with-auth";
 import { logger } from "@/lib/log";
-import { patchMeSchema } from "@/lib/shared";
+import { onboardingGaps, patchMeSchema } from "@/lib/shared";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
@@ -21,6 +21,27 @@ export const PATCH = withAuth(async ({ request, user }) => {
   const body = await parseBody(request, patchMeSchema);
   if (!body.ok) {
     return body.response;
+  }
+  if (body.data.onboardingCompleted) {
+    const current = await loadProfile(user.id);
+    if (!current) {
+      return errorJson("not_found", "Profile not found.", 404);
+    }
+    const gaps = onboardingGaps({
+      displayName: body.data.displayName ?? current.displayName,
+      gender: body.data.gender ?? current.gender,
+      defaultCharacter: body.data.defaultCharacter ?? current.defaultCharacter,
+      birthDate: body.data.birthDate ?? current.birthDate,
+      adultConfirmed: body.data.adultConfirmed === true || current.adultConfirmedAt !== null,
+      termsAccepted: body.data.termsAccepted === true || current.termsAcceptedAt !== null,
+    });
+    if (gaps.length > 0) {
+      return errorJson(
+        "onboarding_incomplete",
+        `Onboarding is missing: ${gaps.join(", ")}.`,
+        422,
+      );
+    }
   }
   const profile = await updateProfile(user.id, body.data);
   if (!profile) {
