@@ -16,8 +16,8 @@
     "test": "vitest run",
     "format": "prettier --write .",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
-    "db:seed": "tsx scripts/db/seed.ts"
+    "db:migrate": "node --env-file-if-exists=.env.local node_modules/drizzle-kit/bin.cjs migrate",
+    "db:seed": "tsx --env-file-if-exists=.env.local scripts/db/seed.mts"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
