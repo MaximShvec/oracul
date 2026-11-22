@@ -172,29 +172,58 @@ Same woman, same face, same hairstyle, same outfit. Change: [three-quarter view 
 Если лицо «плывёт» — подавайте 2–3 удачных кадра сразу (FLUX.2 и Seedream принимают несколько референсов): так лицо держится заметно лучше. Отдельное обучение модели на персонажа (LoRA) не требуется.
 Проверка: из 10 генераций лицо узнаётся в 8. Лучшие кадры → `assets-src/characters/<id>/refs/`.
 
-### - [ ] 1.5 🎨 Ключевые кадры состояний (9:16, ≥1080×1920)
-**Одна поза, одна камера, один фон во всех кадрах.** Сначала `idle` (референсы — `canon.png` и кадры из `refs/`), остальные — редактированием `idle` («Same image, only change …»; лучше всего справляются Nano Banana 2 и FLUX.2).
+### - [x] 1.5 🎨 Ключевые кадры состояний (9:16, ≥1080×1920)
+**Зачем.** В чате персонаж — это короткие видео-петли (шаг 1.6): «ждёт», «говорит», «думает», «тасует карты», «улыбается», «удивлён», «сочувствует». Приложение переключает их по ходу разговора. Каждое видео делается из картинки-кадра: видео-модель «оживляет» её. Чтобы переключение было незаметным, **на всех 7 кадрах должны совпадать камера, поза, фон и свет** — меняются только лицо и руки. Поэтому сначала делаем один базовый кадр `idle`, а остальные 6 — правкой именно этого `idle`, а не с нуля.
 
-`idle` Луны:
-```
-Vertical 9:16 cinematic shot of [LUNA] sitting behind a round table covered with burgundy velvet, tarot deck and three candles on the table, crystal ball to her left, arched window with full moon behind her, waist-up framing with space above her head, she looks directly at the camera with a calm mysterious half-smile, hands resting on the table, [STYLE], [SAFE]
-```
-`idle` Данте:
-```
-Vertical 9:16 cinematic shot of [DANTE] sitting behind a dark wooden desk with an antique brass astrolabe, star charts and candles, tall bookshelves and a window with stars behind him, waist-up framing with space above his head, he looks directly at the camera with a calm confident expression, forearms resting on the desk, [STYLE], [SAFE]
-```
-Редактирование `idle` (для Данте замените she → he, tarot cards → star chart):
+Кадры из `refs/` (шаг 1.4) для этого не годятся: у них разные ракурсы и кадрирование. Они нужны только как образец лица.
 
-| Файл | Инструкция |
+**Модель и настройки:** Seedream 5.0 Pro (если не держит позу при правке — Nano Banana 2). 9:16, 2K, png. Негатив (если есть поле) — из начала плана.
+
+**Как кадр будет стоять в чате:** верхние ~65–70% экрана — персонаж, нижние ~30% закрыты сообщениями. Поэтому лицо — в верхней трети кадра, над головой немного пустого места, руки и стол — в нижней части (их частично перекроет чат, это нормально).
+
+#### Шаг А. Базовый кадр `idle` (по одному на персонажа)
+
+Референсы: **2 картинки** — `canon.png` и `refs/canon1.png`. Больше не нужно.
+
+`idle` Луны → `assets-src/characters/luna/frames/idle.png`:
+```
+Same woman as in the reference images: same face, same long dark wavy hair, same off-the-shoulder deep burgundy velvet dress with low neckline, same gold hoop earrings, layered gold necklaces with crescent moon pendant and gold bangles. Vertical 9:16 cinematic shot, static front camera at eye level, she sits centered behind a round table covered with burgundy velvet, tarot deck and three candles on the table, dark mystical room with soft smoke behind her. Waist-up framing, her face in the upper third of the frame, some empty space above her head, both hands resting calmly on the table near the tarot deck. She looks directly at the camera with a calm mysterious half-smile. Cinematic dark fantasy photography, candlelit, deep indigo and burgundy palette with antique gold accents, soft rim light, film grain, 85mm lens, photorealistic, high detail, elegant, seductive, suggestive but not explicit, no nudity
+```
+
+`idle` Данте → `assets-src/characters/dante/frames/idle.png`:
+```
+Same man as in the reference images: same face, same dark tousled hair and stubble, same black linen shirt unbuttoned to mid-chest with sleeves rolled up, same constellation tattoos, silver rings and thin silver chain with sun pendant. Vertical 9:16 cinematic shot, static front camera at eye level, he sits centered behind a dark wooden desk with an antique brass astrolabe and candles, dark study with bookshelves and soft smoke behind him. Waist-up framing, his face in the upper third of the frame, some empty space above his head, forearms resting calmly on the desk. He looks directly at the camera with a calm confident expression and a faint knowing smile. Cinematic dark fantasy photography, candlelit, deep indigo and burgundy palette with antique gold accents, soft rim light, film grain, 85mm lens, photorealistic, high detail, elegant, seductive, suggestive but not explicit, no nudity
+```
+
+Сделайте 5–10 вариантов, выберите один. Проверка: лицо узнаётся, руки нормальные, лицо в верхней части кадра.
+
+#### Шаг Б. Остальные 6 кадров — правка `idle`
+
+Референс: **только 1 картинка — `frames/idle.png` этого персонажа.** Больше ничего не прикладывайте, иначе поза и фон «уедут». Промпт — строка из таблицы целиком. Если поза или фон всё же сдвинулись — перегенерируйте; если не выходит за 3–4 попытки, переключитесь на Nano Banana 2.
+
+**Луна** (`assets-src/characters/luna/frames/`):
+
+| Файл | Промпт |
 |---|---|
-| `speaking.png` | `Same image, she is mid-sentence, lips slightly parted as if speaking softly, one hand raised in a gentle gesture` |
-| `thinking.png` | `Same image, eyes looking down at the tarot cards, slight frown of concentration, fingertips touching the deck` |
-| `shuffle.png` | `Same image, both hands holding and shuffling the tarot deck above the table, looking at the camera with a playful smile` |
-| `smile.png` | `Same image, warm genuine smile, eyes slightly narrowed, head tilted a little` |
-| `surprise.png` | `Same image, eyebrows raised, eyes wide with intrigued surprise, lips slightly parted` |
-| `concern.png` | `Same image, soft worried expression, eyebrows drawn together gently, compassionate look` |
+| `speaking.png` | `Edit this image. Keep exactly the same woman, face, outfit, pose, camera angle, framing, background and lighting. Only change: she is speaking softly, lips slightly parted mid-word, one hand slightly raised in a gentle gesture, eyes looking at the camera.` |
+| `thinking.png` | `Edit this image. Keep exactly the same woman, face, outfit, pose, camera angle, framing, background and lighting. Only change: she looks down at the tarot cards on the table, slight frown of concentration, fingertips touching the deck.` |
+| `shuffle.png` | `Edit this image. Keep exactly the same woman, face, outfit, camera angle, framing, background and lighting. Only change: both hands hold the tarot deck just above the table as if shuffling it, she looks at the camera with a playful smile.` |
+| `smile.png` | `Edit this image. Keep exactly the same woman, face, outfit, pose, camera angle, framing, background and lighting. Only change: warm genuine smile with teeth slightly visible, eyes slightly narrowed, head tilted a little.` |
+| `surprise.png` | `Edit this image. Keep exactly the same woman, face, outfit, pose, camera angle, framing, background and lighting. Only change: eyebrows raised, eyes wide with intrigued surprise, lips slightly parted.` |
+| `concern.png` | `Edit this image. Keep exactly the same woman, face, outfit, pose, camera angle, framing, background and lighting. Only change: soft worried expression, eyebrows gently drawn together, compassionate caring look at the camera.` |
 
-Сохраните в `assets-src/characters/<id>/frames/`.
+**Данте** (`assets-src/characters/dante/frames/`):
+
+| Файл | Промпт |
+|---|---|
+| `speaking.png` | `Edit this image. Keep exactly the same man, face, outfit, pose, camera angle, framing, background and lighting. Only change: he is speaking calmly, lips slightly parted mid-word, one hand slightly raised in a relaxed gesture, eyes looking at the camera.` |
+| `thinking.png` | `Edit this image. Keep exactly the same man, face, outfit, pose, camera angle, framing, background and lighting. Only change: he looks down at the brass astrolabe on the desk, slight frown of concentration, fingertips touching its rings.` |
+| `shuffle.png` | `Edit this image. Keep exactly the same man, face, outfit, camera angle, framing, background and lighting. Only change: both hands slowly turning the rings of the brass astrolabe on the desk, he looks at the camera with a knowing smile.` |
+| `smile.png` | `Edit this image. Keep exactly the same man, face, outfit, pose, camera angle, framing, background and lighting. Only change: warm confident smile with teeth slightly visible, eyes slightly narrowed, head tilted a little.` |
+| `surprise.png` | `Edit this image. Keep exactly the same man, face, outfit, pose, camera angle, framing, background and lighting. Only change: eyebrows raised, eyes widened with intrigued surprise, lips slightly parted.` |
+| `concern.png` | `Edit this image. Keep exactly the same man, face, outfit, pose, camera angle, framing, background and lighting. Only change: soft concerned expression, eyebrows gently drawn together, compassionate caring look at the camera.` |
+
+**Итог:** в каждой папке `frames/` 7 файлов — `idle`, `speaking`, `thinking`, `shuffle`, `smile`, `surprise`, `concern`. Быстрая проверка: откройте `idle.png` и любой другой кадр и переключайтесь между ними — фон, стол и плечи не должны «прыгать».
 
 ### - [ ] 1.6 🎨 Видео-петли
 Режим **первый кадр + последний кадр** (в настройках модели: first frame и last frame — одна и та же картинка): один и тот же кадр в начале и в конце даёт бесшовную петлю. Первый кадр — файл состояния из 1.5 (`idle.png`, `speaking.png`…). Для временных состояний (smile, surprise, concern) и первым, и последним кадром ставьте `idle.png`: тогда клип начинается и заканчивается в позе idle, и переключение в чате будет незаметным.
@@ -281,7 +310,7 @@ Tarot card back design, symmetrical ornate pattern, golden crescent moons and su
 
 # ЭТАП 2. Dev-сервер и фундамент (недели 1–3)
 
-### - [ ] 2.1 🤖 Деплой через Coolify
+### - [x] 2.1 🤖 Деплой через Coolify
 Сервер общий с latingame и управляется Coolify (подробно — ТЗ, раздел 10). Ставить свой веб-сервер нельзя: порты 80 и 443 заняты прокси Coolify.
 ```
 Прочитай AGENTS.md и docs/02-tz.md (раздел 10) — особенно правила «не мешать latingame».
@@ -296,7 +325,7 @@ Tarot card back design, symmetrical ornate pattern, golden crescent moons and su
 Готово, когда: файлы созданы; образ локально собирается (`docker build`) и отвечает на /api/health; README понятен человеку без опыта DevOps.
 ```
 
-### - [ ] 2.2 ✋ Настройка Coolify
+### - [x] 2.2 ✋ Настройка Coolify
 Выполните `deploy/README.md` из шага 2.1. Кратко:
 1. Откройте туннель к панели: `ssh -N -L 8000:127.0.0.1:8000 -L 6001:127.0.0.1:6001 -L 6002:127.0.0.1:6002 root@216.238.102.161`, затем откройте http://127.0.0.1:8000.
 2. Создайте проект **oracul** и в нём два ресурса: `oracul-web` (`https://app.216-238-102-161.sslip.io`) и `oracul-cdn` (`https://cdn.216-238-102-161.sslip.io`).
@@ -307,7 +336,7 @@ Tarot card back design, symmetrical ornate pattern, golden crescent moons and su
 
 Этот шаг можно поручить и мне в чате: я подключусь к серверу и пройду инструкцию вместе с вами (изменения — только с вашего согласия).
 
-### - [ ] 2.3 ✋ Supabase
+### - [x] 2.3 ✋ Supabase
 1. supabase.com → New project, регион **South America (São Paulo)**. Сохраните пароль БД.
 2. Authentication → Sign In / Providers: включите **Anonymous sign-ins** и Email. Google подключим позже.
 3. Authentication → Rate Limits: поднимите лимит анонимных входов (например, до 1000 в час). Анонимный вход идёт через наш сервер, поэтому Supabase видит один IP на всех; защиту «не больше 3 аккаунтов с IP в сутки» делает наше приложение (шаг 3.7).
@@ -316,7 +345,7 @@ Tarot card back design, symmetrical ornate pattern, golden crescent moons and su
 6. Впишите в `.env.local` и в переменные окружения `oracul-web` в Coolify. `NEXT_PUBLIC_SUPABASE_URL` и `NEXT_PUBLIC_SUPABASE_ANON_KEY` — ещё и в GitHub Secrets.
 7. На бесплатном тарифе проект «засыпает» после недели без запросов. Разбудить можно кнопкой в панели.
 
-### - [ ] 2.4 🤖 Схема базы данных
+### - [x] 2.4 🤖 Схема базы данных
 ```
 Прочитай AGENTS.md, docs/02-tz.md (разделы 3, 6).
 
@@ -331,10 +360,10 @@ Tarot card back design, symmetrical ornate pattern, golden crescent moons and su
 Готово, когда: миграции применяются к DATABASE_URL; в README описано, как это сделать.
 ```
 
-### - [ ] 2.5 ✋ Применить миграции
+### - [x] 2.5 ✋ Применить миграции
 `pnpm db:migrate` → в Supabase → Table Editor видны таблицы. Если ошибка — отдайте её текст агенту в том же чате, где делали 2.4.
 
-### - [ ] 2.6 🤖 Серверный каркас (route handlers)
+### - [x] 2.6 🤖 Серверный каркас (route handlers)
 ```
 Прочитай AGENTS.md, docs/02-tz.md (разделы 4, 5, 7).
 
@@ -352,7 +381,7 @@ Tarot card back design, symmetrical ornate pattern, golden crescent moons and su
 Готово, когда: тесты проходят; после push в main деплой из 2.1 поднимает приложение, и https://app.216-238-102-161.sslip.io/api/health отвечает ok.
 ```
 
-### - [ ] 2.7 🤖 Каркас приложения
+### - [x] 2.7 🤖 Каркас приложения
 ```
 Прочитай AGENTS.md, docs/01-concept.md (раздел «Визуальный стиль»), docs/02-tz.md (разделы 1, 2, 4, NFR-10).
 
@@ -370,10 +399,10 @@ Tarot card back design, symmetrical ornate pattern, golden crescent moons and su
 Готово, когда: на телефоне и десктопе открывается каркас; анонимная сессия создаётся; GET /api/v1/me возвращает профиль.
 ```
 
-### - [ ] 2.8 ✋ GeoNames
+### - [x] 2.8 ✋ GeoNames
 Для поиска места рождения: зарегистрируйтесь на geonames.org (бесплатно), подтвердите email, в аккаунте включите «Free Web Services». Логин впишите в `.env.local` и в Coolify как `GEONAMES_USERNAME`.
 
-### - [ ] 2.9 🤖 Онбординг
+### - [x] 2.9 🤖 Онбординг
 ```
 Прочитай AGENTS.md, docs/02-tz.md (FR-1.1…FR-1.9).
 
