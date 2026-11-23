@@ -225,27 +225,52 @@ Same man as in the reference images: same face, same dark tousled hair and stubb
 
 **Итог:** в каждой папке `frames/` 7 файлов — `idle`, `speaking`, `thinking`, `shuffle`, `smile`, `surprise`, `concern`. Быстрая проверка: откройте `idle.png` и любой другой кадр и переключайтесь между ними — фон, стол и плечи не должны «прыгать».
 
-### - [ ] 1.6 🎨 Видео-петли
+### - [x] 1.6 🎨 Видео-петли
 Режим **первый кадр + последний кадр** (в настройках модели: first frame и last frame — одна и та же картинка): один и тот же кадр в начале и в конце даёт бесшовную петлю. Первый кадр — файл состояния из 1.5 (`idle.png`, `speaking.png`…). Для временных состояний (smile, surprise, concern) и первым, и последним кадром ставьте `idle.png`: тогда клип начинается и заканчивается в позе idle, и переключение в чате будет незаметным.
-Если в интерфейсе OpenRouter у видео-модели не видно поля для последнего кадра — пришлите агенту скриншот, подберём модель или способ.
-Модели: начните с Veo 3.1 Lite (самая дешёвая — на ней отрабатывайте промпты); если результат слабый или модель отказывает — Seedance 2.0 Fast, Hailuo 3 Max, Wan 3.0. Настройки: 5–6 с (Veo — только 4, 6 или 8), 9:16, 720p, без звука.
-Всегда начинайте промпт с `Static camera, locked-off shot.` Негатив (если модель поддерживает): `camera movement, zoom, pan, morphing face, extra fingers, sudden movements`.
+**Модель:** Alibaba **Wan 3.0 Prime** (OpenRouter). Veo 3.1 Lite и Seedance не подходят: Veo отклоняет кадры Луны по правилам Google, Seedance блокирует фотореалистичные лица («may contain real person»). Запасной вариант — Kling Video v3.0 Pro (дороже, проверьте поле Last Frame).
 
-| Состояние | Prompt |
-|---|---|
-| idle | `Static camera, locked-off shot. She sits still, breathing softly, blinks slowly, a subtle knowing smile, candle flames flicker, smoke drifts gently, hair moves slightly. Calm, hypnotic, seamless loop.` |
-| speaking | `Static camera, locked-off shot. She speaks softly and slowly to the camera, natural lip movement as if talking, small expressive hand gesture, warm mysterious expression, candles flicker. Seamless loop.` |
-| thinking | `Static camera, locked-off shot. She looks down at the tarot cards, eyes moving across them, slowly closes her eyes and opens them again, deep concentration, smoke drifts. Seamless loop.` |
-| shuffle | `Static camera, locked-off shot. She shuffles the tarot deck with graceful hands, cards moving smoothly, then looks up at the camera with a playful smile. Seamless loop.` |
-| smile | `Static camera, locked-off shot. She breaks into a warm genuine smile, slight soft laugh, then returns to a calm half-smile.` |
-| surprise | `Static camera, locked-off shot. Her eyebrows rise in intrigued surprise as if she sees something unexpected in the cards, then she smiles mysteriously.` |
-| concern | `Static camera, locked-off shot. Her expression softens into gentle concern and compassion, slow blink, slight head tilt.` |
+**Настройки Wan 3.0 Prime:** вкладка **Frames** (не References); Seconds — 5 (если нет — 6); **Generate audio — выключить**; соотношение сторон выбирать не нужно — берётся из кадра (9:16). Если есть поле Negative prompt — вставьте негатив ниже.
 
-- 3–4 попытки на состояние, выберите лучшую → `assets-src/video/<id>/<state>_raw.mp4`.
+**Какие кадры ставить:**
+- `idle`, `speaking`, `thinking`, `shuffle` (базовые, крутятся по кругу) — First и Last Frame = кадр этого состояния (`speaking.png` → `speaking.png`).
+- `smile`, `surprise`, `concern` (временные, играют один раз и возвращают idle) — First и Last Frame = **`idle.png`**. Свои кадры `smile.png` и т.п. для видео не нужны.
+
+**Почему промпты такие:** рывок на стыке петли возникает, когда что-то за ролик «уезжает» в одну сторону (дым, волосы, свет), и в конце модель резко возвращает картинку. Поэтому в промптах только движения «туда-обратно» и явный возврат в исходную позу. Не добавляйте «smoke drifts», «hair moves» и т.п.
+
+Негатив (для всех):
+```
+camera movement, zoom, pan, morphing face, extra fingers, sudden movements, head turning, hair moving, drifting smoke, lighting change, abrupt jump at the end, flicker, blurry, watermark, distorted hands
+```
+
+**Луна** (`assets-src/video/luna/`):
+
+| Состояние | First = Last Frame | Prompt |
+|---|---|---|
+| idle | `idle.png` | `Static camera, locked-off shot, no camera movement. She sits completely still in the same pose for the whole video. Only subtle natural micro-movements: slow gentle breathing, one slow blink, a faint knowing half-smile that stays the same. Candle flames flicker softly in place. Background, lighting, hair and clothing stay unchanged. At the end she is in exactly the same pose and expression as at the start. Calm, hypnotic, seamless loop.` |
+| speaking | `speaking.png` | `Static camera, locked-off shot, no camera movement. She speaks softly and slowly to the camera with natural lip movement, warm mysterious expression, her raised hand makes a small gentle gesture and returns to the same position. Candle flames flicker softly in place. Background, lighting and hair stay unchanged. At the end she is in exactly the same pose as at the start. Seamless loop.` |
+| thinking | `thinking.png` | `Static camera, locked-off shot, no camera movement. She looks down at the tarot cards in deep concentration, her eyes move slowly across the cards and come back, one slow blink, fingertips resting on the deck. Candle flames flicker softly in place. Background, lighting and hair stay unchanged. At the end she is in exactly the same pose as at the start. Seamless loop.` |
+| shuffle | `shuffle.png` | `Static camera, locked-off shot, no camera movement. She holds the tarot deck as one solid stack in both hands just above the table and slowly, gently taps its edge on the table twice to square the cards, keeping the deck closed, then holds it still. She keeps looking at the camera with a playful smile. Background, lighting and hair stay unchanged. At the end her hands and the deck are in exactly the same position as at the start. Seamless loop.` (модели плохо рисуют настоящую тасовку — не просите «shuffle», «cards slide between fingers»; негатив дополнительно: `flying cards, cards splitting, cards merging, deformed cards, extra cards`) |
+| smile | `idle.png` | `Static camera, locked-off shot, no camera movement. Starting from a calm half-smile, she breaks into a warm genuine smile with a soft quiet laugh, eyes narrowing slightly, then slowly relaxes back into the same calm half-smile. Body and hands stay still. Background, lighting and hair stay unchanged. At the end she is in exactly the same pose and expression as at the start.` |
+| surprise | `idle.png` | `Static camera, locked-off shot, no camera movement. Her eyebrows slowly rise and her eyes widen in intrigued surprise, lips slightly part as if she sees something unexpected in the cards, then her face relaxes back into the same calm mysterious half-smile. Body and hands stay still. Background, lighting and hair stay unchanged. At the end she is in exactly the same pose and expression as at the start.` |
+| concern | `idle.png` | `Static camera, locked-off shot, no camera movement. Her expression gently softens into concern and compassion, eyebrows slightly drawn together, a slow blink and a tiny head tilt, then her face slowly returns to the same calm half-smile. Body and hands stay still. Background, lighting and hair stay unchanged. At the end she is in exactly the same pose and expression as at the start.` |
+
+**Данте** (`assets-src/video/dante/`):
+
+| Состояние | First = Last Frame | Prompt |
+|---|---|---|
+| idle | `idle.png` | `Static camera, locked-off shot, no camera movement. He sits completely still in the same relaxed pose for the whole video. Only subtle natural micro-movements: slow calm breathing, one slow blink, a faint knowing smile that stays the same. Candle flames flicker softly in place. Background, lighting, hair and clothing stay unchanged. At the end he is in exactly the same pose and expression as at the start. Calm, confident, seamless loop.` |
+| speaking | `speaking.png` | `Static camera, locked-off shot, no camera movement. He speaks calmly and slowly to the camera with natural lip movement, confident warm expression, his raised hand makes a small relaxed gesture and returns to the same position. Candle flames flicker softly in place. Background, lighting and hair stay unchanged. At the end he is in exactly the same pose as at the start. Seamless loop.` |
+| thinking | `thinking.png` | `Static camera, locked-off shot, no camera movement. He looks down at the brass astrolabe in deep concentration, his eyes move slowly over its rings and come back, one slow blink, fingertips resting on the astrolabe. Candle flames flicker softly in place. Background, lighting and hair stay unchanged. At the end he is in exactly the same pose as at the start. Seamless loop.` |
+| shuffle | `shuffle.png` | `Static camera, locked-off shot, no camera movement. His hands slowly turn the rings of the brass astrolabe on the desk a little and turn them back, he keeps looking at the camera with a knowing smile. His hands stay in the same place on the desk. Background, lighting and hair stay unchanged. At the end his hands and the astrolabe are in exactly the same position as at the start. Seamless loop.` |
+| smile | `idle.png` | `Static camera, locked-off shot, no camera movement. Starting from a faint knowing smile, he breaks into a warm confident smile with a short quiet laugh, eyes narrowing slightly, then slowly relaxes back into the same faint smile. Body and hands stay still. Background, lighting and hair stay unchanged. At the end he is in exactly the same pose and expression as at the start.` |
+| surprise | `idle.png` | `Static camera, locked-off shot, no camera movement. His eyebrows slowly rise and his eyes widen in intrigued surprise as if he sees something unexpected in the stars, then his face relaxes back into the same faint knowing smile. Body and hands stay still. Background, lighting and hair stay unchanged. At the end he is in exactly the same pose and expression as at the start.` |
+| concern | `idle.png` | `Static camera, locked-off shot, no camera movement. His expression gently softens into concern and compassion, eyebrows slightly drawn together, a slow blink and a tiny head tilt, then his face slowly returns to the same faint knowing smile. Body and hands stay still. Background, lighting and hair stay unchanged. At the end he is in exactly the same pose and expression as at the start.` |
+
+- 2–3 попытки на состояние, выберите лучшую → `assets-src/video/<id>/<state>_raw.mp4`. Можно прислать агенту — он проверит рывок на стыке по кадрам.
 - Для `speaking` оставьте 2–3 разных удачных варианта (`speaking_1`, `speaking_2`): их чередование скрывает повторы.
 - Бюджет: ~$15–40 на обоих персонажей.
 
-### - [ ] 1.7 🤖 Скрипт обработки видео
+### - [x] 1.7 🤖 Скрипт обработки видео
 ```
 Прочитай AGENTS.md и docs/02-tz.md (NFR-3, раздел 5.1).
 
@@ -263,8 +288,8 @@ Same man as in the reference images: same face, same dark tousled hair and stubb
 Готово, когда: `pnpm video:process [--crossfade-loop]` обрабатывает всё одной командой; preview.html переключает состояния без чёрных кадров.
 ```
 
-### - [ ] 1.8 ✋ Приёмка петель
-1. `pnpm video:process`, откройте `scripts/video/preview.html`.
+### - [x] 1.8 ✋ Приёмка петель
+1. `pnpm video:process --crossfade-loop` (нужен для видео Wan: убирает рывок в конце), откройте `assets-out/preview.html` (файл создаётся скриптом).
 2. Проверьте: нет «скачка» на шве, нет артефактов рук и лица, лицо одинаковое во всех петлях. Плохие — перегенерировать (1.6). Заметный шов — повторить с `--crossfade-loop`.
 3. Откройте preview.html на телефоне: петли не должны тормозить.
 
