@@ -104,7 +104,12 @@ export function ChatScreen() {
           body: JSON.stringify({ characterId, mode, message: text }),
           signal: controller.signal,
         });
-        if (!response.ok) throw new Error(String(response.status));
+        if (!response.ok) {
+          const body = (await response.json().catch(() => null)) as {
+            error?: { message?: string };
+          } | null;
+          throw new Error(body?.error?.message ?? t("error"));
+        }
         let started = false;
         await readSse(
           response,
@@ -147,8 +152,8 @@ export function ChatScreen() {
           },
           controller.signal,
         );
-      } catch {
-        setError(t("error"));
+      } catch (error) {
+        setError(error instanceof Error && error.message ? error.message : t("error"));
         setAvatarState("idle");
       } finally {
         setBusy(false);
