@@ -332,7 +332,7 @@ Tarot card back design, vertical card, perfectly symmetrical ornate pattern, a g
 ### - [x] 1.10 ✋ Колода таро
 Выполнено агентом: `pnpm exec tsx scripts/tarot/download-rws.mts` скачивает 78 сканов издания 1909 года (категория Commons «Rider-Waite tarot deck (Roses & Lilies)», файлы `RWS1909 - …`, общественное достояние) в `assets-src/tarot/rws/` (~22 МБ, ~830×1430 px; в Git не попадают). Категории «(Roberts)» на Commons нет, эта — единственный полный набор. Рубашка из 1.9 скопирована в `assets-src/tarot/back.png`. Имена файлов: `RWS1909 - 00 Fool.jpeg` … `21 World.jpeg`, `Wands|Cups|Swords|Pentacles 01…14.jpeg` (01 — туз, 11 — паж, 12 — рыцарь, 13 — королева, 14 — король); сопоставление с ID — в 1.11.
 
-### - [ ] 1.11 🤖 Стилизация колоды
+### - [x] 1.11 🤖 Стилизация колоды
 ```
 Прочитай AGENTS.md и docs/01-concept.md (раздел «Визуальный стиль»).
 
