@@ -19,7 +19,7 @@
     "tarotTitle": "Tarot",
     "tarotLead": "The readings you have already opened stay here.",
     "dreamsTitle": "Dreams",
-    "dreamsLead": "The dream journal is on its way.",
+    "dreamsLead": "The dreams you told, and the symbols that return.",
     "chartTitle": "Chart",
     "chartLead": "The natal chart is on its way.",
     "profileTitle": "Profile",
@@ -71,6 +71,7 @@
     "drawCardsPrompt": "Draw a card for me.",
     "dream": "Interpret a dream",
     "dreamPrompt": "I want to tell you a dream.",
+    "dreamPlaceholder": "Tell your dream…",
     "chart": "My natal chart",
     "chartPrompt": "Explain my chart.",
     "compat": "Compatibility",
@@ -110,6 +111,23 @@
       "three_cards": "Past, present and future.",
       "love": "You, the other person and the path.",
       "celtic_cross": "The whole picture, in ten cards."
+    }
+  },
+  "dreams": {
+    "loading": "Opening the journal…",
+    "retry": "Try again",
+    "empty": "You have not told a dream yet. Start from the chat.",
+    "recurring": "Recurring symbols",
+    "all": "All",
+    "mood": {
+      "fear": "fear",
+      "joy": "joy",
+      "sadness": "sadness",
+      "anxiety": "anxiety",
+      "calm": "calm",
+      "confusion": "confusion",
+      "desire": "desire",
+      "mixed": "mixed"
     }
   }
 }

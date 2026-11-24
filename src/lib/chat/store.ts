@@ -1,5 +1,6 @@
 import "server-only";
 import { and, desc, eq, lt } from "drizzle-orm";
+import { pastDreamsModeData } from "@/lib/dreams/save";
 import { getDb } from "@/lib/db";
 import { conversations, messages, profiles, userMemory } from "@/lib/db/schema";
 import { sunSign } from "@/lib/shared";
@@ -114,6 +115,10 @@ export async function contextFor(input: {
     .map((row) => `${row.role}: ${row.content}`)
     .join("\n");
 
+  const modeData =
+    input.modeData ??
+    (input.mode === "dream" ? await pastDreamsModeData(input.userId) : null);
+
   const built = buildChatContext({
     characterId: input.characterId,
     mode: input.mode,
@@ -125,7 +130,7 @@ export async function contextFor(input: {
     },
     memory: memory.map((fact) => ({ key: fact.key, value: fact.value })),
     summary: input.summary,
-    modeData: input.modeData,
+    modeData,
     vars: input.vars,
     history: dialog.map((row) => ({
       role: row.role as "user" | "assistant",

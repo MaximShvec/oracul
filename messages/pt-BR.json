@@ -19,7 +19,7 @@
     "tarotTitle": "Tarô",
     "tarotLead": "As leituras que você já abriu ficam aqui.",
     "dreamsTitle": "Sonhos",
-    "dreamsLead": "O diário dos sonhos chega em breve.",
+    "dreamsLead": "Os sonhos que você contou, e os símbolos que voltam.",
     "chartTitle": "Mapa",
     "chartLead": "O mapa astral chega em breve.",
     "profileTitle": "Perfil",
@@ -71,6 +71,7 @@
     "drawCardsPrompt": "Tira uma carta para mim.",
     "dream": "Interpretar sonho",
     "dreamPrompt": "Quero contar um sonho.",
+    "dreamPlaceholder": "Conte seu sonho…",
     "chart": "Meu mapa astral",
     "chartPrompt": "Me explica o meu mapa.",
     "compat": "Compatibilidade",
@@ -110,6 +111,23 @@
       "three_cards": "Passado, presente e futuro.",
       "love": "Você, a outra pessoa e o caminho.",
       "celtic_cross": "O quadro inteiro, em dez cartas."
+    }
+  },
+  "dreams": {
+    "loading": "Abrindo o diário…",
+    "retry": "Tentar de novo",
+    "empty": "Você ainda não contou um sonho. Comece pelo chat.",
+    "recurring": "Símbolos recorrentes",
+    "all": "Todos",
+    "mood": {
+      "fear": "medo",
+      "joy": "alegria",
+      "sadness": "tristeza",
+      "anxiety": "ansiedade",
+      "calm": "calma",
+      "confusion": "confusão",
+      "desire": "desejo",
+      "mixed": "misto"
     }
   }
 }

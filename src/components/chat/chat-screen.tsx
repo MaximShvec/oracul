@@ -8,6 +8,7 @@ import { SpreadStrip } from "@/components/tarot/spread-strip";
 import { TarotLightbox } from "@/components/tarot/tarot-lightbox";
 import { apiFetch, readSse } from "@/lib/api/browser";
 import { useUiStore } from "@/lib/ui-store";
+import { isClarifyingQuestion } from "@/lib/shared/dreams";
 import { drawnReadingSchema, type DrawnCardView, type DrawnReading, type SpreadId } from "@/lib/shared/tarot";
 type ChatMode =
   "welcome" | "general" | "tarot" | "dream" | "natal" | "compatibility" | "daily";
@@ -65,6 +66,8 @@ export function ChatScreen() {
   const [revealed, setRevealed] = useState<boolean[]>([]);
   const [shuffling, setShuffling] = useState(false);
   const [focus, setFocus] = useState<DrawnCardView | null>(null);
+  const [dreaming, setDreaming] = useState(false);
+  const replyRef = useRef("");
   const scroller = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -118,6 +121,7 @@ export function ChatScreen() {
       setBusy(true);
       setThinking(true);
       setAvatarState("thinking");
+      replyRef.current = "";
       const assistantId = localId();
       setRows((current) => [
         ...current,
@@ -149,6 +153,7 @@ export function ChatScreen() {
           (event) => {
             if (event.event === "token") {
               const token = (event.data as { text?: string }).text ?? "";
+              replyRef.current += token;
               if (!started) {
                 started = true;
                 setThinking(false);
@@ -162,6 +167,7 @@ export function ChatScreen() {
             }
             if (event.event === "replace") {
               const text = (event.data as { text?: string }).text ?? "";
+              replyRef.current = text;
               setRows((current) =>
                 current.map((row) =>
                   row.id === assistantId ? { ...row, content: text } : row,
@@ -189,7 +195,12 @@ export function ChatScreen() {
               }
             }
             if (event.event === "error") setError(t("error"));
-            if (event.event === "done") setAvatarState("idle");
+            if (event.event === "done") {
+              setAvatarState("idle");
+              if (mode === "dream" && !isClarifyingQuestion(replyRef.current)) {
+                setDreaming(false);
+              }
+            }
           },
           controller.signal,
         );
@@ -364,11 +375,19 @@ export function ChatScreen() {
               key={action.mode}
               type="button"
               disabled={busy}
-              className="min-h-11 shrink-0 rounded-full border border-gold/30 px-4 text-base text-candle disabled:opacity-40"
+              className={`min-h-11 shrink-0 rounded-full border px-4 text-base disabled:opacity-40 ${
+                action.mode === "dream" && dreaming
+                  ? "border-gold bg-velvet text-gold"
+                  : "border-gold/30 text-candle"
+              }`}
               onClick={() => {
                 if (action.mode === "tarot") {
                   setDrawError(false);
                   setSheetOpen(true);
+                  return;
+                }
+                if (action.mode === "dream") {
+                  setDreaming((current) => !current);
                   return;
                 }
                 void send(action.mode, t(action.prompt));
@@ -382,12 +401,19 @@ export function ChatScreen() {
           className="flex gap-2"
           onSubmit={(event) => {
             event.preventDefault();
-            void send("general", draft);
+            void send(dreaming ? "dream" : "general", draft);
           }}
         >
+          {dreaming ? (
+            <span className="flex items-center pl-1 text-gold" aria-hidden="true">
+              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.6">
+                <path d="M16 16.5A6 6 0 1 1 15.5 6 4.5 4.5 0 0 1 16 16.5z" />
+              </svg>
+            </span>
+          ) : null}
           <input
             value={draft}
-            placeholder={t("placeholder")}
+            placeholder={dreaming ? t("dreamPlaceholder") : t("placeholder")}
             onChange={(event) => onDraft(event.target.value)}
             onFocus={() => setAvatarState("listening")}
             onBlur={() => {
