@@ -9,6 +9,13 @@ type ChatMode =
 
 type Row = { id: string; role: "user" | "assistant"; content: string };
 
+// crypto.randomUUID есть только в защищённом контексте (HTTPS, localhost); по http с LAN его нет.
+let localSeq = 0;
+function localId(): string {
+  localSeq += 1;
+  return `local-${Date.now().toString(36)}-${localSeq}`;
+}
+
 const actions: {
   mode: ChatMode;
   label: "drawCards" | "dream" | "chart" | "compat" | "daily";
@@ -90,10 +97,10 @@ export function ChatScreen() {
       setBusy(true);
       setThinking(true);
       setAvatarState("thinking");
-      const assistantId = crypto.randomUUID();
+      const assistantId = localId();
       setRows((current) => [
         ...current,
-        { id: crypto.randomUUID(), role: "user", content: text },
+        { id: localId(), role: "user", content: text },
         { id: assistantId, role: "assistant", content: "" },
       ]);
       setDraft("");
@@ -151,7 +158,7 @@ export function ChatScreen() {
               if (text) {
                 setRows((current) => [
                   ...current,
-                  { id: crypto.randomUUID(), role: "assistant", content: text },
+                  { id: localId(), role: "assistant", content: text },
                 ]);
               }
             }
