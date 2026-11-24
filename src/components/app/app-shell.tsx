@@ -61,7 +61,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div
           className={
             showNav
-              ? "pb-[calc(3.5rem+env(safe-area-inset-bottom))]"
+              ? "pb-[calc(var(--nav-h)+env(safe-area-inset-bottom))]"
               : "pb-[env(safe-area-inset-bottom)]"
           }
         >

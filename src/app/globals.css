@@ -16,6 +16,8 @@
 
 html {
   color-scheme: dark;
+  /* Высота нижнего меню без safe-area: m-1 + min-h-14 + m-1 + border. */
+  --nav-h: 4.0625rem;
 }
 
 @keyframes step-in {

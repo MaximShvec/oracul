@@ -7,6 +7,13 @@ const nextConfig: NextConfig = {
   output: "standalone",
   // `pnpm dev:lan`: телефон открывает dev-сервер по адресу из локальной сети.
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*"],
+  // CDN отдаёт CORS только localhost и боевому домену. В dev манифест идёт через свой origin,
+  // чтобы телефон по LAN-адресу тоже видел аватар. Видео и картинкам CORS не нужен.
+  async rewrites() {
+    const cdn = process.env.NEXT_PUBLIC_ASSETS_URL;
+    if (process.env.NODE_ENV !== "development" || !cdn) return [];
+    return [{ source: "/dev-cdn/:path*", destination: `${cdn.replace(/\/$/, "")}/:path*` }];
+  },
 };
 
 export default withNextIntl(nextConfig);

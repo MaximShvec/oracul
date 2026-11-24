@@ -46,15 +46,22 @@ export function AvatarStage({
   useEffect(() => {
     if (!assetsBase) return;
     const controller = new AbortController();
-    fetch(assetUrl(assetsBase, "characters/manifest.json"), { signal: controller.signal })
+    const manifestUrl =
+      process.env.NODE_ENV === "development"
+        ? "/dev-cdn/characters/manifest.json"
+        : assetUrl(assetsBase, "characters/manifest.json");
+    fetch(manifestUrl, { signal: controller.signal })
       .then((response) => (response.ok ? response.json() : null))
       .then((json: unknown) => setManifest(parseCharacterManifest(json)))
       .catch(() => undefined);
     return () => controller.abort();
   }, [assetsBase]);
 
-  const poster = manifest ? posterFor(manifest, characterId) : null;
-  const posterUrl = poster ? assetUrl(assetsBase, poster) : null;
+  // Без манифеста (сеть, CORS) показываем постер idle по известному пути, а не пустой фон.
+  const poster = manifest
+    ? posterFor(manifest, characterId)
+    : `characters/${characterId}/v1/idle.jpg`;
+  const posterUrl = poster && assetsBase ? assetUrl(assetsBase, poster) : null;
   const state = visibleState(baseState, emotion);
   const useLoop = renderer === "loop" && manifest && !failed && !saveData;
 

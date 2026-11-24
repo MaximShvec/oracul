@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { AvatarStage, useAvatar } from "@/components/avatar";
 import { apiFetch, readSse } from "@/lib/api/browser";
+import { useUiStore } from "@/lib/ui-store";
 type ChatMode =
   "welcome" | "general" | "tarot" | "dream" | "natal" | "compatibility" | "daily";
 
@@ -34,6 +35,7 @@ export function ChatScreen() {
   const setCharacter = useAvatar((state) => state.setCharacter);
   const setAvatarState = useAvatar((state) => state.setState);
   const characterId = useAvatar((state) => state.characterId);
+  const inputFocused = useUiStore((state) => state.inputFocused);
   const [rows, setRows] = useState<Row[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
@@ -198,18 +200,16 @@ export function ChatScreen() {
       ref={expanded ? scroller : undefined}
       className={
         expanded
-          ? "flex-1 space-y-3 overflow-y-auto"
-          : "max-h-36 space-y-2 overflow-hidden"
+          ? "flex-1 space-y-4 overflow-y-auto pb-6"
+          : "flex h-40 flex-col justify-end gap-2 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_35%)]"
       }
     >
       {rows.map((row) => (
         <p
           key={row.id}
-          className={
-            row.role === "user"
-              ? "text-right font-serif text-candle"
-              : "font-serif text-gold"
-          }
+          className={`font-serif text-xl leading-snug ${
+            row.role === "user" ? "text-right text-candle" : "text-gold"
+          }`}
         >
           {row.content}
         </p>
@@ -218,9 +218,16 @@ export function ChatScreen() {
   );
 
   return (
-    <div className="flex h-dvh flex-col" style={{ paddingBottom: keyboard }}>
-      <AvatarStage className="min-h-0 flex-[2]" />
-      <section className="relative flex min-h-0 flex-1 flex-col bg-gradient-to-t from-background via-background/95 to-transparent px-4 pb-[calc(4.5rem+env(safe-area-inset-bottom))]">
+    <div
+      className={`flex flex-col ${
+        inputFocused
+          ? "h-[calc(100dvh-env(safe-area-inset-bottom))]"
+          : "h-[calc(100dvh-var(--nav-h)-env(safe-area-inset-bottom))]"
+      }`}
+      style={{ paddingBottom: keyboard }}
+    >
+      <AvatarStage className="min-h-0 flex-1" />
+      <section className="relative -mt-16 flex shrink-0 flex-col bg-gradient-to-t from-background from-80% to-transparent px-4 pt-6 pb-3">
         {thinking ? (
           <p className="py-2 text-sm text-candle">
             {characterId === "dante" ? t("thinkingDante") : t("thinkingLuna")}
@@ -243,7 +250,7 @@ export function ChatScreen() {
         ) : null}
         <button
           type="button"
-          className="self-start py-1 text-xs tracking-wide text-gold/80"
+          className="min-h-10 self-start text-sm tracking-wide text-gold/80"
           onClick={() => setHistoryOpen(true)}
         >
           {t("history")}
@@ -257,7 +264,7 @@ export function ChatScreen() {
           onTouchEnd={(event) => {
             const start = Number(event.currentTarget.dataset.startY ?? 0);
             const end = event.changedTouches[0]?.clientY ?? start;
-            if (start - end > 40) setHistoryOpen(true);
+            if (start - end > 80) setHistoryOpen(true);
           }}
         >
           {panel(false)}
@@ -268,7 +275,7 @@ export function ChatScreen() {
               key={action.mode}
               type="button"
               disabled={busy}
-              className="min-h-11 shrink-0 rounded-full border border-gold/30 px-4 text-sm text-candle disabled:opacity-40"
+              className="min-h-11 shrink-0 rounded-full border border-gold/30 px-4 text-base text-candle disabled:opacity-40"
               onClick={() => void send(action.mode, t(action.prompt))}
             >
               {t(action.label)}
@@ -302,10 +309,10 @@ export function ChatScreen() {
         </form>
       </section>
       {historyOpen ? (
-        <div className="absolute inset-0 z-30 flex flex-col bg-background/95 px-4 pt-[max(1rem,env(safe-area-inset-top))]">
+        <div className="fixed inset-y-0 left-1/2 z-40 flex w-full -translate-x-1/2 flex-col bg-background px-4 pt-[max(0.5rem,env(safe-area-inset-top))] md:w-[480px]">
           <button
             type="button"
-            className="min-h-11 self-end text-gold"
+            className="min-h-12 self-end rounded-full border border-gold/40 px-5 text-base text-gold"
             onClick={() => setHistoryOpen(false)}
           >
             {t("closeHistory")}
