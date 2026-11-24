@@ -85,6 +85,8 @@ export async function contextFor(input: {
   mode: ChatMode;
   conversationId: string;
   summary: string | null;
+  modeData?: string | null;
+  vars?: Record<string, string | undefined>;
 }) {
   const db = getDb();
   const profileRows = await db
@@ -123,6 +125,8 @@ export async function contextFor(input: {
     },
     memory: memory.map((fact) => ({ key: fact.key, value: fact.value })),
     summary: input.summary,
+    modeData: input.modeData,
+    vars: input.vars,
     history: dialog.map((row) => ({
       role: row.role as "user" | "assistant",
       content: row.content,

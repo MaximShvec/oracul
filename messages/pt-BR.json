@@ -17,7 +17,7 @@
     "chatTitle": "Chat",
     "chatLead": "A conversa ainda está sendo preparada.",
     "tarotTitle": "Tarô",
-    "tarotLead": "As cartas chegam em breve.",
+    "tarotLead": "As leituras que você já abriu ficam aqui.",
     "dreamsTitle": "Sonhos",
     "dreamsLead": "O diário dos sonhos chega em breve.",
     "chartTitle": "Mapa",
@@ -84,5 +84,32 @@
     "memoryEmpty": "Ainda não há nada guardado.",
     "memoryDelete": "Apagar",
     "memoryDeleteAll": "Apagar tudo"
+  },
+  "tarot": {
+    "sheetTitle": "Qual leitura?",
+    "close": "Fechar",
+    "questionLabel": "Sua pergunta",
+    "questionPlaceholder": "O que você quer saber? (opcional)",
+    "draw": "Tirar",
+    "error": "As cartas não saíram. Tente de novo.",
+    "retry": "Tentar de novo",
+    "loading": "Abrindo as cartas…",
+    "historyEmpty": "Você ainda não tirou cartas. Comece pelo chat.",
+    "shuffling": "Embaralhando as cartas…",
+    "tapToOpen": "Toque para virar",
+    "reversed": "invertida",
+    "readingSeed": "Tira as cartas para mim.",
+    "spreads": {
+      "one_card": "Uma carta",
+      "three_cards": "Três cartas",
+      "love": "Amor",
+      "celtic_cross": "Cruz celta"
+    },
+    "spreadLeads": {
+      "one_card": "Uma resposta direta.",
+      "three_cards": "Passado, presente e futuro.",
+      "love": "Você, a outra pessoa e o caminho.",
+      "celtic_cross": "O quadro inteiro, em dez cartas."
+    }
   }
 }

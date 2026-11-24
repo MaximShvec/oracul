@@ -3,8 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { AvatarStage, useAvatar } from "@/components/avatar";
+import { DrawSheet } from "@/components/tarot/draw-sheet";
+import { SpreadStrip } from "@/components/tarot/spread-strip";
+import { TarotLightbox } from "@/components/tarot/tarot-lightbox";
 import { apiFetch, readSse } from "@/lib/api/browser";
 import { useUiStore } from "@/lib/ui-store";
+import { drawnReadingSchema, type DrawnCardView, type DrawnReading, type SpreadId } from "@/lib/shared/tarot";
 type ChatMode =
   "welcome" | "general" | "tarot" | "dream" | "natal" | "compatibility" | "daily";
 
@@ -32,6 +36,7 @@ const actions: {
 
 export function ChatScreen() {
   const t = useTranslations("chat");
+  const tarot = useTranslations("tarot");
   const setCharacter = useAvatar((state) => state.setCharacter);
   const setAvatarState = useAvatar((state) => state.setState);
   const characterId = useAvatar((state) => state.characterId);
@@ -45,7 +50,21 @@ export function ChatScreen() {
   const [keyboard, setKeyboard] = useState(0);
   const [ready, setReady] = useState(false);
   const welcomed = useRef(false);
-  const lastRequest = useRef<{ mode: ChatMode; message: string } | null>(null);
+  const lastRequest = useRef<{
+    mode: ChatMode;
+    message: string;
+    payload?: Record<string, unknown>;
+  } | null>(null);
+  const interpreted = useRef<string | null>(null);
+  const shuffleTimer = useRef<number | undefined>(undefined);
+  const revealedRef = useRef<boolean[]>([]);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [drawing, setDrawing] = useState(false);
+  const [drawError, setDrawError] = useState(false);
+  const [spreadView, setSpreadView] = useState<DrawnReading | null>(null);
+  const [revealed, setRevealed] = useState<boolean[]>([]);
+  const [shuffling, setShuffling] = useState(false);
+  const [focus, setFocus] = useState<DrawnCardView | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -91,10 +110,10 @@ export function ChatScreen() {
   }, [setCharacter]);
 
   const send = useCallback(
-    async (mode: ChatMode, message: string) => {
+    async (mode: ChatMode, message: string, payload?: Record<string, unknown>) => {
       const text = message.trim();
       if (!text || busy) return;
-      lastRequest.current = { mode, message: text };
+      lastRequest.current = { mode, message: text, payload };
       setError(null);
       setBusy(true);
       setThinking(true);
@@ -110,7 +129,12 @@ export function ChatScreen() {
       try {
         const response = await apiFetch("/api/v1/chat/stream", {
           method: "POST",
-          body: JSON.stringify({ characterId, mode, message: text }),
+          body: JSON.stringify({
+            characterId,
+            mode,
+            message: text,
+            ...(payload ? { payload } : {}),
+          }),
           signal: controller.signal,
         });
         if (!response.ok) {
@@ -195,13 +219,63 @@ export function ChatScreen() {
     if (!busy) setAvatarState(value.trim() ? "listening" : "idle");
   };
 
+  const beginDraw = async (spread: SpreadId, question: string) => {
+    setDrawing(true);
+    setDrawError(false);
+    const response = await apiFetch("/api/v1/tarot/draw", {
+      method: "POST",
+      body: JSON.stringify({ spread, question: question || undefined }),
+    });
+    setDrawing(false);
+    if (!response.ok) {
+      setDrawError(true);
+      return;
+    }
+    let body;
+    try {
+      body = drawnReadingSchema.parse(await response.json());
+    } catch {
+      setDrawError(true);
+      return;
+    }
+    setSheetOpen(false);
+    setSpreadView(body);
+    const closed = body.cards.map(() => false);
+    revealedRef.current = closed;
+    setRevealed(closed);
+    setFocus(null);
+    interpreted.current = null;
+    setShuffling(true);
+    setAvatarState("shuffle");
+    window.clearTimeout(shuffleTimer.current);
+    shuffleTimer.current = window.setTimeout(() => {
+      setShuffling(false);
+      setAvatarState("idle");
+    }, 2500);
+  };
+
+  useEffect(() => () => window.clearTimeout(shuffleTimer.current), []);
+
+  const revealCard = (index: number) => {
+    if (!spreadView || shuffling || busy || revealedRef.current[index]) return;
+    const next = revealedRef.current.map((open, item) => open || item === index);
+    revealedRef.current = next;
+    setRevealed(next);
+    if (!next.every(Boolean) || interpreted.current === spreadView.readingId) return;
+    interpreted.current = spreadView.readingId;
+    const text = spreadView.question?.trim() || tarot("readingSeed");
+    void send("tarot", text, { readingId: spreadView.readingId });
+  };
+
   const panel = (expanded: boolean) => (
     <div
       ref={expanded ? scroller : undefined}
       className={
         expanded
           ? "flex-1 space-y-4 overflow-y-auto pb-6"
-          : "flex h-40 flex-col justify-end gap-2 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_35%)]"
+          : `flex flex-col justify-end gap-2 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_35%)] ${
+              spreadView ? "h-28" : "h-40"
+            }`
       }
     >
       {rows.map((row) => (
@@ -226,8 +300,23 @@ export function ChatScreen() {
       }`}
       style={{ paddingBottom: keyboard }}
     >
-      <AvatarStage className="min-h-0 flex-1" />
+      <AvatarStage className="min-h-40 flex-1" />
       <section className="relative -mt-16 flex shrink-0 flex-col bg-gradient-to-t from-background from-80% to-transparent px-4 pt-6 pb-3">
+        {shuffling ? (
+          <p className="pb-2 text-center font-serif text-lg text-candle">{tarot("shuffling")}</p>
+        ) : null}
+        {spreadView && !shuffling ? (
+          <SpreadStrip
+            cards={spreadView.cards}
+            revealed={revealed}
+            hint={revealed.every(Boolean) ? undefined : tarot("tapToOpen")}
+            onReveal={revealCard}
+            onOpen={(index) => {
+              const card = spreadView.cards[index];
+              if (card) setFocus(card);
+            }}
+          />
+        ) : null}
         {thinking ? (
           <p className="py-2 text-sm text-candle">
             {characterId === "dante" ? t("thinkingDante") : t("thinkingLuna")}
@@ -241,7 +330,7 @@ export function ChatScreen() {
               className="min-h-11 rounded-full border border-gold/40 px-3"
               onClick={() => {
                 const last = lastRequest.current;
-                if (last) void send(last.mode, last.message);
+                if (last) void send(last.mode, last.message, last.payload);
               }}
             >
               {t("retry")}
@@ -276,7 +365,14 @@ export function ChatScreen() {
               type="button"
               disabled={busy}
               className="min-h-11 shrink-0 rounded-full border border-gold/30 px-4 text-base text-candle disabled:opacity-40"
-              onClick={() => void send(action.mode, t(action.prompt))}
+              onClick={() => {
+                if (action.mode === "tarot") {
+                  setDrawError(false);
+                  setSheetOpen(true);
+                  return;
+                }
+                void send(action.mode, t(action.prompt));
+              }}
             >
               {t(action.label)}
             </button>
@@ -308,6 +404,16 @@ export function ChatScreen() {
           </button>
         </form>
       </section>
+      <DrawSheet
+        open={sheetOpen}
+        busy={drawing}
+        error={drawError}
+        onClose={() => setSheetOpen(false)}
+        onDraw={(spread, question) => {
+          void beginDraw(spread, question);
+        }}
+      />
+      {focus ? <TarotLightbox card={focus} onClose={() => setFocus(null)} /> : null}
       {historyOpen ? (
         <div className="fixed inset-y-0 left-1/2 z-40 flex w-full -translate-x-1/2 flex-col bg-background px-4 pt-[max(0.5rem,env(safe-area-inset-top))] md:w-[480px]">
           <button

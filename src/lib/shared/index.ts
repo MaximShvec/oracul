@@ -29,3 +29,15 @@ export type {
 } from "./characters";
 export { sunSign, sunSigns } from "./sun-sign";
 export type { SunSign } from "./sun-sign";
+export {
+  drawRequestSchema,
+  drawnCardSchema,
+  drawnReadingSchema,
+  readingIdSchema,
+  readingListItemSchema,
+  spreadIdSchema,
+  spreadIds,
+  tarotBackPath,
+  tarotFacePath,
+} from "./tarot";
+export type { DrawRequest, DrawnCardView, DrawnReading, ReadingListItem, SpreadId } from "./tarot";

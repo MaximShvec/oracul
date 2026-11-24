@@ -17,7 +17,7 @@
     "chatTitle": "Chat",
     "chatLead": "The conversation is still being prepared.",
     "tarotTitle": "Tarot",
-    "tarotLead": "The cards are on their way.",
+    "tarotLead": "The readings you have already opened stay here.",
     "dreamsTitle": "Dreams",
     "dreamsLead": "The dream journal is on its way.",
     "chartTitle": "Chart",
@@ -84,5 +84,32 @@
     "memoryEmpty": "Nothing is stored yet.",
     "memoryDelete": "Delete",
     "memoryDeleteAll": "Delete all"
+  },
+  "tarot": {
+    "sheetTitle": "Which reading?",
+    "close": "Close",
+    "questionLabel": "Your question",
+    "questionPlaceholder": "What do you want to know? (optional)",
+    "draw": "Draw",
+    "error": "The cards did not come out. Try again.",
+    "retry": "Try again",
+    "loading": "Opening the cards…",
+    "historyEmpty": "You have not drawn cards yet. Start from the chat.",
+    "shuffling": "Shuffling the cards…",
+    "tapToOpen": "Tap to turn",
+    "reversed": "reversed",
+    "readingSeed": "Draw the cards for me.",
+    "spreads": {
+      "one_card": "One card",
+      "three_cards": "Three cards",
+      "love": "Love",
+      "celtic_cross": "Celtic cross"
+    },
+    "spreadLeads": {
+      "one_card": "One direct answer.",
+      "three_cards": "Past, present and future.",
+      "love": "You, the other person and the path.",
+      "celtic_cross": "The whole picture, in ten cards."
+    }
   }
 }

@@ -11,6 +11,8 @@ import { logger } from "@/lib/log";
 import { createTagStream, type ChatMode } from "@/lib/prompts";
 import { assessCrisis, recordSafety, sexualLimitNotice } from "@/lib/safety";
 import { leakedPrompt, promptLeakFallback } from "@/lib/safety/filter";
+import { readingIdSchema } from "@/lib/shared/tarot";
+import { attachReadingMessage, readingPrompt } from "@/lib/tarot/readings";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,10 +21,26 @@ export const POST = withAuth(async ({ request, user }) => {
   const parsed = await parseBody(request, chatStreamSchema);
   if (!parsed.ok) return parsed.response;
 
+  const { characterId, mode, message, payload } = parsed.data;
+
+  let readingId: string | null = null;
+  let modeData: string | null = null;
+  let vars: Record<string, string | undefined> | undefined;
+  if (mode === "tarot") {
+    const parsedId = readingIdSchema.safeParse(payload?.readingId);
+    if (!parsedId.success) {
+      return errorJson("invalid_body", "A tarot reading needs a readingId.", 400);
+    }
+    const prompt = await readingPrompt(user.id, parsedId.data);
+    if (!prompt) return errorJson("not_found", "Reading not found.", 404);
+    readingId = parsedId.data;
+    modeData = prompt.modeData;
+    vars = { spread_name: prompt.spreadName, question: prompt.question };
+  }
+
   const decision = await billing.canSpend(user.id, "message");
   if (!decision.ok) return errorJson(decision.code, decision.message, 429);
 
-  const { characterId, mode, message, payload } = parsed.data;
   const conversation = await ensureConversation(user.id, characterId);
   await insertMessage({
     conversationId: conversation.id,
@@ -39,6 +57,8 @@ export const POST = withAuth(async ({ request, user }) => {
     mode: mode as ChatMode,
     conversationId: conversation.id,
     summary: conversation.summary,
+    modeData,
+    vars,
   });
 
   return createSseResponse(request, {
@@ -146,6 +166,9 @@ export const POST = withAuth(async ({ request, user }) => {
           if (today >= 3) send("notice", { text: sexualLimitNotice });
         }
         await billing.spend(user.id, "message", costUsd);
+        if (saved && readingId) {
+          await attachReadingMessage(user.id, readingId, saved.id);
+        }
         send("meta", { costUsd });
         send("done", { messageId: saved?.id ?? null, emotion });
         if (saved) {
@@ -161,7 +184,12 @@ export const POST = withAuth(async ({ request, user }) => {
           });
         }
       } catch (error) {
-        if (visible.trim()) await save(!finished);
+        if (visible.trim()) {
+          const partial = await save(!finished);
+          if (partial && readingId) {
+            await attachReadingMessage(user.id, readingId, partial.id);
+          }
+        }
         if (signal.aborted) return;
         logger.error(
           { err: error instanceof Error ? error.name : "error" },
