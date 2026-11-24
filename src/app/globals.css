@@ -32,3 +32,22 @@ html {
 .step-in {
   animation: step-in 280ms ease;
 }
+
+@keyframes avatar-breathe {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.01);
+  }
+}
+
+.avatar-breathe {
+  animation: avatar-breathe 4s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar-breathe {
+    animation: none;
+  }
+}

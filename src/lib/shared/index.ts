@@ -12,5 +12,20 @@ export {
   patchMeSchema,
 } from "./profile";
 export type { CharacterId, Gender, OnboardingState, PatchMeInput } from "./profile";
+export {
+  assetUrl,
+  avatarStates,
+  characters,
+  clipsFor,
+  parseCharacterManifest,
+  posterFor,
+  transientAvatarStates,
+} from "./characters";
+export type {
+  AvatarClip,
+  AvatarState,
+  CharacterConfig,
+  CharacterManifest,
+} from "./characters";
 export { sunSign, sunSigns } from "./sun-sign";
 export type { SunSign } from "./sun-sign";
