@@ -9,6 +9,8 @@ import { contextFor, ensureConversation, insertMessage } from "@/lib/chat/store"
 import { streamCompletion } from "@/lib/llm";
 import { logger } from "@/lib/log";
 import { createTagStream, type ChatMode } from "@/lib/prompts";
+import { assessCrisis, recordSafety, sexualLimitNotice } from "@/lib/safety";
+import { leakedPrompt, promptLeakFallback } from "@/lib/safety/filter";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -41,9 +43,38 @@ export const POST = withAuth(async ({ request, user }) => {
 
   return createSseResponse(request, {
     run: async (send, signal) => {
+      const crisis = await assessCrisis({
+        message,
+        characterName: characterId === "dante" ? "Dante" : "Luna",
+        locale: "pt-BR",
+        context: "",
+      });
+      if (crisis) {
+        const saved = await insertMessage({
+          conversationId: conversation.id,
+          userId: user.id,
+          role: "assistant",
+          content: crisis.reply,
+          mode,
+          emotion: "concern",
+          payload: { safety: crisis.category },
+        });
+        await recordSafety({
+          userId: user.id,
+          messageId: saved.id,
+          category: crisis.category,
+          severity: crisis.severity,
+        });
+        send("token", { text: crisis.reply });
+        send("emotion", { emotion: "concern" });
+        send("done", { messageId: saved.id, emotion: "concern" });
+        return;
+      }
+
       const tags = createTagStream();
       let visible = "";
       let emotion: string | null = null;
+      const flags: string[] = [];
       let model: string | null = null;
       let tokensIn: number | null = null;
       let tokensOut: number | null = null;
@@ -76,6 +107,7 @@ export const POST = withAuth(async ({ request, user }) => {
           if (event.type === "token") {
             const parsed = tags.push(event.text);
             if (parsed.emotion) emotion = parsed.emotion;
+            flags.push(...parsed.flags);
             if (parsed.text) {
               visible += parsed.text;
               send("token", { text: parsed.text });
@@ -85,6 +117,7 @@ export const POST = withAuth(async ({ request, user }) => {
           }
           const tail = tags.flush();
           if (tail.emotion) emotion = tail.emotion;
+          flags.push(...tail.flags);
           if (tail.text) {
             visible += tail.text;
             send("token", { text: tail.text });
@@ -96,8 +129,18 @@ export const POST = withAuth(async ({ request, user }) => {
           costUsd = event.costUsd;
         }
 
+        if (leakedPrompt(visible)) visible = promptLeakFallback;
         const saved = await save(false);
         finished = true;
+        if (flags.includes("sexual")) {
+          const today = await recordSafety({
+            userId: user.id,
+            messageId: saved?.id ?? null,
+            category: "sexual",
+            severity: "low",
+          });
+          if (today >= 3) send("notice", { text: sexualLimitNotice });
+        }
         await billing.spend(user.id, "message", costUsd);
         send("meta", { costUsd });
         send("done", { messageId: saved?.id ?? null, emotion });

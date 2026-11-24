@@ -556,7 +556,7 @@ GET /api/v1/conversations/:characterId/messages?before=&limit=30.
 Готово, когда: назвали в чате имя партнёра → через 8 сообщений факт в памяти → в новой сессии персонаж его упоминает.
 ```
 
-### - [ ] 3.6 🤖 Безопасность
+### - [x] 3.6 🤖 Безопасность
 ```
 Прочитай AGENTS.md, docs/02-tz.md (FR-12.x; Приложение А: crisis_classifier, crisis_response).
 

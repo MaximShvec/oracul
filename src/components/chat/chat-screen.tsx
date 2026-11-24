@@ -133,6 +133,15 @@ export function ChatScreen() {
                 setAvatarState(emotion);
               }
             }
+            if (event.event === "notice") {
+              const text = (event.data as { text?: string }).text ?? "";
+              if (text) {
+                setRows((current) => [
+                  ...current,
+                  { id: crypto.randomUUID(), role: "assistant", content: text },
+                ]);
+              }
+            }
             if (event.event === "error") setError(t("error"));
             if (event.event === "done") setAvatarState("idle");
           },
