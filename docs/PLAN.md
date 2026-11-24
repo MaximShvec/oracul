@@ -483,7 +483,7 @@ Tarot card back design, vertical card, perfectly symmetrical ornate pattern, a g
 Готово, когда: в Chrome на Android и в Safari на iPhone переключение без чёрных кадров; без сети — постер.
 ```
 
-### - [ ] 3.2 🤖 LLM-шлюз
+### - [x] 3.2 🤖 LLM-шлюз
 ```
 Прочитай AGENTS.md, docs/02-tz.md (разделы 5.2, 8, NFR-6, NFR-7).
 
