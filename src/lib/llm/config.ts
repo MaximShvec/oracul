@@ -1,5 +1,5 @@
 // Цены — доллары за 1 млн токенов. Обновлять по прайсу провайдера.
-// DeepSeek: cache hit дешевле cache miss. OpenRouter-фолбэк выберется окончательно после шага 3.8.
+// DeepSeek: cache hit дешевле cache miss. Модель по умолчанию выбирается на шаге 3.9.
 export type ModelPrice = {
   inputPerM: number;
   cachedInputPerM: number;
@@ -8,7 +8,13 @@ export type ModelPrice = {
 
 export const modelPrices: Record<string, ModelPrice> = {
   "deepseek-chat": { inputPerM: 0.27, cachedInputPerM: 0.07, outputPerM: 1.1 },
-  "google/gemini-2.5-flash": { inputPerM: 0.15, cachedInputPerM: 0.15, outputPerM: 0.6 },
+  "google/gemini-2.5-flash": { inputPerM: 0.3, cachedInputPerM: 0.03, outputPerM: 2.5 },
+  "anthropic/claude-haiku-5.5": {
+    inputPerM: 0.1,
+    cachedInputPerM: 0.01,
+    outputPerM: 0.5,
+  },
+  "openai/gpt-5-mini": { inputPerM: 0.25, cachedInputPerM: 0.025, outputPerM: 2 },
 };
 
 export const providers = {

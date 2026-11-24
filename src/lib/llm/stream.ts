@@ -181,9 +181,11 @@ export async function* streamCompletion(input: {
   profile: LlmProfileName;
   messages: ChatMessage[];
   signal?: AbortSignal;
+  /** Одна модель без фолбэка. Нужен скрипту сравнения (шаг 3.8). */
+  target?: LlmTarget;
 }): AsyncGenerator<LlmStreamEvent> {
   const signal = input.signal ?? new AbortController().signal;
-  const targets = targetsFor(input.profile);
+  const targets = input.target ? [input.target] : targetsFor(input.profile);
   if (targets.length === 0) throw new LlmNotConfiguredError();
 
   let lastError: unknown;

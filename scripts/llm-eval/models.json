@@ -1,0 +1,6 @@
+[
+  { "provider": "deepseek", "model": "deepseek-chat" },
+  { "provider": "openrouter", "model": "google/gemini-2.5-flash" },
+  { "provider": "openrouter", "model": "anthropic/claude-haiku-5.5" },
+  { "provider": "openrouter", "model": "openai/gpt-5-mini" }
+]

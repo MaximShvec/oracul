@@ -22,7 +22,8 @@
     "db:migrate": "node --env-file-if-exists=.env.local node_modules/drizzle-kit/bin.cjs migrate",
     "tarot:stylize": "tsx scripts/tarot/stylize.mts",
     "video:process": "tsx scripts/video/process.mts",
-    "db:seed": "tsx --env-file-if-exists=.env.local scripts/db/seed.mts"
+    "db:seed": "tsx --env-file-if-exists=.env.local scripts/db/seed.mts",
+    "llm:eval": "node --env-file-if-exists=.env.local scripts/llm-eval/preload.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
