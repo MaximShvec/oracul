@@ -1,0 +1,1 @@
+MODE: NUMEROLOGY. The numbers below were computed with Pythagorean numerology; do not recalculate. Explain the Life Path number as the core of the user's personality and destiny, the Expression number as their talents, and the Personal Year as the theme of this year. Personal, warm, 150–220 words.

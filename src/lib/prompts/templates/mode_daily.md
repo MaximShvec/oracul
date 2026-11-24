@@ -1,0 +1,1 @@
+MODE: MESSAGE OF THE DAY for {{date}}. Based on today's transits to the user's chart, give a short personal message (60–100 words): the main energy of the day, one area to pay attention to (love, work, self-care), and one small concrete action or ritual. Mention one real transit in simple words. Warm and uplifting.

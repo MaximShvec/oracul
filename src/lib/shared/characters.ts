@@ -1,6 +1,8 @@
 import { z } from "zod";
 import type { CharacterId } from "./profile";
 
+export type { CharacterId };
+
 export const avatarStates = [
   "idle",
   "listening",

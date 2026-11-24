@@ -501,7 +501,7 @@ Tarot card back design, vertical card, perfectly symmetrical ornate pattern, a g
 Готово, когда: curl на dev-роут стримит ответ DeepSeek; тесты проходят.
 ```
 
-### - [ ] 3.3 🤖 Модуль промптов
+### - [x] 3.3 🤖 Модуль промптов
 ```
 Прочитай AGENTS.md, docs/02-tz.md (раздел 5.2, FR-2.8, FR-9.x, FR-12.x, Приложение А целиком).
 

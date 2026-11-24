@@ -4,3 +4,5 @@ coverage
 pnpm-lock.yaml
 docs
 AGENTS.md
+src/lib/prompts/templates
+src/lib/prompts/templates.generated.ts
