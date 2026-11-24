@@ -15,6 +15,13 @@
       "when": 1795277483847,
       "tag": "0001_auth_user",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795520738206,
+      "tag": "0002_puzzling_invisible_woman",
+      "breakpoints": true
     }
   ]
 }

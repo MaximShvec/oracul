@@ -541,7 +541,7 @@ GET /api/v1/conversations/:characterId/messages?before=&limit=30.
 Готово, когда: диалог с обоими персонажами на телефоне и десктопе; история подгружается; обрыв сети обрабатывается.
 ```
 
-### - [ ] 3.5 🤖 Память
+### - [x] 3.5 🤖 Память
 ```
 Прочитай AGENTS.md, docs/02-tz.md (FR-9.x; Приложение А: memory_extract, summarize).
 

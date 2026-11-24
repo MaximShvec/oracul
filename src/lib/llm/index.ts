@@ -13,5 +13,5 @@ export {
 export { completeJson } from "./json";
 export type { JsonCompletion } from "./json";
 export { consumeSse } from "./sse";
-export { streamCompletion } from "./stream";
+export { completeText, streamCompletion } from "./stream";
 export type { ChatMessage, LlmStreamEvent } from "./stream";

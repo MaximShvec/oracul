@@ -1,4 +1,6 @@
 import "server-only";
+import { enqueue } from "@/lib/memory/queue";
+import { rememberAfterReply } from "@/lib/memory/jobs";
 
 export type AssistantFinished = {
   userId: string;
@@ -11,6 +13,6 @@ export type AssistantFinished = {
 
 /** Шаг 3.5 подключит сюда извлечение памяти и резюме. */
 export function afterAssistantMessage(event: AssistantFinished): Promise<void> {
-  void event;
+  enqueue(() => rememberAfterReply(event));
   return Promise.resolve();
 }

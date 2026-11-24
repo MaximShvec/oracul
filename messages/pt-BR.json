@@ -77,5 +77,12 @@
     "compatPrompt": "Quero ver a compatibilidade.",
     "daily": "Mensagem do dia",
     "dailyPrompt": "Qual é a mensagem de hoje?"
+  },
+  "profile": {
+    "memoryTitle": "O que a Luna e o Dante sabem sobre mim",
+    "memoryLead": "Fatos que eles guardaram das conversas. Você pode apagar qualquer um.",
+    "memoryEmpty": "Ainda não há nada guardado.",
+    "memoryDelete": "Apagar",
+    "memoryDeleteAll": "Apagar tudo"
   }
 }

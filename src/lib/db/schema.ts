@@ -83,6 +83,7 @@ export const conversations = pgTable(
       .references(() => profiles.id, { onDelete: "cascade" }),
     characterId: text("character_id").notNull(),
     summary: text("summary"),
+    summaryMessageCount: integer("summary_message_count").notNull().default(0),
     ...timestamps,
   },
   (table) => [
@@ -132,6 +133,7 @@ export const userMemory = pgTable(
       .references(() => profiles.id, { onDelete: "cascade" }),
     key: text("key").notNull(),
     value: text("value").notNull(),
+    priority: integer("priority").notNull().default(1),
     sourceMessageId: uuid("source_message_id").references(() => messages.id, {
       onDelete: "set null",
     }),
