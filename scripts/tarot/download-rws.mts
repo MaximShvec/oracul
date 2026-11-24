@@ -4,7 +4,8 @@ import { join, resolve } from "node:path";
 const ROOT = resolve(import.meta.dirname, "../..");
 const OUT = join(ROOT, "assets-src/tarot/rws");
 const CATEGORY = "Category:Rider-Waite tarot deck (Roses & Lilies)";
-const USER_AGENT = "oracul-dev/1.0 (https://github.com/MaximShvec/oracul) tarot-deck-download";
+const USER_AGENT =
+  "oracul-dev/1.0 (https://github.com/MaximShvec/oracul) tarot-deck-download";
 const PAUSE_MS = 1500;
 
 type Page = { title: string; imageinfo?: { url: string }[] };
@@ -34,9 +35,11 @@ async function download(title: string, url: string): Promise<Buffer> {
   for (let attempt = 1; attempt <= 6; attempt++) {
     const res = await fetch(url, { headers: { "User-Agent": USER_AGENT } });
     if (res.ok) return Buffer.from(await res.arrayBuffer());
-    if (res.status !== 429 && res.status < 500) throw new Error(`${title}: ${res.status}`);
+    if (res.status !== 429 && res.status < 500)
+      throw new Error(`${title}: ${res.status}`);
     const retryAfter = Number(res.headers.get("retry-after"));
-    const waitSec = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : 10 * attempt;
+    const waitSec =
+      Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : 10 * attempt;
     console.log(`  ${title}: ${res.status}, жду ${waitSec} с (попытка ${attempt})`);
     await new Promise((r) => setTimeout(r, waitSec * 1000));
   }
