@@ -29,7 +29,9 @@ export async function POST(request: Request) {
   if (!decision.ok) {
     return errorJson("rate_limited", "Too many attempts. Try again shortly.", 429);
   }
-  if (!allowAnonymousAccount(ip)) {
+  // Локально заголовка X-Forwarded-For нет: все входы шли бы в один IP «unknown».
+  const local = process.env.NODE_ENV === "development" && ip === "unknown";
+  if (!local && !allowAnonymousAccount(ip)) {
     return errorJson(
       "rate_limited",
       "Too many new accounts from this network today.",

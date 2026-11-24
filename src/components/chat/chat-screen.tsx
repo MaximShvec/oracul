@@ -127,6 +127,14 @@ export function ChatScreen() {
                 ),
               );
             }
+            if (event.event === "replace") {
+              const text = (event.data as { text?: string }).text ?? "";
+              setRows((current) =>
+                current.map((row) =>
+                  row.id === assistantId ? { ...row, content: text } : row,
+                ),
+              );
+            }
             if (event.event === "emotion") {
               const emotion = (event.data as { emotion?: string }).emotion;
               if (

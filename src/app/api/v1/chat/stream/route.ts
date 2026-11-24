@@ -46,8 +46,8 @@ export const POST = withAuth(async ({ request, user }) => {
       const crisis = await assessCrisis({
         message,
         characterName: characterId === "dante" ? "Dante" : "Luna",
-        locale: "pt-BR",
-        context: "",
+        locale: context.locale,
+        context: context.recent,
       });
       if (crisis) {
         const saved = await insertMessage({
@@ -129,7 +129,11 @@ export const POST = withAuth(async ({ request, user }) => {
           costUsd = event.costUsd;
         }
 
-        if (leakedPrompt(visible)) visible = promptLeakFallback;
+        // Токены уже ушли клиенту, поэтому просим его заменить реплику целиком.
+        if (leakedPrompt(visible)) {
+          visible = promptLeakFallback;
+          send("replace", { text: visible });
+        }
         const saved = await save(false);
         finished = true;
         if (flags.includes("sexual")) {

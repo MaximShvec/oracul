@@ -1,5 +1,5 @@
 import "server-only";
-import { sql } from "drizzle-orm";
+import { and, gte, lt, sql } from "drizzle-orm";
 import { rateLimiter } from "@/lib/api/rate-limit";
 import { getDb } from "@/lib/db";
 import { dailyUsage, messages } from "@/lib/db/schema";
@@ -23,14 +23,41 @@ function today(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+let cached: { day: string; at: number; value: number } | null = null;
+
+// Сумма за день пересчитывается не чаще раза в 30 секунд: без кэша каждый запрос чата
+// сканировал бы всю таблицу messages за сутки.
 export async function spentTodayUsd(): Promise<number> {
+  const day = today();
+  if (cached && cached.day === day && Date.now() - cached.at < 30_000)
+    return cached.value;
   const start = new Date();
   start.setUTCHours(0, 0, 0, 0);
   const rows = await getDb()
     .select({ total: sql<string>`coalesce(sum(${messages.costUsd}), 0)` })
     .from(messages)
-    .where(sql`${messages.createdAt} >= ${start}`);
-  return Number(rows[0]?.total ?? 0);
+    .where(gte(messages.createdAt, start));
+  const value = Number(rows[0]?.total ?? 0);
+  cached = { day, at: Date.now(), value };
+  return value;
+}
+
+/** Стоимость LLM по пользователям за сутки UTC, от дорогих к дешёвым. */
+export async function costByUser(
+  day = today(),
+): Promise<{ userId: string; costUsd: number }[]> {
+  const start = new Date(`${day}T00:00:00.000Z`);
+  const end = new Date(start.getTime() + 86_400_000);
+  const rows = await getDb()
+    .select({
+      userId: messages.userId,
+      total: sql<string>`coalesce(sum(${messages.costUsd}), 0)`,
+    })
+    .from(messages)
+    .where(and(gte(messages.createdAt, start), lt(messages.createdAt, end)))
+    .groupBy(messages.userId)
+    .orderBy(sql`2 desc`);
+  return rows.map((row) => ({ userId: row.userId, costUsd: Number(row.total) }));
 }
 
 const calm = "Calma, meu bem… as cartas precisam descansar um pouco.";

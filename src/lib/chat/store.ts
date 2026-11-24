@@ -105,7 +105,14 @@ export async function contextFor(input: {
     ? (profile?.gender as Gender)
     : "unspecified";
 
-  return buildChatContext({
+  const dialog = history.filter((row) => row.role === "user" || row.role === "assistant");
+  // Классификатору кризиса хватает последних реплик перед текущим сообщением.
+  const recent = dialog
+    .slice(-5, -1)
+    .map((row) => `${row.role}: ${row.content}`)
+    .join("\n");
+
+  const built = buildChatContext({
     characterId: input.characterId,
     mode: input.mode,
     locale,
@@ -116,9 +123,11 @@ export async function contextFor(input: {
     },
     memory: memory.map((fact) => ({ key: fact.key, value: fact.value })),
     summary: input.summary,
-    history: history
-      .filter((row) => row.role === "user" || row.role === "assistant")
-      .map((row) => ({ role: row.role as "user" | "assistant", content: row.content })),
+    history: dialog.map((row) => ({
+      role: row.role as "user" | "assistant",
+      content: row.content,
+    })),
     now: new Date(),
   });
+  return { ...built, locale, recent };
 }
