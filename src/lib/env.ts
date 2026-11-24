@@ -24,6 +24,8 @@ export const serverEnvSchema = z.object({
     .default("false")
     .transform((value) => value === "true"),
   LLM_DAILY_BUDGET_USD: z.coerce.number().positive().default(5),
+  CHAT_RATE_PER_MINUTE: z.coerce.number().int().positive().default(10),
+  CHAT_RATE_PER_DAY: z.coerce.number().int().positive().default(300),
 });
 
 export const clientEnvSchema = z.object({
@@ -46,6 +48,8 @@ export function parseServerEnv(source: EnvSource): ServerEnv {
     GEONAMES_USERNAME: blankToUndefined(source.GEONAMES_USERNAME),
     LIMITS_ENABLED: blankToUndefined(source.LIMITS_ENABLED),
     LLM_DAILY_BUDGET_USD: blankToUndefined(source.LLM_DAILY_BUDGET_USD),
+    CHAT_RATE_PER_MINUTE: blankToUndefined(source.CHAT_RATE_PER_MINUTE),
+    CHAT_RATE_PER_DAY: blankToUndefined(source.CHAT_RATE_PER_DAY),
   });
 }
 

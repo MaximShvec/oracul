@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { allowAnonymousAccount } from "@/lib/billing/budget";
 import { clientIp } from "@/lib/api/ip";
 import { errorJson } from "@/lib/api/http";
 import { rateLimiter } from "@/lib/api/rate-limit";
@@ -23,11 +24,17 @@ export async function POST(request: Request) {
     });
   }
 
-  // Лимит «3 аккаунта с IP в сутки» появится в шаге 3.7. Пока только защитный предел на эндпоинт.
   const ip = clientIp(request);
   const decision = rateLimiter.take(`auth-anonymous:${ip}`, LIMIT, WINDOW_MS);
   if (!decision.ok) {
     return errorJson("rate_limited", "Too many attempts. Try again shortly.", 429);
+  }
+  if (!allowAnonymousAccount(ip)) {
+    return errorJson(
+      "rate_limited",
+      "Too many new accounts from this network today.",
+      429,
+    );
   }
 
   const { data, error } = await supabase.auth.signInAnonymously();

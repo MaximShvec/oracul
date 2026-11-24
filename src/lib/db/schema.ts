@@ -325,6 +325,9 @@ export const dailyUsage = pgTable(
     date: date("date", { mode: "string" }).notNull(),
     messages: integer("messages").notNull().default(0),
     tarot: integer("tarot").notNull().default(0),
+    chart: integer("chart").notNull().default(0),
+    compat: integer("compat").notNull().default(0),
+    voice: integer("voice").notNull().default(0),
   },
   (table) => [
     primaryKey({ columns: [table.userId, table.date] }),
