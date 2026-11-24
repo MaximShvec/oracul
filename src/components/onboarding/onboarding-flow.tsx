@@ -99,14 +99,14 @@ export function OnboardingFlow() {
           {t("progress", { current: progress.current, total: progress.total })}
         </p>
         <div
-          className="mt-2 h-1 bg-velvet"
+          className="mt-2 h-1.5 overflow-hidden rounded-full bg-velvet"
           role="progressbar"
           aria-valuemin={1}
           aria-valuemax={progress.total}
           aria-valuenow={progress.current}
         >
           <div
-            className="h-full bg-gold"
+            className="h-full rounded-full bg-gold transition-[width] duration-300"
             style={{ width: `${(progress.current / progress.total) * 100}%` }}
           />
         </div>
@@ -162,7 +162,7 @@ export function OnboardingFlow() {
               autoComplete="given-name"
               maxLength={80}
               onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-              className="mt-6 w-full border-b border-gold/40 bg-transparent py-3 font-serif text-2xl text-candle outline-none"
+              className="mt-6 w-full rounded-control border border-gold/30 bg-velvet/30 px-4 py-3 font-serif text-2xl text-candle outline-none focus:border-gold"
             />
           </Field>
         ) : null}
@@ -196,7 +196,7 @@ export function OnboardingFlow() {
                 type="checkbox"
                 checked={terms}
                 onChange={(event) => setTerms(event.target.checked)}
-                className="mt-1"
+                className="mt-1 h-5 w-5 shrink-0 rounded accent-gold"
               />
               {t("terms")}
             </label>
@@ -205,7 +205,7 @@ export function OnboardingFlow() {
                 type="checkbox"
                 checked={marketing}
                 onChange={(event) => setMarketing(event.target.checked)}
-                className="mt-1"
+                className="mt-1 h-5 w-5 shrink-0 rounded accent-gold"
               />
               {t("marketing")}
             </label>
@@ -218,7 +218,7 @@ export function OnboardingFlow() {
         {step !== "welcome" ? (
           <button
             type="button"
-            className="min-h-12 flex-1 border border-gold/30 text-gold"
+            className="min-h-12 flex-1 rounded-full border border-gold/30 text-gold"
             onClick={() => setStep(goBack(step))}
           >
             {t("back")}
@@ -231,7 +231,7 @@ export function OnboardingFlow() {
           <button
             type="button"
             disabled={!stepReady(step, draft)}
-            className="min-h-12 flex-1 bg-bordeaux text-gold disabled:opacity-40"
+            className="min-h-12 flex-1 rounded-full border border-gold/40 bg-bordeaux text-gold disabled:opacity-40"
             onClick={() => advance()}
           >
             {t("next")}
@@ -241,7 +241,7 @@ export function OnboardingFlow() {
           <button
             type="button"
             disabled={!terms || saving}
-            className="min-h-12 flex-1 bg-bordeaux text-gold disabled:opacity-40"
+            className="min-h-12 flex-1 rounded-full border border-gold/40 bg-bordeaux text-gold disabled:opacity-40"
             onClick={() => {
               void finish();
             }}
@@ -272,7 +272,7 @@ function Welcome({
       <p className="mt-6 font-serif text-xl leading-relaxed text-candle">{lead}</p>
       <button
         type="button"
-        className="mt-6 min-h-12 bg-bordeaux text-gold"
+        className="mt-6 min-h-12 rounded-full border border-gold/40 bg-bordeaux text-gold"
         onClick={onStart}
       >
         {start}
@@ -315,7 +315,7 @@ function Portrait({ id }: { id: CharacterId }) {
   if (clip?.webm || clip?.mp4) {
     return (
       <video
-        className="aspect-[9/14] w-full bg-velvet object-cover"
+        className="aspect-[9/14] w-full rounded-card bg-velvet object-cover"
         autoPlay
         muted
         loop
@@ -336,13 +336,13 @@ function Portrait({ id }: { id: CharacterId }) {
       <img
         src={clip.poster}
         alt={name}
-        className="aspect-[9/14] w-full bg-velvet object-cover"
+        className="aspect-[9/14] w-full rounded-card bg-velvet object-cover"
       />
     );
   }
 
   return (
-    <div className="flex aspect-[9/14] items-end bg-velvet p-3">
+    <div className="flex aspect-[9/14] items-end rounded-card bg-velvet p-3">
       <span className="font-display text-2xl text-gold">{name}</span>
     </div>
   );
@@ -368,9 +368,9 @@ function Choice({
             key={option.id}
             type="button"
             aria-pressed={selected === option.id}
-            className={`min-h-12 border px-4 text-left ${
+            className={`min-h-12 rounded-control border px-4 text-left ${
               selected === option.id
-                ? "border-gold text-gold"
+                ? "border-gold bg-velvet/60 text-gold"
                 : "border-gold/30 text-candle"
             }`}
             onClick={() => onPick(option.id)}
@@ -410,8 +410,8 @@ function CharacterStep({
             key={id}
             type="button"
             aria-pressed={selected === id}
-            className={`min-h-36 border p-3 text-left ${
-              selected === id ? "border-gold" : "border-gold/30"
+            className={`min-h-36 rounded-card border p-4 text-left ${
+              selected === id ? "border-gold bg-velvet/60" : "border-gold/30"
             }`}
             onClick={() => onPick(id)}
           >
@@ -488,7 +488,7 @@ function BirthStep({
           required
           value={draft.birthDate}
           onChange={(event) => onDraft({ ...draft, birthDate: event.target.value })}
-          className="mt-2 w-full border border-gold/30 bg-transparent px-3 py-3 text-candle"
+          className="mt-2 w-full rounded-control border border-gold/30 bg-transparent px-4 py-3 text-candle"
         />
       </label>
       <label className="mt-4 block text-sm text-gold/80">
@@ -500,7 +500,7 @@ function BirthStep({
           onChange={(event) =>
             onDraft({ ...draft, birthTime: event.target.value, birthTimeKnown: true })
           }
-          className="mt-2 w-full border border-gold/30 bg-transparent px-3 py-3 text-candle disabled:opacity-40"
+          className="mt-2 w-full rounded-control border border-gold/30 bg-transparent px-4 py-3 text-candle disabled:opacity-40"
         />
       </label>
       <label className="mt-3 flex min-h-12 items-center gap-3 text-candle">
@@ -528,16 +528,16 @@ function BirthStep({
             onPlace(null);
             if (event.target.value.trim().length < 2) setHits([]);
           }}
-          className="mt-2 w-full border border-gold/30 bg-transparent px-3 py-3 text-candle"
+          className="mt-2 w-full rounded-control border border-gold/30 bg-transparent px-4 py-3 text-candle"
         />
       </label>
       {hits.length > 0 ? (
-        <ul className="mt-2 border border-gold/20">
+        <ul className="mt-2 overflow-hidden rounded-control border border-gold/20 bg-velvet/40">
           {hits.map((hit) => (
             <li key={`${hit.lat},${hit.lon}`}>
               <button
                 type="button"
-                className="min-h-12 w-full px-3 text-left text-candle"
+                className="min-h-12 w-full px-4 text-left text-candle"
                 onClick={() => {
                   setQuery(`${hit.name}, ${hit.country}`);
                   setHits([]);

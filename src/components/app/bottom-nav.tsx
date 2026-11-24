@@ -19,7 +19,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label={t("label")}
-      className="fixed inset-x-0 bottom-0 z-20 mx-auto w-full border-t border-gold/20 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:w-[480px]"
+      className="fixed inset-x-0 bottom-0 z-20 mx-auto w-full rounded-t-3xl border-t border-gold/20 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:w-[480px]"
     >
       <ul className="grid grid-cols-5">
         {tabs.map((tab) => {
@@ -29,8 +29,8 @@ export function BottomNav() {
               <Link
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-[11px] tracking-wide ${
-                  active ? "text-gold" : "text-candle/70"
+                className={`mx-1 my-1 flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl px-1 text-[11px] tracking-wide ${
+                  active ? "bg-velvet/70 text-gold" : "text-candle/70"
                 }`}
               >
                 <TabIcon name={tab.key} />

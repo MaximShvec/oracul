@@ -72,7 +72,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <p className="font-serif text-xl text-candle">{t("authError")}</p>
               <button
                 type="button"
-                className="mt-6 min-h-12 border border-gold/40 px-5 text-sm tracking-wide text-gold"
+                className="mt-6 min-h-12 rounded-full border border-gold/40 px-6 text-sm tracking-wide text-gold"
                 onClick={() => {
                   void me.refetch();
                 }}

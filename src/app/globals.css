@@ -10,6 +10,8 @@
   --font-display: var(--font-cinzel), "Times New Roman", serif;
   --font-serif: var(--font-cormorant), Palatino, "Times New Roman", serif;
   --font-sans: var(--font-inter), Inter, sans-serif;
+  --radius-control: 1rem;
+  --radius-card: 1.5rem;
 }
 
 html {
