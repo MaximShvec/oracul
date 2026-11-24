@@ -14,3 +14,8 @@ assets-src/**/*.mp4
 assets-src/**/*.mov
 scripts/**/out/
 tmp/
+
+# Колода RWS скачивается скриптом scripts/tarot/download-rws.mts
+assets-src/tarot/rws/
+# Оригиналы UI-картинок (PNG, ~5 МБ каждый) хранятся локально; в Git идут сжатые WebP
+assets-src/ui/*.png

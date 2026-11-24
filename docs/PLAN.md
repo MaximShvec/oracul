@@ -293,29 +293,44 @@ camera movement, zoom, pan, morphing face, extra fingers, sudden movements, head
 2. Проверьте: нет «скачка» на шве, нет артефактов рук и лица, лицо одинаковое во всех петлях. Плохие — перегенерировать (1.6). Заметный шов — повторить с `--crossfade-loop`.
 3. Откройте preview.html на телефоне: петли не должны тормозить.
 
-### - [ ] 1.9 🎨 Иконка, фоны, рубашка карт
-Модели: Recraft V4 или GPT Image 2 для иконки и рубашки, Seedream / FLUX.2 для фонов (лучший кадр мудборда — как референс стиля).
-Иконка PWA (1024×1024; эмблема — в центральных 80%, чтобы пережить обрезку maskable-иконки в круг):
-```
-App icon, a golden crescent moon embracing an all-seeing eye, tiny stars, on a deep indigo to purple radial gradient background, elegant minimal mystical emblem, centered with generous padding, subtle gold metallic shading, no text, high contrast, readable at small size
-```
-Фон для десктопа (по бокам от вертикального видео, 2560×1440):
-```
-Wide panoramic dark mystical room, candles and smoke on the left and right sides, blurred bokeh, deep indigo and burgundy with gold highlights, center area darker and empty, [STYLE], no people
-```
-Сплэш и OG-картинка (фон для превью ссылок):
-```
-Deep indigo night background with soft purple nebula, faint golden constellations, gentle smoke at the bottom, empty center area for a logo, vertical, minimal, elegant
-```
-Рубашка карт (4:7):
-```
-Tarot card back design, symmetrical ornate pattern, golden crescent moons and sun at the center, stars and fine filigree, deep indigo background with burgundy border, antique gold foil, flat front view, no text
-```
-Всё → `assets-src/ui/`.
+### - [x] 1.9 🎨 Иконка, фоны, рубашка карт
+**Что это.** Четыре отдельные картинки. Набор иконок для кнопок интерфейса здесь не нужен: их возьмём из готового набора на шаге 2.7.
 
-### - [ ] 1.10 ✋ Колода таро
-1. Скачайте сканы колоды Райдер–Уэйт–Смит 1909 года (общественное достояние) с Wikimedia Commons: категория «Rider-Waite tarot deck (Roberts)» — лучшее качество. Скачивание можно поручить агенту.
-2. Положите в `assets-src/tarot/rws/`, рубашку из 1.9 — в `assets-src/tarot/back.png`. Переименование сделает скрипт из 1.11.
+| Файл | Зачем | Соотношение |
+|---|---|---|
+| `icon.png` | значок приложения: домашний экран телефона, Google Play, вкладка браузера | 1:1 |
+| `bg-desktop.png` | фон по бокам от вертикального видео на широких экранах (на телефоне не виден) | 16:9 |
+| `bg-splash.png` | экран загрузки и фон картинки для превью ссылок | 9:16 |
+| `card-back.png` | рубашка всех карт таро | 9:16 (близко к пропорции карты 4:7, лишнее обрежет скрипт) |
+
+Модель для всего: Seedream 5.0 Pro (или FLUX.2 Pro / Nano Banana 2, что у вас лучше слушается), 2K, png. Референсы не нужны. Если можно задать негатив, вставьте туда: `text, letters, watermark, logo, people, faces`. Делайте по 5–10 вариантов и выбирайте лучший. Сохраняйте в `assets-src/ui/` под именами из таблицы.
+
+**1. Значок приложения** (`icon.png`, 1:1). Эмблема должна быть в центре с большими полями: на Android значок обрезается в круг.
+```
+Mobile app icon, a golden crescent moon cradling a glowing all-seeing eye, a few tiny stars around it, centered with generous empty margin on all sides, on a deep indigo to purple radial gradient background, elegant minimal mystical emblem, antique gold metallic shading with a soft glow, simple bold shapes, high contrast, readable at very small size, flat front view, no text, no letters
+```
+Проверка: уменьшите картинку до размера ногтя. Если полумесяц и глаз всё ещё видны, значок подходит. Если слишком много мелких деталей, выбирайте самый простой вариант.
+
+**2. Фон для компьютера** (`bg-desktop.png`, 16:9). Центр должен быть тёмным и пустым: по нему будет стоять видео.
+```
+Wide panoramic dark mystical room interior, candles and drifting smoke on the far left and far right sides, blurred golden bokeh lights, velvet curtains in deep burgundy, deep indigo and burgundy palette with antique gold highlights, the center area is dark and almost empty, cinematic dark fantasy photography, candlelit, soft volumetric smoke, shallow depth of field, film grain, moody, mysterious, photorealistic, no people
+```
+
+**3. Фон для заставки** (`bg-splash.png`, 9:16). Это тот же промпт, что третий в шаге 1.2. Если вам понравился один из кадров мудборда, просто скопируйте его в `assets-src/ui/bg-splash.png`. Если нет, сгенерируйте:
+```
+Deep indigo night sky background with a soft purple nebula, faint golden constellation lines, a few floating golden dust particles, gentle smoke at the bottom, large empty dark area in the center for a logo, vertical 9:16 composition, minimal, elegant, no text
+```
+
+**4. Рубашка карты** (`card-back.png`). Узор должен быть строго симметричным, без надписей.
+```
+Tarot card back design, vertical card, perfectly symmetrical ornate pattern, a golden sun and crescent moon at the center, stars and fine gold filigree, a decorative border frame, deep indigo background with a deep burgundy border, antique gold foil texture, flat front view, full bleed to the edges, no text, no letters
+```
+Проверка: узор симметричен, лишних надписей нет, рамка по краю цела. Модели часто делают узор чуть асимметричным. Если не выходит, возьмите самый симметричный вариант; небольшую асимметрию в узоре глаз не заметит.
+
+**Итог:** в `assets-src/ui/` четыре файла: `icon.png`, `bg-desktop.png`, `bg-splash.png`, `card-back.png`. Отправка в PWA, нарезка по размерам и картинка для превью ссылок с логотипом делаются скриптами позже, вам их делать не нужно.
+
+### - [x] 1.10 ✋ Колода таро
+Выполнено агентом: `pnpm exec tsx scripts/tarot/download-rws.mts` скачивает 78 сканов издания 1909 года (категория Commons «Rider-Waite tarot deck (Roses & Lilies)», файлы `RWS1909 - …`, общественное достояние) в `assets-src/tarot/rws/` (~22 МБ, ~830×1430 px; в Git не попадают). Категории «(Roberts)» на Commons нет, эта — единственный полный набор. Рубашка из 1.9 скопирована в `assets-src/tarot/back.png`. Имена файлов: `RWS1909 - 00 Fool.jpeg` … `21 World.jpeg`, `Wands|Cups|Swords|Pentacles 01…14.jpeg` (01 — туз, 11 — паж, 12 — рыцарь, 13 — королева, 14 — король); сопоставление с ID — в 1.11.
 
 ### - [ ] 1.11 🤖 Стилизация колоды
 ```
