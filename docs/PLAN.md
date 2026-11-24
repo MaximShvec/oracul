@@ -516,7 +516,7 @@ Tarot card back design, vertical card, perfectly symmetrical ornate pattern, a g
 Готово, когда: тесты проходят; текстов промптов вне src/lib/prompts нет.
 ```
 
-### - [ ] 3.4 🤖 Чат
+### - [x] 3.4 🤖 Чат
 ```
 Прочитай AGENTS.md, docs/02-tz.md (FR-2.x, разделы 5.2, 7).
 

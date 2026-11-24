@@ -56,5 +56,26 @@
     "disclaimer": "Entertainment. It does not replace medical, psychological, legal, or financial advice.",
     "finish": "Enter",
     "saveError": "I couldn't save this. Try again."
+  },
+  "chat": {
+    "placeholder": "Ask…",
+    "send": "Send",
+    "history": "History",
+    "closeHistory": "Close",
+    "thinkingLuna": "Luna is reading the cards…",
+    "thinkingDante": "Dante is reading the sky…",
+    "error": "The reply was lost on the way.",
+    "retry": "Try again",
+    "welcomeSeed": "I'm here.",
+    "drawCards": "Draw cards",
+    "drawCardsPrompt": "Draw a card for me.",
+    "dream": "Interpret a dream",
+    "dreamPrompt": "I want to tell you a dream.",
+    "chart": "My natal chart",
+    "chartPrompt": "Explain my chart.",
+    "compat": "Compatibility",
+    "compatPrompt": "I want to see the compatibility.",
+    "daily": "Message of the day",
+    "dailyPrompt": "What is today's message?"
   }
 }

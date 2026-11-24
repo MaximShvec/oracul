@@ -56,5 +56,26 @@
     "disclaimer": "Entretenimento. Não substitui aconselhamento médico, psicológico, jurídico ou financeiro.",
     "finish": "Entrar",
     "saveError": "Não consegui guardar isso. Tente de novo."
+  },
+  "chat": {
+    "placeholder": "Pergunte…",
+    "send": "Enviar",
+    "history": "Histórico",
+    "closeHistory": "Fechar",
+    "thinkingLuna": "Luna está vendo as cartas…",
+    "thinkingDante": "Dante está lendo o céu…",
+    "error": "A resposta se perdeu no caminho.",
+    "retry": "Tentar de novo",
+    "welcomeSeed": "Cheguei.",
+    "drawCards": "Tirar cartas",
+    "drawCardsPrompt": "Tira uma carta para mim.",
+    "dream": "Interpretar sonho",
+    "dreamPrompt": "Quero contar um sonho.",
+    "chart": "Meu mapa astral",
+    "chartPrompt": "Me explica o meu mapa.",
+    "compat": "Compatibilidade",
+    "compatPrompt": "Quero ver a compatibilidade.",
+    "daily": "Mensagem do dia",
+    "dailyPrompt": "Qual é a mensagem de hoje?"
   }
 }

@@ -1,5 +1,5 @@
-import { FramePage } from "@/components/app/frame-page";
+import { ChatScreen } from "@/components/chat/chat-screen";
 
 export default function ChatPage() {
-  return <FramePage page="chat" />;
+  return <ChatScreen />;
 }

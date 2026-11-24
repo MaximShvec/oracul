@@ -1,0 +1,127 @@
+import { after } from "next/server";
+import { errorJson, parseBody } from "@/lib/api/http";
+import { createSseResponse } from "@/lib/api/sse";
+import { withAuth } from "@/lib/api/with-auth";
+import { billing } from "@/lib/billing";
+import { afterAssistantMessage } from "@/lib/chat/after";
+import { chatStreamSchema } from "@/lib/chat/schema";
+import { contextFor, ensureConversation, insertMessage } from "@/lib/chat/store";
+import { streamCompletion } from "@/lib/llm";
+import { logger } from "@/lib/log";
+import { createTagStream, type ChatMode } from "@/lib/prompts";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export const POST = withAuth(async ({ request, user }) => {
+  const parsed = await parseBody(request, chatStreamSchema);
+  if (!parsed.ok) return parsed.response;
+
+  const decision = await billing.canSpend(user.id, "message");
+  if (!decision.ok) return errorJson(decision.code, decision.message, 429);
+
+  const { characterId, mode, message, payload } = parsed.data;
+  const conversation = await ensureConversation(user.id, characterId);
+  await insertMessage({
+    conversationId: conversation.id,
+    userId: user.id,
+    role: "user",
+    content: message,
+    mode,
+    payload: payload ?? null,
+  });
+
+  const context = await contextFor({
+    userId: user.id,
+    characterId,
+    mode: mode as ChatMode,
+    conversationId: conversation.id,
+    summary: conversation.summary,
+  });
+
+  return createSseResponse(request, {
+    run: async (send, signal) => {
+      const tags = createTagStream();
+      let visible = "";
+      let emotion: string | null = null;
+      let model: string | null = null;
+      let tokensIn: number | null = null;
+      let tokensOut: number | null = null;
+      let costUsd = 0;
+      let finished = false;
+
+      const save = async (interrupted: boolean) => {
+        if (!visible.trim()) return null;
+        return insertMessage({
+          conversationId: conversation.id,
+          userId: user.id,
+          role: "assistant",
+          content: visible.trim(),
+          mode,
+          emotion,
+          model,
+          tokensIn,
+          tokensOut,
+          costUsd: costUsd.toFixed(6),
+          payload: interrupted ? { interrupted: true } : (payload ?? null),
+        });
+      };
+
+      try {
+        for await (const event of streamCompletion({
+          profile: mode === "general" || mode === "welcome" ? "chat" : "interpret",
+          messages: context.messages,
+          signal,
+        })) {
+          if (event.type === "token") {
+            const parsed = tags.push(event.text);
+            if (parsed.emotion) emotion = parsed.emotion;
+            if (parsed.text) {
+              visible += parsed.text;
+              send("token", { text: parsed.text });
+            }
+            if (parsed.emotion) send("emotion", { emotion: parsed.emotion });
+            continue;
+          }
+          const tail = tags.flush();
+          if (tail.emotion) emotion = tail.emotion;
+          if (tail.text) {
+            visible += tail.text;
+            send("token", { text: tail.text });
+          }
+          if (tail.emotion) send("emotion", { emotion: tail.emotion });
+          model = event.model;
+          tokensIn = event.usage.tokensIn;
+          tokensOut = event.usage.tokensOut;
+          costUsd = event.costUsd;
+        }
+
+        const saved = await save(false);
+        finished = true;
+        await billing.spend(user.id, "message", costUsd);
+        send("meta", { costUsd });
+        send("done", { messageId: saved?.id ?? null, emotion });
+        if (saved) {
+          after(() => {
+            void afterAssistantMessage({
+              userId: user.id,
+              conversationId: conversation.id,
+              characterId,
+              mode,
+              userMessage: message,
+              assistantMessage: visible.trim(),
+            });
+          });
+        }
+      } catch (error) {
+        if (visible.trim()) await save(!finished);
+        if (signal.aborted) return;
+        logger.error(
+          { err: error instanceof Error ? error.name : "error" },
+          "chat stream failed",
+        );
+        send("error", { code: "stream_error", message: "The reply was interrupted." });
+      }
+    },
+  });
+});
