@@ -11,6 +11,8 @@ import { logger } from "@/lib/log";
 import { createTagStream, type ChatMode } from "@/lib/prompts";
 import { assessCrisis, recordSafety, sexualLimitNotice } from "@/lib/safety";
 import { leakedPrompt, promptLeakFallback } from "@/lib/safety/filter";
+import { loadNatalChart } from "@/lib/natal/load";
+import { formatNatalData } from "@/lib/natal/text";
 import { readingIdSchema } from "@/lib/shared/tarot";
 import { attachReadingMessage, readingPrompt } from "@/lib/tarot/readings";
 
@@ -36,6 +38,16 @@ export const POST = withAuth(async ({ request, user }) => {
     readingId = parsedId.data;
     modeData = prompt.modeData;
     vars = { spread_name: prompt.spreadName, question: prompt.question };
+  }
+
+  if (mode === "natal") {
+    const natal = await loadNatalChart(user.id);
+    vars = { section: "summary" };
+    if (natal.status !== "ready") {
+      modeData = `BIRTH DATA missing: ${natal.missing.join(", ")}. Ask gently for the missing birth date or city and point to the chart page. Do not invent positions. Max 70 words.`;
+    } else {
+      modeData = `${formatNatalData(natal.chart, "summary")}\n\nCHAT SHAPE: 40–80 words. Name only the Sun, the Moon and the Ascendant. If the birth time is unknown, skip the Ascendant and say the hour would reveal it. Invite the user to open the full chart. Do not write the long section reading.`;
+    }
   }
 
   const decision = await billing.canSpend(user.id, "message");

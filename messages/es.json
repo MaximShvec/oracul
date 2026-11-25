@@ -21,7 +21,7 @@
     "dreamsTitle": "Sueños",
     "dreamsLead": "Los sueños que contaste y los símbolos que vuelven.",
     "chartTitle": "Carta",
-    "chartLead": "La carta astral llega pronto.",
+    "chartLead": "El cielo del día en que naciste.",
     "profileTitle": "Perfil",
     "profileLead": "Tu perfil llega pronto."
   },
@@ -74,6 +74,7 @@
     "dreamPlaceholder": "Cuenta tu sueño…",
     "chart": "Mi carta astral",
     "chartPrompt": "Explícame mi carta.",
+    "openChart": "Abrir la carta",
     "compat": "Compatibilidad",
     "compatPrompt": "Quiero ver la compatibilidad.",
     "daily": "Mensaje del día",
@@ -128,6 +129,70 @@
       "confusion": "confusión",
       "desire": "deseo",
       "mixed": "mixto"
+    }
+  },
+  "natal": {
+    "loading": "Abriendo la carta…",
+    "retry": "Intentar de nuevo",
+    "incomplete": "Para la carta necesito la fecha y la ciudad donde naciste.",
+    "placePlaceholder": "Ciudad",
+    "save": "Guardar",
+    "timeUnknown": "Sin la hora, la Luna queda aproximada y las casas no aparecen. La hora muestra el Ascendente.",
+    "addTime": "Agregar hora",
+    "wheelLabel": "Carta astral",
+    "dominant": "Elemento dominante: {element}",
+    "reading": "Leyendo esta parte…",
+    "readingError": "Esa lectura se perdió. Toca de nuevo.",
+    "columns": { "body": "Punto", "sign": "Signo", "degree": "Grado", "house": "Casa" },
+    "elements": { "fire": "fuego", "earth": "tierra", "air": "aire", "water": "agua" },
+    "signs": {
+      "aries": "Aries",
+      "taurus": "Tauro",
+      "gemini": "Géminis",
+      "cancer": "Cáncer",
+      "leo": "Leo",
+      "virgo": "Virgo",
+      "libra": "Libra",
+      "scorpio": "Escorpio",
+      "sagittarius": "Sagitario",
+      "capricorn": "Capricornio",
+      "aquarius": "Acuario",
+      "pisces": "Piscis"
+    },
+    "bodies": {
+      "sun": "Sol",
+      "moon": "Luna",
+      "mercury": "Mercurio",
+      "venus": "Venus",
+      "mars": "Marte",
+      "jupiter": "Júpiter",
+      "saturn": "Saturno",
+      "uranus": "Urano",
+      "neptune": "Neptuno",
+      "pluto": "Plutón",
+      "north_node": "Nodo Norte",
+      "ascendant": "Ascendente",
+      "midheaven": "Medio Cielo"
+    },
+    "sections": {
+      "sun": "Sol",
+      "moon": "Luna",
+      "ascendant": "Ascendente",
+      "mercury": "Mercurio",
+      "venus": "Venus",
+      "mars": "Marte",
+      "jupiter_saturn": "Júpiter y Saturno",
+      "outer_planets": "Planetas lentos",
+      "houses": "Casas",
+      "aspects": "Aspectos",
+      "summary": "Retrato"
+    },
+    "aspects": {
+      "conjunction": "conjunción",
+      "sextile": "sextil",
+      "square": "cuadratura",
+      "trine": "trígono",
+      "opposition": "oposición"
     }
   }
 }

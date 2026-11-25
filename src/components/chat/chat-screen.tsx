@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { AvatarStage, useAvatar } from "@/components/avatar";
 import { DrawSheet } from "@/components/tarot/draw-sheet";
@@ -9,7 +10,12 @@ import { TarotLightbox } from "@/components/tarot/tarot-lightbox";
 import { apiFetch, readSse } from "@/lib/api/browser";
 import { useUiStore } from "@/lib/ui-store";
 import { isClarifyingQuestion } from "@/lib/shared/dreams";
-import { drawnReadingSchema, type DrawnCardView, type DrawnReading, type SpreadId } from "@/lib/shared/tarot";
+import {
+  drawnReadingSchema,
+  type DrawnCardView,
+  type DrawnReading,
+  type SpreadId,
+} from "@/lib/shared/tarot";
 type ChatMode =
   "welcome" | "general" | "tarot" | "dream" | "natal" | "compatibility" | "daily";
 
@@ -67,6 +73,7 @@ export function ChatScreen() {
   const [shuffling, setShuffling] = useState(false);
   const [focus, setFocus] = useState<DrawnCardView | null>(null);
   const [dreaming, setDreaming] = useState(false);
+  const [chartOffer, setChartOffer] = useState(false);
   const replyRef = useRef("");
   const scroller = useRef<HTMLDivElement>(null);
 
@@ -116,6 +123,7 @@ export function ChatScreen() {
     async (mode: ChatMode, message: string, payload?: Record<string, unknown>) => {
       const text = message.trim();
       if (!text || busy) return;
+      if (mode === "natal") setChartOffer(true);
       lastRequest.current = { mode, message: text, payload };
       setError(null);
       setBusy(true);
@@ -314,7 +322,9 @@ export function ChatScreen() {
       <AvatarStage className="min-h-40 flex-1" />
       <section className="relative -mt-16 flex shrink-0 flex-col bg-gradient-to-t from-background from-80% to-transparent px-4 pt-6 pb-3">
         {shuffling ? (
-          <p className="pb-2 text-center font-serif text-lg text-candle">{tarot("shuffling")}</p>
+          <p className="pb-2 text-center font-serif text-lg text-candle">
+            {tarot("shuffling")}
+          </p>
         ) : null}
         {spreadView && !shuffling ? (
           <SpreadStrip
@@ -397,6 +407,11 @@ export function ChatScreen() {
             </button>
           ))}
         </div>
+        {chartOffer ? (
+          <Link href="/mapa" className="mt-1 inline-flex min-h-11 items-center text-gold">
+            {t("openChart")}
+          </Link>
+        ) : null}
         <form
           className="flex gap-2"
           onSubmit={(event) => {
@@ -406,7 +421,13 @@ export function ChatScreen() {
         >
           {dreaming ? (
             <span className="flex items-center pl-1 text-gold" aria-hidden="true">
-              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.6">
+              <svg
+                viewBox="0 0 24 24"
+                className="h-6 w-6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+              >
                 <path d="M16 16.5A6 6 0 1 1 15.5 6 4.5 4.5 0 0 1 16 16.5z" />
               </svg>
             </span>
