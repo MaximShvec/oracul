@@ -165,7 +165,7 @@ bash scripts/upload-assets.sh
 - Command:
 
 ```bash
-node -e "fetch('http://127.0.0.1:3000/api/v1/cron/daily',{method:'POST',headers:{authorization:'Bearer '+process.env.CRON_SECRET}}).then(async r=>{console.log(r.status,await r.text());process.exit(r.ok?0:1)}).catch(e=>{console.error(e.message);process.exit(1)})"
+node -e "fetch('http://127.0.0.1:3000/api/v1/cron/daily',{method:'POST',headers:{authorization:'Bearer '+process.env.CRON_SECRET}}).then(async r=>{console.log(r.status,await r.text());process.exitCode=+!r.ok})"
 ```
 
 В образе на Alpine нет `curl`, поэтому используется `node`. Секрет читается из окружения контейнера и в команде не хранится.
