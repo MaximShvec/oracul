@@ -30,6 +30,20 @@ export type {
 export { sunSign, sunSigns } from "./sun-sign";
 export type { SunSign } from "./sun-sign";
 export {
+  COMPAT_COST,
+  PARTNER_LIMIT,
+  compatRequestSchema,
+  partnerInputSchema,
+  partnerPatchSchema,
+} from "./compat";
+export type {
+  PartnerInput,
+  PartnerPatch,
+  PartnerView,
+  SynastryAspectView,
+  SynastryView,
+} from "./compat";
+export {
   drawRequestSchema,
   drawnCardSchema,
   drawnReadingSchema,

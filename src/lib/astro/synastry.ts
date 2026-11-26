@@ -24,18 +24,36 @@ function pointsOf(chart: NatalChart): Point[] {
  * умноженный на (1 − орб / максимальный орб) и на 1.4, если участвует Солнце, Луна или ASC.
  * Результат ограничивается 0…100 и округляется.
  */
+export function aspectContribution(aspect: FoundAspect): number {
+  const max = aspect.type === "sextile" ? 4 : 8;
+  const tightness = Math.max(0, 1 - aspect.orb / max);
+  const personal =
+    LUMINARIES.has(aspect.a.replace(/^[ab]:/, "")) ||
+    LUMINARIES.has(aspect.b.replace(/^[ab]:/, ""))
+      ? 1.4
+      : 1;
+  return HARMONY[aspect.type] * tightness * personal;
+}
+
+/** Три аспекта с самым большим вкладом в балл. Порядок стабилен при равном весе. */
+export function keyAspects(aspects: FoundAspect[], count = 3): FoundAspect[] {
+  return [...aspects]
+    .sort((left, right) => {
+      const weight =
+        Math.abs(aspectContribution(right)) - Math.abs(aspectContribution(left));
+      if (Math.abs(weight) > 1e-9) return weight;
+      if (left.orb !== right.orb) return left.orb - right.orb;
+      const leftKey = `${left.a}|${left.type}|${left.b}`;
+      const rightKey = `${right.a}|${right.type}|${right.b}`;
+      if (leftKey < rightKey) return -1;
+      if (leftKey > rightKey) return 1;
+      return 0;
+    })
+    .slice(0, count);
+}
+
 export function compatibilityScore(aspects: FoundAspect[]): number {
-  let raw = 0;
-  for (const aspect of aspects) {
-    const max = aspect.type === "sextile" ? 4 : 8;
-    const tightness = Math.max(0, 1 - aspect.orb / max);
-    const personal =
-      LUMINARIES.has(aspect.a.replace(/^[ab]:/, "")) ||
-      LUMINARIES.has(aspect.b.replace(/^[ab]:/, ""))
-        ? 1.4
-        : 1;
-    raw += HARMONY[aspect.type] * tightness * personal;
-  }
+  const raw = aspects.reduce((sum, aspect) => sum + aspectContribution(aspect), 0);
   return Math.max(0, Math.min(100, Math.round(50 + raw)));
 }
 

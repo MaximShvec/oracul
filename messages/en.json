@@ -22,6 +22,8 @@
     "dreamsLead": "The dreams you told, and the symbols that return.",
     "chartTitle": "Chart",
     "chartLead": "The sky on the day you were born.",
+    "compatTitle": "Compatibility",
+    "compatLead": "Two skies, side by side.",
     "profileTitle": "Profile",
     "profileLead": "Your profile is on its way."
   },
@@ -194,5 +196,27 @@
       "trine": "trine",
       "opposition": "opposition"
     }
+  },
+  "compat": {
+    "loading": "Opening the sky between you…",
+    "retry": "Try again",
+    "incomplete": "To compare, I need your birth date and the city where you were born.",
+    "openChart": "Complete my chart",
+    "add": "Add someone",
+    "edit": "Edit",
+    "name": "Name",
+    "namePlaceholder": "Name",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "limit": "Five people are already here. Delete one to save another.",
+    "empty": "No one here yet. Add the first person.",
+    "you": "You",
+    "reading": "Reading the two of you…",
+    "readingError": "That reading was lost. Tap again.",
+    "share": "Share",
+    "shareSoon": "The card to share comes later.",
+    "aspectsTitle": "What weighs most",
+    "placeNote": "The city is optional. Without it there is no Ascendant."
   }
 }

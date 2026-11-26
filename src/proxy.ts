@@ -47,6 +47,8 @@ export const config = {
     "/sonhos/:path*",
     "/mapa",
     "/mapa/:path*",
+    "/compat",
+    "/compat/:path*",
     "/perfil",
     "/perfil/:path*",
   ],

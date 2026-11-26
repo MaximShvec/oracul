@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { norm } from "../angles";
 import { computeNatalChart } from "../chart";
-import { computeSynastry } from "../synastry";
+import { computeSynastry, keyAspects } from "../synastry";
 import { resolveLocalTime } from "../time";
 
 type Fixture = {
@@ -145,8 +145,12 @@ describe("синастрия", () => {
       lat: -22.9,
       lon: -43.2,
     });
-    expect(computeSynastry(a, b)).toEqual(computeSynastry(a, b));
-    expect(computeSynastry(a, b).score).toBeGreaterThanOrEqual(0);
-    expect(computeSynastry(a, b).score).toBeLessThanOrEqual(100);
+    const first = computeSynastry(a, b);
+    expect(first).toEqual(computeSynastry(a, b));
+    expect(first.score).toBeGreaterThanOrEqual(0);
+    expect(first.score).toBeLessThanOrEqual(100);
+    const keys = keyAspects(first.aspects);
+    expect(keys).toEqual(keyAspects(first.aspects));
+    expect(keys.length).toBe(Math.min(3, first.aspects.length));
   });
 });

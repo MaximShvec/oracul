@@ -22,6 +22,8 @@
     "dreamsLead": "Os sonhos que você contou, e os símbolos que voltam.",
     "chartTitle": "Mapa",
     "chartLead": "O céu do dia em que você nasceu.",
+    "compatTitle": "Compatibilidade",
+    "compatLead": "Dois céus, um ao lado do outro.",
     "profileTitle": "Perfil",
     "profileLead": "Seu perfil chega em breve."
   },
@@ -194,5 +196,27 @@
       "trine": "trígono",
       "opposition": "oposição"
     }
+  },
+  "compat": {
+    "loading": "Abrindo o céu de vocês…",
+    "retry": "Tentar de novo",
+    "incomplete": "Para comparar eu preciso da sua data e da cidade onde você nasceu.",
+    "openChart": "Completar meu mapa",
+    "add": "Adicionar alguém",
+    "edit": "Editar",
+    "name": "Nome",
+    "namePlaceholder": "Nome",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Apagar",
+    "limit": "Cinco pessoas já estão aqui. Apague uma para guardar outra.",
+    "empty": "Ainda não há ninguém. Adicione a primeira pessoa.",
+    "you": "Você",
+    "reading": "Lendo vocês dois…",
+    "readingError": "Essa leitura se perdeu. Toque de novo.",
+    "share": "Compartilhar",
+    "shareSoon": "O cartão para compartilhar chega depois.",
+    "aspectsTitle": "O que mais pesa",
+    "placeNote": "A cidade é opcional. Sem ela, não há Ascendente."
   }
 }

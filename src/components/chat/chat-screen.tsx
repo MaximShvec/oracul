@@ -380,32 +380,42 @@ export function ChatScreen() {
           {panel(false)}
         </div>
         <div className="mt-2 flex gap-2 overflow-x-auto pb-2">
-          {actions.map((action) => (
-            <button
-              key={action.mode}
-              type="button"
-              disabled={busy}
-              className={`min-h-11 shrink-0 rounded-full border px-4 text-base disabled:opacity-40 ${
-                action.mode === "dream" && dreaming
-                  ? "border-gold bg-velvet text-gold"
-                  : "border-gold/30 text-candle"
-              }`}
-              onClick={() => {
-                if (action.mode === "tarot") {
-                  setDrawError(false);
-                  setSheetOpen(true);
-                  return;
-                }
-                if (action.mode === "dream") {
-                  setDreaming((current) => !current);
-                  return;
-                }
-                void send(action.mode, t(action.prompt));
-              }}
-            >
-              {t(action.label)}
-            </button>
-          ))}
+          {actions.map((action) =>
+            action.mode === "compatibility" ? (
+              <Link
+                key={action.mode}
+                href="/compat"
+                className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-gold/30 px-4 text-base text-candle"
+              >
+                {t(action.label)}
+              </Link>
+            ) : (
+              <button
+                key={action.mode}
+                type="button"
+                disabled={busy}
+                className={`min-h-11 shrink-0 rounded-full border px-4 text-base disabled:opacity-40 ${
+                  action.mode === "dream" && dreaming
+                    ? "border-gold bg-velvet text-gold"
+                    : "border-gold/30 text-candle"
+                }`}
+                onClick={() => {
+                  if (action.mode === "tarot") {
+                    setDrawError(false);
+                    setSheetOpen(true);
+                    return;
+                  }
+                  if (action.mode === "dream") {
+                    setDreaming((current) => !current);
+                    return;
+                  }
+                  void send(action.mode, t(action.prompt));
+                }}
+              >
+                {t(action.label)}
+              </button>
+            ),
+          )}
         </div>
         {chartOffer ? (
           <Link href="/mapa" className="mt-1 inline-flex min-h-11 items-center text-gold">

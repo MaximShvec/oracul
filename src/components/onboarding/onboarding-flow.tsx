@@ -6,6 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { apiFetch } from "@/lib/api/browser";
 import type { PlaceHit } from "@/lib/geo/geonames";
+import { BirthFields } from "@/components/onboarding/birth-fields";
 import {
   goBack,
   goForward,
@@ -454,103 +455,19 @@ function BirthStep({
   onDraft: (draft: OnboardingDraft) => void;
   onPlace: (place: PlaceHit | null) => void;
 }) {
-  const [query, setQuery] = useState(draft.placeLabel);
-  const [hits, setHits] = useState<PlaceHit[]>([]);
-
-  useEffect(() => {
-    const text = query.trim();
-    if (text.length < 2) return;
-    const controller = new AbortController();
-    const timer = setTimeout(() => {
-      void apiFetch(`/api/v1/geo/search?q=${encodeURIComponent(text)}`, {
-        signal: controller.signal,
-      })
-        .then(async (response) => {
-          if (!response.ok) return [];
-          return (await response.json()) as PlaceHit[];
-        })
-        .then((next) => setHits(next))
-        .catch(() => undefined);
-    }, 300);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [query]);
-
   return (
     <div>
       <h1 className="font-display text-4xl text-gold">{title}</h1>
-      <label className="mt-6 block text-sm text-gold/80">
-        {dateLabel}
-        <input
-          type="date"
-          required
-          value={draft.birthDate}
-          onChange={(event) => onDraft({ ...draft, birthDate: event.target.value })}
-          className="mt-2 w-full rounded-control border border-gold/30 bg-transparent px-4 py-3 text-candle"
-        />
-      </label>
-      <label className="mt-4 block text-sm text-gold/80">
-        {timeLabel}
-        <input
-          type="time"
-          value={draft.birthTime}
-          disabled={!draft.birthTimeKnown}
-          onChange={(event) =>
-            onDraft({ ...draft, birthTime: event.target.value, birthTimeKnown: true })
-          }
-          className="mt-2 w-full rounded-control border border-gold/30 bg-transparent px-4 py-3 text-candle disabled:opacity-40"
-        />
-      </label>
-      <label className="mt-3 flex min-h-12 items-center gap-3 text-candle">
-        <input
-          type="checkbox"
-          checked={!draft.birthTimeKnown}
-          onChange={(event) =>
-            onDraft({
-              ...draft,
-              birthTimeKnown: !event.target.checked,
-              birthTime: event.target.checked ? "" : draft.birthTime,
-            })
-          }
-        />
-        {unknownLabel}
-      </label>
-      <label className="mt-4 block text-sm text-gold/80">
-        {placeLabel}
-        <input
-          value={query}
-          placeholder={placePlaceholder}
-          autoComplete="off"
-          onChange={(event) => {
-            setQuery(event.target.value);
-            onPlace(null);
-            if (event.target.value.trim().length < 2) setHits([]);
-          }}
-          className="mt-2 w-full rounded-control border border-gold/30 bg-transparent px-4 py-3 text-candle"
-        />
-      </label>
-      {hits.length > 0 ? (
-        <ul className="mt-2 overflow-hidden rounded-control border border-gold/20 bg-velvet/40">
-          {hits.map((hit) => (
-            <li key={`${hit.lat},${hit.lon}`}>
-              <button
-                type="button"
-                className="min-h-12 w-full px-4 text-left text-candle"
-                onClick={() => {
-                  setQuery(`${hit.name}, ${hit.country}`);
-                  setHits([]);
-                  onPlace(hit);
-                }}
-              >
-                {hit.name}
-                {hit.admin ? `, ${hit.admin}` : ""} · {hit.country}
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      <BirthFields
+        dateLabel={dateLabel}
+        timeLabel={timeLabel}
+        unknownLabel={unknownLabel}
+        placeLabel={placeLabel}
+        placePlaceholder={placePlaceholder}
+        draft={draft}
+        onDraft={onDraft}
+        onPlace={onPlace}
+      />
     </div>
   );
 }

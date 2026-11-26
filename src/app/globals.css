@@ -48,6 +48,36 @@ html {
   animation: avatar-breathe 4s ease-in-out infinite alternate;
 }
 
+@keyframes sign-from-left {
+  from {
+    transform: translateX(-2.5rem);
+    opacity: 0.3;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes sign-from-right {
+  from {
+    transform: translateX(2.5rem);
+    opacity: 0.3;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.sign-from-left {
+  animation: sign-from-left 900ms ease;
+}
+
+.sign-from-right {
+  animation: sign-from-right 900ms ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .avatar-breathe {
     animation: none;

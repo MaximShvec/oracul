@@ -50,6 +50,12 @@ export const POST = withAuth(async ({ request, user }) => {
     }
   }
 
+  if (mode === "compatibility") {
+    vars = { partner_name: "the other person", score: "not computed" };
+    modeData =
+      "No synastry was computed in this chat. Do not invent a percentage or aspects. Invite the user to open the compatibility screen. Max 40 words.";
+  }
+
   const decision = await billing.canSpend(user.id, "message");
   if (!decision.ok) return errorJson(decision.code, decision.message, 429);
 
