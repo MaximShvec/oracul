@@ -145,8 +145,18 @@
     "dominant": "Dominant element: {element}",
     "reading": "Reading this part…",
     "readingError": "That reading was lost. Tap again.",
-    "columns": { "body": "Point", "sign": "Sign", "degree": "Degree", "house": "House" },
-    "elements": { "fire": "fire", "earth": "earth", "air": "air", "water": "water" },
+    "columns": {
+      "body": "Point",
+      "sign": "Sign",
+      "degree": "Degree",
+      "house": "House"
+    },
+    "elements": {
+      "fire": "fire",
+      "earth": "earth",
+      "air": "air",
+      "water": "water"
+    },
     "signs": {
       "aries": "Aries",
       "taurus": "Taurus",
@@ -218,5 +228,16 @@
     "shareSoon": "The card to share comes later.",
     "aspectsTitle": "What weighs most",
     "placeNote": "The city is optional. Without it there is no Ascendant."
+  },
+  "daily": {
+    "title": "Message of the day",
+    "close": "Close",
+    "loading": "Reading today's sky…",
+    "error": "The message was lost on the way.",
+    "retry": "Try again",
+    "needsBirth": "For the personal message I need your birth date and the city where you were born.",
+    "openChart": "Complete my chart",
+    "unavailable": "The personal message is resting for now. Come back soon.",
+    "forSign": "For {sign}"
   }
 }

@@ -28,6 +28,10 @@ const localeNames: Record<Locale, { name: string; country: string }> = {
   en: { name: "English", country: "the user's country" },
 };
 
+export function localeName(locale: Locale): string {
+  return localeNames[locale].name;
+}
+
 export type ChatContextInput = {
   characterId: CharacterId;
   mode: ChatMode;

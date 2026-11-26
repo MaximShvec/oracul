@@ -145,8 +145,18 @@
     "dominant": "Elemento dominante: {element}",
     "reading": "Leyendo esta parte…",
     "readingError": "Esa lectura se perdió. Toca de nuevo.",
-    "columns": { "body": "Punto", "sign": "Signo", "degree": "Grado", "house": "Casa" },
-    "elements": { "fire": "fuego", "earth": "tierra", "air": "aire", "water": "agua" },
+    "columns": {
+      "body": "Punto",
+      "sign": "Signo",
+      "degree": "Grado",
+      "house": "Casa"
+    },
+    "elements": {
+      "fire": "fuego",
+      "earth": "tierra",
+      "air": "aire",
+      "water": "agua"
+    },
     "signs": {
       "aries": "Aries",
       "taurus": "Tauro",
@@ -218,5 +228,16 @@
     "shareSoon": "La tarjeta para compartir llega después.",
     "aspectsTitle": "Lo que más pesa",
     "placeNote": "La ciudad es opcional. Sin ella no hay Ascendente."
+  },
+  "daily": {
+    "title": "Mensaje del día",
+    "close": "Cerrar",
+    "loading": "Leyendo el cielo de hoy…",
+    "error": "El mensaje se perdió en el camino.",
+    "retry": "Intentar de nuevo",
+    "needsBirth": "Para el mensaje personal necesito tu fecha y la ciudad donde naciste.",
+    "openChart": "Completar mi carta",
+    "unavailable": "El mensaje personal descansa por ahora. Vuelve en un rato.",
+    "forSign": "Para {sign}"
   }
 }

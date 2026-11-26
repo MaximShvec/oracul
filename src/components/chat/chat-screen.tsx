@@ -4,11 +4,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { AvatarStage, useAvatar } from "@/components/avatar";
+import { DailyCard } from "@/components/chat/daily-card";
 import { DrawSheet } from "@/components/tarot/draw-sheet";
 import { SpreadStrip } from "@/components/tarot/spread-strip";
 import { TarotLightbox } from "@/components/tarot/tarot-lightbox";
 import { apiFetch, readSse } from "@/lib/api/browser";
 import { useUiStore } from "@/lib/ui-store";
+import { localDate } from "@/lib/shared/daily";
 import { isClarifyingQuestion } from "@/lib/shared/dreams";
 import {
   drawnReadingSchema,
@@ -20,6 +22,8 @@ type ChatMode =
   "welcome" | "general" | "tarot" | "dream" | "natal" | "compatibility" | "daily";
 
 type Row = { id: string; role: "user" | "assistant"; content: string };
+
+const DAILY_SEEN_KEY = "oracul:daily-seen";
 
 // crypto.randomUUID есть только в защищённом контексте (HTTPS, localhost); по http с LAN его нет.
 let localSeq = 0;
@@ -74,6 +78,7 @@ export function ChatScreen() {
   const [focus, setFocus] = useState<DrawnCardView | null>(null);
   const [dreaming, setDreaming] = useState(false);
   const [chartOffer, setChartOffer] = useState(false);
+  const [dailyOpen, setDailyOpen] = useState(false);
   const replyRef = useRef("");
   const scroller = useRef<HTMLDivElement>(null);
 
@@ -112,7 +117,21 @@ export function ChatScreen() {
           body.messages.filter((row) => row.role === "user" || row.role === "assistant"),
         );
       }
-      if (!cancelled) setReady(true);
+      if (!cancelled) {
+        setReady(true);
+        const today = localDate(
+          new Date(),
+          Intl.DateTimeFormat().resolvedOptions().timeZone,
+        );
+        try {
+          if (window.localStorage.getItem(DAILY_SEEN_KEY) !== today) {
+            window.localStorage.setItem(DAILY_SEEN_KEY, today);
+            setDailyOpen(true);
+          }
+        } catch {
+          // Хранилище закрыто (приватный режим): карточка доступна по кнопке.
+        }
+      }
     })();
     return () => {
       cancelled = true;
@@ -319,7 +338,10 @@ export function ChatScreen() {
       }`}
       style={{ paddingBottom: keyboard }}
     >
-      <AvatarStage className="min-h-40 flex-1" />
+      <div className="relative flex min-h-40 flex-1 flex-col">
+        <AvatarStage className="min-h-40 flex-1" />
+        {dailyOpen ? <DailyCard onClose={() => setDailyOpen(false)} /> : null}
+      </div>
       <section className="relative -mt-16 flex shrink-0 flex-col bg-gradient-to-t from-background from-80% to-transparent px-4 pt-6 pb-3">
         {shuffling ? (
           <p className="pb-2 text-center font-serif text-lg text-candle">
@@ -407,6 +429,10 @@ export function ChatScreen() {
                   }
                   if (action.mode === "dream") {
                     setDreaming((current) => !current);
+                    return;
+                  }
+                  if (action.mode === "daily") {
+                    setDailyOpen(true);
                     return;
                   }
                   void send(action.mode, t(action.prompt));

@@ -130,8 +130,8 @@ bash scripts/upload-assets.sh
 
 Обязательно для автодеплоя:
 
-| Секрет           | Откуда взять                                                                                                                                                                                                                                                                  |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Секрет           | Откуда взять                                                                                                                                                                                                                                                                            |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `DEPLOY_SSH_KEY` | Приватный ключ (файл целиком, с BEGIN/END). Он работает только для пользователя `oracul-deploy` на сервере: `authorized_keys` содержит `restrict,command="/usr/local/bin/oracul-deploy"`, поэтому ключ умеет запускать один скрипт и не даёт shell. Токен Coolify в GitHub не хранится. |
 
 Серверная часть (один раз, под root): пользователь `oracul-deploy`, скрипт `/usr/local/bin/oracul-deploy` (POST на `http://127.0.0.1:8000/api/v1/deploy?uuid=<uuid oracul-web>&force=false` с токеном из `/etc/oracul-deploy.token`, права `0640 root:oracul-deploy`) и публичный ключ в `/home/oracul-deploy/.ssh/authorized_keys`. Токен Coolify — с правом deploy, создаётся в **Keys & Tokens → API tokens**.
@@ -150,6 +150,33 @@ bash scripts/upload-assets.sh
 После сохранения секретов ещё раз **Actions → Deploy → Run workflow** (или любой push в `main`). В логе шаг Trigger Coolify должен вызвать webhook, а в Coolify у `oracul-web` появиться новый деплой.
 
 Деплой стартует только после зелёных lint, typecheck и test (job `check` в `deploy.yml`).
+
+## Гороскопы дня (Scheduled Task)
+
+Роут `POST /api/v1/cron/daily` раз в сутки заполняет таблицу `daily_messages`: 12 знаков на pt-BR по реальным транзитам. Без него гороскоп всё равно появится, но его придётся генерировать при первом открытии карточки у первого пользователя. Повторный запуск ничего не дублирует: готовые знаки пропускаются, а второй одновременный запуск получает `409 busy` (advisory lock Postgres).
+
+`CRON_SECRET` уже в Environment Variables `oracul-web`. Если ещё нет: `openssl rand -hex 32`, значение вписать в Coolify и перезапустить ресурс.
+
+В `oracul-web`: **Scheduled Tasks → Add**.
+
+- Имя: `daily-horoscope`
+- Frequency: `0 3 * * *` (03:00 UTC = 00:00 в Сан-Паулу, стартует новый день)
+- Container: `oracul-web`
+- Command:
+
+```bash
+node -e "fetch('http://127.0.0.1:3000/api/v1/cron/daily',{method:'POST',headers:{authorization:'Bearer '+process.env.CRON_SECRET}}).then(async r=>{console.log(r.status,await r.text());process.exit(r.ok?0:1)}).catch(e=>{console.error(e.message);process.exit(1)})"
+```
+
+В образе на Alpine нет `curl`, поэтому используется `node`. Секрет читается из окружения контейнера и в команде не хранится.
+
+Проверка вручную, с машины разработчика (секрет подставьте сами, в историю оболочки его лучше не класть):
+
+```bash
+curl -sS -X POST -H "Authorization: Bearer $CRON_SECRET" https://app.216-238-102-161.sslip.io/api/v1/cron/daily
+```
+
+Ответ `{"ok":true,"status":"done","date":"…","created":12,"skipped":0,"failed":0}`. Второй вызов: `created: 0, skipped: 12`. Для дозаполнения конкретной даты добавьте `?date=YYYY-MM-DD`. Ответ `207` значит, что часть знаков не сгенерировалась (смотрите логи): повторите вызов, готовые знаки он пропустит. Без заголовка или с чужим секретом — `401`.
 
 ## 6. Как понять, что всё живое
 
