@@ -80,7 +80,9 @@
     "compat": "Compatibilidad",
     "compatPrompt": "Quiero ver la compatibilidad.",
     "daily": "Mensaje del día",
-    "dailyPrompt": "¿Cuál es el mensaje de hoy?"
+    "dailyPrompt": "¿Cuál es el mensaje de hoy?",
+    "numerology": "Numerología",
+    "numerologyPrompt": "Quiero ver mis números."
   },
   "profile": {
     "memoryTitle": "Lo que Luna y Dante saben de mí",

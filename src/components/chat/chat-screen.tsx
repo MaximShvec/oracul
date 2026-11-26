@@ -19,7 +19,14 @@ import {
   type SpreadId,
 } from "@/lib/shared/tarot";
 type ChatMode =
-  "welcome" | "general" | "tarot" | "dream" | "natal" | "compatibility" | "daily";
+  | "welcome"
+  | "general"
+  | "tarot"
+  | "dream"
+  | "natal"
+  | "compatibility"
+  | "daily"
+  | "numerology";
 
 type Row = { id: string; role: "user" | "assistant"; content: string };
 
@@ -34,15 +41,21 @@ function localId(): string {
 
 const actions: {
   mode: ChatMode;
-  label: "drawCards" | "dream" | "chart" | "compat" | "daily";
+  label: "drawCards" | "dream" | "chart" | "compat" | "daily" | "numerology";
   prompt:
-    "drawCardsPrompt" | "dreamPrompt" | "chartPrompt" | "compatPrompt" | "dailyPrompt";
+    | "drawCardsPrompt"
+    | "dreamPrompt"
+    | "chartPrompt"
+    | "compatPrompt"
+    | "dailyPrompt"
+    | "numerologyPrompt";
 }[] = [
   { mode: "tarot", label: "drawCards", prompt: "drawCardsPrompt" },
   { mode: "dream", label: "dream", prompt: "dreamPrompt" },
   { mode: "natal", label: "chart", prompt: "chartPrompt" },
   { mode: "compatibility", label: "compat", prompt: "compatPrompt" },
   { mode: "daily", label: "daily", prompt: "dailyPrompt" },
+  { mode: "numerology", label: "numerology", prompt: "numerologyPrompt" },
 ];
 
 export function ChatScreen() {

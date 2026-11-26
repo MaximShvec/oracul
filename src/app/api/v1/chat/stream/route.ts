@@ -13,6 +13,9 @@ import { assessCrisis, recordSafety, sexualLimitNotice } from "@/lib/safety";
 import { leakedPrompt, promptLeakFallback } from "@/lib/safety/filter";
 import { loadNatalChart } from "@/lib/natal/load";
 import { formatNatalData } from "@/lib/natal/text";
+import { loadProfile } from "@/lib/api/profile";
+import { localDate } from "@/lib/shared/daily";
+import { formatNumerology, numerologyProfile } from "@/lib/shared/numerology";
 import { readingIdSchema } from "@/lib/shared/tarot";
 import { attachReadingMessage, readingPrompt } from "@/lib/tarot/readings";
 
@@ -48,6 +51,20 @@ export const POST = withAuth(async ({ request, user }) => {
     } else {
       modeData = `${formatNatalData(natal.chart, "summary")}\n\nCHAT SHAPE: 40–80 words. Name only the Sun, the Moon and the Ascendant. If the birth time is unknown, skip the Ascendant and say the hour would reveal it. Invite the user to open the full chart. Do not write the long section reading.`;
     }
+  }
+
+  if (mode === "numerology") {
+    const profile = await loadProfile(user.id);
+    const year = Number(
+      localDate(new Date(), profile?.timezone ?? profile?.birthTz).slice(0, 4),
+    );
+    modeData = formatNumerology(
+      numerologyProfile({
+        birthDate: profile?.birthDate,
+        name: profile?.displayName,
+        year,
+      }),
+    );
   }
 
   if (mode === "compatibility") {
