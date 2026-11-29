@@ -26,6 +26,7 @@ export type ProfileDto = {
   onboardingCompleted: boolean;
   sunSign: SunSign | null;
   pushTime: string;
+  pwaInstalled: boolean;
   createdAt: string;
   updatedAt: string;
 };
@@ -55,6 +56,7 @@ export function toProfileDto(row: ProfileRow): ProfileDto {
     onboardingCompleted: row.onboardingCompleted,
     sunSign: sunSign(row.birthDate),
     pushTime: row.pushTime,
+    pwaInstalled: row.pwaInstalledAt !== null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -93,6 +95,7 @@ export async function updateProfile(
   if (patch.adultConfirmed === true) values.adultConfirmedAt = new Date();
   if (patch.termsAccepted === true) values.termsAcceptedAt = new Date();
   if (patch.onboardingCompleted === true) values.onboardingCompleted = true;
+  if (patch.pwaInstalled === true) values.pwaInstalledAt = new Date();
 
   if (Object.keys(values).length === 0) {
     return loadProfile(userId);

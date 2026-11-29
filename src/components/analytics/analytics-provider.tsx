@@ -10,7 +10,7 @@ import {
   setConsent,
 } from "@/lib/analytics/client";
 import { posthogKey } from "@/lib/analytics/config";
-import { ensureMe } from "@/lib/api/browser";
+import { apiFetch, ensureMe } from "@/lib/api/browser";
 import { useConsent } from "./use-consent";
 
 function isStandalone(): boolean {
@@ -43,6 +43,16 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
       is_pwa: isStandalone(),
     });
   }, [userId, completed, consent, locale, character, sign, gender]);
+
+  const installedKnown = profile?.pwaInstalled ?? true;
+  useEffect(() => {
+    if (!userId || installedKnown || !isStandalone()) return;
+    // Для дашборда доли установивших: серверная отметка, не аналитика, поэтому согласие не нужно.
+    void apiFetch("/api/v1/me", {
+      method: "PATCH",
+      body: JSON.stringify({ pwaInstalled: true }),
+    }).catch(() => undefined);
+  }, [userId, installedKnown]);
 
   const askConsent = Boolean(posthogKey) && consent === null;
   return (

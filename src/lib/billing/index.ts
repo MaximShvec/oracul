@@ -6,6 +6,7 @@ import { dailyUsage, llmUsage, messages } from "@/lib/db/schema";
 import { getServerEnv } from "@/lib/env.server";
 import { logger } from "@/lib/log";
 import { budgetLevel } from "./budget";
+import { recordLimitEvent } from "./limit-events";
 import { spentTodayUsd } from "./spent";
 
 export { spentTodayUsd };
@@ -72,9 +73,15 @@ export const billing = {
       env.CHAT_RATE_PER_MINUTE,
       60_000,
     );
-    if (!minute.ok) return { ok: false, code: "rate_limited", message: calm };
+    if (!minute.ok) {
+      void recordLimitEvent("rate_minute", userId);
+      return { ok: false, code: "rate_limited", message: calm };
+    }
     const day = rateLimiter.take(`chat-day:${userId}`, env.CHAT_RATE_PER_DAY, 86_400_000);
-    if (!day.ok) return { ok: false, code: "rate_limited", message: calm };
+    if (!day.ok) {
+      void recordLimitEvent("rate_day", userId);
+      return { ok: false, code: "rate_limited", message: calm };
+    }
 
     const spent = await spentTodayUsd();
     const level = budgetLevel(spent, env.LLM_DAILY_BUDGET_USD);
@@ -89,6 +96,7 @@ export const billing = {
         { spent, budget: env.LLM_DAILY_BUDGET_USD },
         "llm daily budget exhausted",
       );
+      void recordLimitEvent("budget", userId);
       return { ok: false, code: "budget_exhausted", message: budgetMessage };
     }
     return { ok: true };

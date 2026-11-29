@@ -19,6 +19,7 @@ export const serverEnvSchema = z.object({
   OPENROUTER_API_KEY: z.string().min(1).optional(),
   CRON_SECRET: z.string().min(1).optional(),
   GEONAMES_USERNAME: z.string().min(1).optional(),
+  ADMIN_EMAILS: z.string().optional(),
   LIMITS_ENABLED: z
     .enum(["true", "false"])
     .default("false")
@@ -46,6 +47,7 @@ export function parseServerEnv(source: EnvSource): ServerEnv {
     SUPABASE_SERVICE_ROLE_KEY: blankToUndefined(source.SUPABASE_SERVICE_ROLE_KEY),
     CRON_SECRET: blankToUndefined(source.CRON_SECRET),
     GEONAMES_USERNAME: blankToUndefined(source.GEONAMES_USERNAME),
+    ADMIN_EMAILS: blankToUndefined(source.ADMIN_EMAILS),
     LIMITS_ENABLED: blankToUndefined(source.LIMITS_ENABLED),
     LLM_DAILY_BUDGET_USD: blankToUndefined(source.LLM_DAILY_BUDGET_USD),
     CHAT_RATE_PER_MINUTE: blankToUndefined(source.CHAT_RATE_PER_MINUTE),

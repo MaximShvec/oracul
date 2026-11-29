@@ -87,6 +87,7 @@ export type MeResponse = {
     defaultCharacter?: string | null;
     sunSign?: string | null;
     gender?: string | null;
+    pwaInstalled?: boolean;
   };
 };
 

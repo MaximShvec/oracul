@@ -31,6 +31,7 @@ export const patchMeSchema = z
     marketingOptIn: z.boolean(),
     pushTime: clockTime,
     onboardingCompleted: z.literal(true),
+    pwaInstalled: z.literal(true),
   })
   .partial();
 

@@ -13,6 +13,7 @@ export function getServerEnv(): ServerEnv {
     SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
     CRON_SECRET: process.env.CRON_SECRET,
     GEONAMES_USERNAME: process.env.GEONAMES_USERNAME,
+    ADMIN_EMAILS: process.env.ADMIN_EMAILS,
     LIMITS_ENABLED: process.env.LIMITS_ENABLED,
     LLM_DAILY_BUDGET_USD: process.env.LLM_DAILY_BUDGET_USD,
     CHAT_RATE_PER_MINUTE: process.env.CHAT_RATE_PER_MINUTE,

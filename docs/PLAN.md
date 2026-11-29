@@ -739,7 +739,7 @@ GET /api/v1/conversations/:characterId/messages?before=&limit=30.
 ### - [ ] 5.2 ✋ Sentry и PostHog
 Зарегистрируйтесь (бесплатные тарифы): sentry.io — проект `oracul-web` (платформа Next.js); posthog.com — регион US или EU. Ключи → `.env.local`, env `oracul-web` в Coolify; публичные (`NEXT_PUBLIC_SENTRY_DSN`, `NEXT_PUBLIC_POSTHOG_KEY`) — ещё и в GitHub Secrets. Токен для загрузки source maps — `SENTRY_AUTH_TOKEN` в GitHub Secrets.
 
-### - [ ] 5.3 🤖 Аналитика и мониторинг ошибок
+### - [x] 5.3 🤖 Аналитика и мониторинг ошибок
 ```
 Прочитай AGENTS.md, docs/02-tz.md (раздел 9).
 
@@ -748,7 +748,7 @@ GET /api/v1/conversations/:characterId/messages?before=&limit=30.
 Готово, когда: события видны в PostHog Live events; тестовая ошибка с клиента и с сервера — в Sentry с читаемым стеком.
 ```
 
-### - [ ] 5.4 🤖 Юридические тексты и удаление аккаунта
+### - [x] 5.4 🤖 Юридические тексты и удаление аккаунта
 ```
 Прочитай AGENTS.md, docs/01-concept.md (разделы 6, 9), docs/02-tz.md (FR-12.1, FR-13.x).
 
@@ -760,7 +760,7 @@ GET /api/v1/conversations/:characterId/messages?before=&limit=30.
 Готово, когда: документы доступны по URL; удаление аккаунта стирает все данные.
 ```
 
-### - [ ] 5.5 🤖 Карточки для сторис
+### - [x] 5.5 🤖 Карточки для сторис
 ```
 Прочитай AGENTS.md, docs/01-concept.md (раздел «Визуальный стиль»).
 
@@ -769,7 +769,7 @@ GET /api/v1/conversations/:characterId/messages?before=&limit=30.
 Готово, когда: все 4 типа генерируются и аккуратно выглядят; «Compartilhar» на Android открывает системное меню с картинкой.
 ```
 
-### - [ ] 5.6 🤖 Дашборд расходов
+### - [x] 5.6 🤖 Дашборд расходов
 ```
 Прочитай AGENTS.md, docs/02-tz.md (NFR-6, раздел 9).
 

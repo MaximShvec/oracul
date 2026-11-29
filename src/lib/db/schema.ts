@@ -63,6 +63,7 @@ export const profiles = pgTable(
     marketingOptIn: boolean("marketing_opt_in").notNull().default(false),
     onboardingCompleted: boolean("onboarding_completed").notNull().default(false),
     pushTime: time("push_time").notNull().default("09:00"),
+    pwaInstalledAt: timestamp("pwa_installed_at", { withTimezone: true, mode: "date" }),
     ...timestamps,
   },
   (table) => [
@@ -369,6 +370,20 @@ export const safetyEvents = pgTable(
       .defaultNow(),
   },
   (table) => [selectOwn("safety_events", sql`${table.userId} = auth.uid()`)],
+).enableRLS();
+
+// Срабатывания защиты: rate limit и дневной бюджет LLM. Только сервер, политик для браузера нет.
+export const limitEvents = pgTable(
+  "limit_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").references(() => profiles.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [index("limit_events_created_at_idx").on(table.createdAt)],
 ).enableRLS();
 
 export const pushSubscriptions = pgTable(
