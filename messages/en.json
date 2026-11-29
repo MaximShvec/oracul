@@ -250,7 +250,6 @@
     "reading": "Reading the two of you…",
     "readingError": "That reading was lost. Tap again.",
     "share": "Share",
-    "shareSoon": "The card to share comes later.",
     "aspectsTitle": "What weighs most",
     "placeNote": "The city is optional. Without it there is no Ascendant."
   },
@@ -274,5 +273,14 @@
     "settingsLead": "Helps improve the app. No chat text and no birth data.",
     "on": "On",
     "off": "Off"
+  },
+  "share": {
+    "natalTitle": "My birth chart",
+    "compatTitle": "Compatibility",
+    "dailyTitle": "Message of the day",
+    "button": "Share",
+    "busy": "Preparing…",
+    "error": "The card could not be made. Try again.",
+    "fileName": "oracul"
   }
 }

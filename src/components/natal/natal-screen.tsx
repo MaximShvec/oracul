@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { AvatarStage, useAvatar } from "@/components/avatar";
+import { ShareButton } from "@/components/share/share-button";
 import { ChartWheel } from "@/components/natal/chart-wheel";
 import { track } from "@/lib/analytics/client";
 import { apiFetch, readSse } from "@/lib/api/browser";
@@ -147,6 +148,7 @@ export function NatalScreen() {
           )}
         </div>
       ) : null}
+      <ShareButton className="mt-4 text-center" type="natal" id="chart" />
       <PositionTable chart={chart} />
       <div className="mt-6 flex flex-col gap-2">
         {natalSections.map((section) => (

@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { z } from "zod";
 import { apiFetch } from "@/lib/api/browser";
 import { readingListItemSchema, type DrawnCardView, type ReadingListItem } from "@/lib/shared/tarot";
+import { ShareButton } from "@/components/share/share-button";
 import { SpreadStrip } from "./spread-strip";
 import { TarotLightbox } from "./tarot-lightbox";
 
@@ -68,6 +69,7 @@ export function TarotHistory() {
                 }}
               />
             </div>
+            <ShareButton className="mt-3" type="tarot" id={reading.readingId} />
           </article>
         );
       })}

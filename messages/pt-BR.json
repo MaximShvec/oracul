@@ -250,7 +250,6 @@
     "reading": "Lendo vocês dois…",
     "readingError": "Essa leitura se perdeu. Toque de novo.",
     "share": "Compartilhar",
-    "shareSoon": "O cartão para compartilhar chega depois.",
     "aspectsTitle": "O que mais pesa",
     "placeNote": "A cidade é opcional. Sem ela, não há Ascendente."
   },
@@ -274,5 +273,14 @@
     "settingsLead": "Ajuda a melhorar o app. Sem textos de conversa e sem dados de nascimento.",
     "on": "Ativada",
     "off": "Desativada"
+  },
+  "share": {
+    "natalTitle": "Meu mapa astral",
+    "compatTitle": "Compatibilidade",
+    "dailyTitle": "Mensagem do dia",
+    "button": "Compartilhar",
+    "busy": "Preparando…",
+    "error": "O cartão não saiu. Tente de novo.",
+    "fileName": "oracul"
   }
 }

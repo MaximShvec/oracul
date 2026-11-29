@@ -5,7 +5,7 @@ import { z } from "zod";
 import type { Locale } from "@/i18n";
 import { billing } from "@/lib/billing";
 import { getDb } from "@/lib/db";
-import { profiles, tarotReadings } from "@/lib/db/schema";
+import { messages, profiles, tarotReadings } from "@/lib/db/schema";
 import {
   drawnReadingSchema,
   readingListItemSchema,
@@ -162,4 +162,50 @@ export async function attachReadingMessage(
     .update(tarotReadings)
     .set({ messageId })
     .where(and(eq(tarotReadings.id, readingId), eq(tarotReadings.userId, userId)));
+}
+
+export type SharedReading = {
+  spreadId: SpreadId;
+  locale: Locale;
+  cards: { cardId: string; name: string; reversed: boolean }[];
+  /** Толкование персонажа, если оно уже сохранено. */
+  text: string | null;
+};
+
+export async function readingForShare(
+  userId: string,
+  readingId: string,
+): Promise<SharedReading | null> {
+  const rows = await getDb()
+    .select()
+    .from(tarotReadings)
+    .where(and(eq(tarotReadings.id, readingId), eq(tarotReadings.userId, userId)))
+    .limit(1);
+  const row = rows[0];
+  if (!row) return null;
+  const spread = spreadById(row.spread);
+  const slots = asSlots(row.cards);
+  if (!spread || !slots) return null;
+  const locale = await localeOf(userId);
+  const cards = viewOf(spread.id, slots, locale);
+  if (!cards) return null;
+  let text: string | null = null;
+  if (row.messageId) {
+    const saved = await getDb()
+      .select({ content: messages.content })
+      .from(messages)
+      .where(and(eq(messages.id, row.messageId), eq(messages.userId, userId)))
+      .limit(1);
+    text = saved[0]?.content ?? null;
+  }
+  return {
+    spreadId: spread.id,
+    locale,
+    cards: cards.map((card) => ({
+      cardId: card.cardId,
+      name: card.name,
+      reversed: card.reversed,
+    })),
+    text,
+  };
 }

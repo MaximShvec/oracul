@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { AvatarStage, useAvatar } from "@/components/avatar";
 import { DailyCard } from "@/components/chat/daily-card";
 import { DrawSheet } from "@/components/tarot/draw-sheet";
+import { ShareButton } from "@/components/share/share-button";
 import { SpreadStrip } from "@/components/tarot/spread-strip";
 import { TarotLightbox } from "@/components/tarot/tarot-lightbox";
 import { track, trackOnce } from "@/lib/analytics/client";
@@ -380,6 +381,13 @@ export function ChatScreen() {
               const card = spreadView.cards[index];
               if (card) setFocus(card);
             }}
+          />
+        ) : null}
+        {spreadView && !shuffling && !busy && revealed.every(Boolean) ? (
+          <ShareButton
+            className="pt-2 text-center"
+            type="tarot"
+            id={spreadView.readingId}
           />
         ) : null}
         {thinking ? (

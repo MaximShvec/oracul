@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { ShareButton } from "@/components/share/share-button";
 import { AvatarStage, useAvatar } from "@/components/avatar";
 import { BirthFields, type BirthFieldValues } from "@/components/onboarding/birth-fields";
 import { apiFetch, readSse } from "@/lib/api/browser";
@@ -72,7 +73,6 @@ export function CompatScreen() {
   const [view, setView] = useState<SynastryView | null>(null);
   const [reading, setReading] = useState("");
   const [readingBusy, setReadingBusy] = useState(false);
-  const [shareNote, setShareNote] = useState(false);
   const generation = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -161,7 +161,6 @@ export function CompatScreen() {
     setView(null);
     setReading("");
     setReadingBusy(true);
-    setShareNote(false);
     setAvatarState("thinking");
     abortRef.current?.abort();
     const controller = new AbortController();
@@ -397,14 +396,9 @@ export function CompatScreen() {
               {reading || (readingBusy ? t("reading") : "")}
             </p>
           </article>
-          <button
-            type="button"
-            className="mt-4 min-h-11 text-gold"
-            onClick={() => setShareNote(true)}
-          >
-            {t("share")}
-          </button>
-          {shareNote ? <p className="mt-2 text-sm text-candle/70">{t("shareSoon")}</p> : null}
+          {activeId ? (
+            <ShareButton className="mt-4" type="compat" id={activeId} quote={reading} />
+          ) : null}
         </div>
       ) : null}
     </div>

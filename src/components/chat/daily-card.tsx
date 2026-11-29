@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { ShareButton } from "@/components/share/share-button";
 import { apiFetch } from "@/lib/api/browser";
 import { dailyViewSchema, type DailyView } from "@/lib/shared/daily";
 
@@ -84,6 +85,9 @@ export function DailyCard({ onClose }: { onClose: () => void }) {
           ) : null}
           {view.personalStatus === "unavailable" ? (
             <p className="text-base text-candle">{t("unavailable")}</p>
+          ) : null}
+          {view.personal || view.signText ? (
+            <ShareButton type="daily" id="today" />
           ) : null}
           {view.sign && view.signText ? (
             <section>
