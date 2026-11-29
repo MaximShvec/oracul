@@ -722,7 +722,7 @@ GET /api/v1/conversations/:characterId/messages?before=&limit=30.
 
 # ЭТАП 5. PWA и закрытая бета (недели 8–10)
 
-### - [ ] 5.1 🤖 PWA: установка и офлайн
+### - [x] 5.1 🤖 PWA: установка и офлайн
 ```
 Прочитай AGENTS.md, docs/02-tz.md (FR-1.10, NFR-9).
 

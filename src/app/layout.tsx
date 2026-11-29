@@ -26,6 +26,16 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: t("home.title"),
   description: t("home.description"),
+  applicationName: t("home.title"),
+  icons: {
+    icon: [{ url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" }],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+  },
+  appleWebApp: {
+    capable: true,
+    title: t("home.title"),
+    statusBarStyle: "black-translucent",
+  },
 };
 
 export const viewport: Viewport = {

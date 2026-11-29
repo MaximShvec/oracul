@@ -84,6 +84,19 @@
     "numerology": "Numerologia",
     "numerologyPrompt": "Quero ver meus números."
   },
+  "pwa": {
+    "installTitle": "{name} quer ficar mais perto",
+    "installLead": "Instale o Oracul na tela inicial: abre num toque, sem barra de endereço, e as cartas ficam sempre à mão.",
+    "install": "Instalar",
+    "later": "Agora não",
+    "iosTitle": "Adicione à Tela de Início",
+    "iosStep1": "Toque em Compartilhar, o quadrado com a seta para cima, na barra do Safari.",
+    "iosStep2": "Role a lista e escolha Adicionar à Tela de Início.",
+    "iosStep3": "Toque em Adicionar. O Oracul aparece entre os seus aplicativos.",
+    "iosDone": "Entendi",
+    "updateAvailable": "Nova versão disponível",
+    "update": "Atualizar"
+  },
   "profile": {
     "memoryTitle": "O que a Luna e o Dante sabem sobre mim",
     "memoryLead": "Fatos que eles guardaram das conversas. Você pode apagar qualquer um.",

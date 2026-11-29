@@ -9,6 +9,7 @@ import { DrawSheet } from "@/components/tarot/draw-sheet";
 import { SpreadStrip } from "@/components/tarot/spread-strip";
 import { TarotLightbox } from "@/components/tarot/tarot-lightbox";
 import { apiFetch, readSse } from "@/lib/api/browser";
+import { recordEngagement } from "@/lib/pwa/record";
 import { useUiStore } from "@/lib/ui-store";
 import { localDate } from "@/lib/shared/daily";
 import { isClarifyingQuestion } from "@/lib/shared/dreams";
@@ -156,6 +157,7 @@ export function ChatScreen() {
       const text = message.trim();
       if (!text || busy) return;
       if (mode === "natal") setChartOffer(true);
+      if (mode !== "welcome") recordEngagement("messages");
       lastRequest.current = { mode, message: text, payload };
       setError(null);
       setBusy(true);
@@ -290,6 +292,7 @@ export function ChatScreen() {
       return;
     }
     setSheetOpen(false);
+    recordEngagement("spreads");
     setSpreadView(body);
     const closed = body.cards.map(() => false);
     revealedRef.current = closed;

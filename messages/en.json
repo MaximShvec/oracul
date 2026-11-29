@@ -84,6 +84,19 @@
     "numerology": "Numerology",
     "numerologyPrompt": "I want to see my numbers."
   },
+  "pwa": {
+    "installTitle": "{name} wants to be closer",
+    "installLead": "Install Oracul on your home screen: it opens in one tap, with no address bar, and the cards are always at hand.",
+    "install": "Install",
+    "later": "Not now",
+    "iosTitle": "Add to Home Screen",
+    "iosStep1": "Tap Share, the square with an arrow pointing up, in the Safari bar.",
+    "iosStep2": "Scroll the list and choose Add to Home Screen.",
+    "iosStep3": "Tap Add. Oracul appears among your apps.",
+    "iosDone": "Got it",
+    "updateAvailable": "New version available",
+    "update": "Update"
+  },
   "profile": {
     "memoryTitle": "What Luna and Dante know about me",
     "memoryLead": "Facts they kept from your conversations. You can delete any of them.",
