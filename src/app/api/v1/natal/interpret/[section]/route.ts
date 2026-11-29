@@ -2,6 +2,7 @@ import { errorJson } from "@/lib/api/http";
 import { createSseResponse } from "@/lib/api/sse";
 import { loadProfile } from "@/lib/api/profile";
 import { billing } from "@/lib/billing";
+import { recordLlmCost } from "@/lib/billing/llm-usage";
 import { streamCompletion } from "@/lib/llm";
 import { logger } from "@/lib/log";
 import { loadNatalChart, readInterpretation, saveInterpretation } from "@/lib/natal/load";
@@ -9,7 +10,7 @@ import { formatNatalData } from "@/lib/natal/text";
 import { buildChatContext, createTagStream } from "@/lib/prompts";
 import { leakedPrompt, promptLeakFallback } from "@/lib/safety/filter";
 import { characterIdSchema, type CharacterId } from "@/lib/shared/profile";
-import { natalSectionCost, natalSectionSchema } from "@/lib/shared/natal";
+import { natalSectionSchema } from "@/lib/shared/natal";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { Locale } from "@/i18n";
 
@@ -100,6 +101,8 @@ export async function POST(
 
       const tags = createTagStream();
       let visible = "";
+      let costUsd = 0;
+      let model: string | undefined;
       try {
         for await (const event of streamCompletion({
           profile: "interpret",
@@ -124,6 +127,8 @@ export async function POST(
             send("token", { text: tail.text });
           }
           if (tail.emotion) send("emotion", { emotion: tail.emotion });
+          costUsd = event.costUsd;
+          model = event.model;
         }
         if (leakedPrompt(visible)) {
           visible = promptLeakFallback;
@@ -138,8 +143,8 @@ export async function POST(
             characterId,
             content: text,
           });
-          const cost = natalSectionCost(section.data);
-          if (cost > 0) await billing.spend(userId, "chart", 0);
+          await billing.spend(userId, "chart", costUsd);
+          await recordLlmCost("natal", userId, { costUsd, model });
         }
         send("done", { cached: false });
       } catch (streamError) {

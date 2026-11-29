@@ -621,7 +621,7 @@ GET /api/v1/conversations/:characterId/messages?before=&limit=30.
 
 # ЭТАП 4. Мистические модули (недели 5–8)
 
-### - [ ] 4.1 🤖 Таро
+### - [x] 4.1 🤖 Таро
 ```
 Прочитай AGENTS.md, docs/02-tz.md (FR-3.x; Приложение А: mode_tarot).
 
@@ -634,7 +634,7 @@ GET /api/v1/conversations/:characterId/messages?before=&limit=30.
 Готово, когда: все расклады работают на телефоне и десктопе; карты не повторяются; толкование ссылается на карты и позиции.
 ```
 
-### - [ ] 4.2 🤖 Сонник
+### - [x] 4.2 🤖 Сонник
 ```
 Прочитай AGENTS.md, docs/02-tz.md (FR-4.x; Приложение А: mode_dream, dream_symbols).
 
@@ -647,7 +647,7 @@ GET /api/v1/conversations/:characterId/messages?before=&limit=30.
 Готово, когда: два сна с водой подряд → во втором толковании упоминается повтор.
 ```
 
-### - [ ] 4.3 🤖 Астрологический движок
+### - [x] 4.3 🤖 Астрологический движок
 ```
 Прочитай AGENTS.md, docs/02-tz.md (FR-5.1…FR-5.4).
 
@@ -667,13 +667,13 @@ GET /api/v1/conversations/:characterId/messages?before=&limit=30.
 Готово, когда: тесты проходят; расчёт одной карты < 50 мс.
 ```
 
-### - [ ] 4.4 ✋ Сверка расчётов с эталоном
+### - [x] 4.4 ✋ Сверка расчётов с эталоном
 1. Возьмите 10 человек (себя, родных, знаменитостей с рейтингом AA из astro-databank на astro.com).
 2. На astro.com → Extended Chart Selection, Placidus — выпишите позиции планет, ASC, MC, куспиды.
 3. Добавьте в `src/lib/astro/test/fixtures/reference-charts.json`. Обязательно: рождение в Бразилии в летнее время (например, январь 1990, Сан-Паулу), южное полушарие, около полуночи.
 4. `pnpm test astro`. Расхождения — агенту в новый чат с конкретными цифрами.
 
-### - [ ] 4.5 🤖 Страница натальной карты
+### - [x] 4.5 🤖 Страница натальной карты
 ```
 Прочитай AGENTS.md, docs/02-tz.md (FR-5.5…FR-5.7; Приложение А: mode_natal).
 
@@ -686,7 +686,7 @@ GET /api/v1/conversations/:characterId/messages?before=&limit=30.
 Готово, когда: карта корректна для тестовых профилей; повторное открытие раздела мгновенно.
 ```
 
-### - [ ] 4.6 🤖 Совместимость
+### - [x] 4.6 🤖 Совместимость
 ```
 Прочитай AGENTS.md, docs/02-tz.md (FR-6.x; Приложение А: mode_compatibility).
 
@@ -695,7 +695,7 @@ GET /api/v1/conversations/:characterId/messages?before=&limit=30.
 Готово, когда: процент детерминирован; толкование ссылается на реальные аспекты.
 ```
 
-### - [ ] 4.7 🤖 Послание дня
+### - [x] 4.7 🤖 Послание дня
 ```
 Прочитай AGENTS.md, docs/02-tz.md (FR-7.1, FR-7.2, раздел 7 — /v1/cron/:job; Приложение А: daily_sign, mode_daily).
 
@@ -709,7 +709,7 @@ GET /api/v1/conversations/:characterId/messages?before=&limit=30.
 ```
 После выполнения: сгенерируйте `CRON_SECRET` (`openssl rand -hex 32`), впишите в env `oracul-web` в Coolify и добавьте Scheduled Task по инструкции.
 
-### - [ ] 4.8 🤖 Нумерология
+### - [x] 4.8 🤖 Нумерология
 ```
 Прочитай AGENTS.md, docs/02-tz.md (FR-8.1; Приложение А: mode_numerology).
 

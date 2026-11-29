@@ -3,6 +3,7 @@ import { and, count, eq, gte } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { safetyEvents } from "@/lib/db/schema";
+import { recordLlmCost } from "@/lib/billing/llm-usage";
 import { completeJson, completeText } from "@/lib/llm";
 import { renderTemplate } from "@/lib/prompts";
 import { crisisFallback, looksLikeCrisis, shouldIntervene } from "./filter";
@@ -31,6 +32,7 @@ export async function assessCrisis(input: {
   characterName: string;
   locale: string;
   context: string;
+  userId?: string;
 }): Promise<CrisisDecision | null> {
   if (!looksLikeCrisis(input.message)) return null;
   try {
@@ -46,6 +48,11 @@ export async function assessCrisis(input: {
           }),
         },
       ],
+    });
+    await recordLlmCost("safety", input.userId ?? null, {
+      costUsd: verdict.costUsd,
+      model: verdict.model,
+      usage: verdict.usage,
     });
     if (!shouldIntervene(verdict.data.severity) || verdict.data.category === "none")
       return null;
@@ -69,6 +76,11 @@ export async function assessCrisis(input: {
           }),
         },
       ],
+    });
+    await recordLlmCost("safety", input.userId ?? null, {
+      costUsd: reply.costUsd,
+      model: reply.model,
+      usage: reply.usage,
     });
     return {
       category: verdict.data.category,

@@ -3,10 +3,12 @@ import { and, desc, eq } from "drizzle-orm";
 import type { AssistantFinished } from "@/lib/chat/after";
 import { getDb } from "@/lib/db";
 import { dreams, messages } from "@/lib/db/schema";
+import { recordLlmCost } from "@/lib/billing/llm-usage";
 import { completeJson } from "@/lib/llm";
 import { renderTemplate } from "@/lib/prompts";
 import {
   dreamSymbolsSchema,
+  canonicalSymbols,
   formatPastDreams,
   isClarifyingQuestion,
   normalizeSymbol,
@@ -68,13 +70,16 @@ export async function saveDreamAfterReply(event: AssistantFinished): Promise<voi
       },
     ],
   });
-  const symbols = [
-    ...new Set(
-      result.data.symbols
-        .map((symbol) => normalizeSymbol(symbol))
-        .filter((symbol): symbol is string => Boolean(symbol)),
-    ),
-  ].slice(0, 6);
+  await recordLlmCost("dream_symbols", event.userId, {
+    costUsd: result.costUsd,
+    model: result.model,
+    usage: result.usage,
+  });
+  const symbols = canonicalSymbols(
+    result.data.symbols
+      .map((symbol) => normalizeSymbol(symbol))
+      .filter((symbol): symbol is string => Boolean(symbol)),
+  ).slice(0, 6);
   if (symbols.length === 0) return;
 
   const latest = await getDb()
@@ -105,7 +110,9 @@ export async function listDreams(userId: string) {
     .limit(50);
   const counts = new Map<string, number>();
   for (const row of rows) {
-    for (const symbol of row.symbols) counts.set(symbol, (counts.get(symbol) ?? 0) + 1);
+    for (const symbol of canonicalSymbols(row.symbols)) {
+      counts.set(symbol, (counts.get(symbol) ?? 0) + 1);
+    }
   }
   const recurring = [...counts.entries()]
     .filter(([, count]) => count >= 2)
@@ -115,7 +122,7 @@ export async function listDreams(userId: string) {
     dreams: rows.map((row) => ({
       id: row.id,
       text: row.text,
-      symbols: row.symbols,
+      symbols: canonicalSymbols(row.symbols),
       mood: row.mood,
       createdAt: row.createdAt.toISOString(),
     })),

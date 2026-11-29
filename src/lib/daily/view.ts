@@ -39,6 +39,7 @@ async function signText(
         date,
         sign: sign as Parameters<typeof generateSignText>[0]["sign"],
         locale,
+        userId,
       });
       await saveSignText({ date, sign, locale, content });
       return (await readSignText(date, sign, locale)) ?? content;
@@ -97,6 +98,7 @@ export async function buildDailyView(input: {
         const content = await generatePersonalMessage({
           date,
           chart: natal.chart,
+          userId,
           characterId,
           locale,
           user: {

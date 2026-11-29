@@ -2,7 +2,10 @@ import "server-only";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { SIGNS } from "@/lib/astro/angles";
+import { budgetLevel } from "@/lib/billing/budget";
+import { spentTodayUsd } from "@/lib/billing/spent";
 import { getDb } from "@/lib/db";
+import { getServerEnv } from "@/lib/env.server";
 import { dailyMessages } from "@/lib/db/schema";
 import { logger } from "@/lib/log";
 import type { Locale } from "@/i18n";
@@ -27,21 +30,23 @@ export type DailyCronResult =
 
 /**
  * Заполняет daily_messages на дату. Повторный запуск пропускает готовые строки.
- * Блокировка транзакционная: пулер Supabase не гарантирует одно соединение между запросами,
- * а блокировка уровня сессии потерялась бы или осталась висеть.
+ * Транзакция держит только блокировку (xact-уровня: пулер Supabase не гарантирует одно
+ * соединение между запросами, а сессионная блокировка могла бы повиснуть). Каждый знак
+ * сохраняется сразу отдельным запросом, поэтому обрыв задачи не теряет готовые тексты.
  */
 export async function runDailyCron(input: {
   date: string;
   locale: Locale;
   signal?: AbortSignal;
 }): Promise<DailyCronResult> {
-  return getDb().transaction(async (tx) => {
-    const locked = await tx.execute(
+  const db = getDb();
+  return db.transaction(async (lock) => {
+    const locked = await lock.execute(
       sql`select pg_try_advisory_xact_lock(${LOCK_KEY}) as locked`,
     );
     if (locked[0]?.locked !== true) return { status: "busy" } as const;
 
-    const existing = await tx
+    const existing = await db
       .select({ sign: dailyMessages.sign })
       .from(dailyMessages)
       .where(
@@ -52,17 +57,30 @@ export async function runDailyCron(input: {
 
     let created = 0;
     let failed = 0;
+    let halted = false;
     const queue = [...missing];
     const worker = async () => {
       for (let sign = queue.shift(); sign; sign = queue.shift()) {
+        if (halted || input.signal?.aborted) {
+          failed += 1;
+          continue;
+        }
         try {
+          const env = getServerEnv();
+          const spent = await spentTodayUsd();
+          if (budgetLevel(spent, env.LLM_DAILY_BUDGET_USD) === "stop") {
+            halted = true;
+            logger.error({ spent }, "daily cron stopped: llm budget exhausted");
+            failed += 1;
+            continue;
+          }
           const content = await generateSignText({
             date: input.date,
             sign,
             locale: input.locale,
             signal: input.signal,
           });
-          await tx
+          await db
             .insert(dailyMessages)
             .values({ date: input.date, sign, locale: input.locale, content })
             .onConflictDoNothing();

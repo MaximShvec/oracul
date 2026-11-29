@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { AssistantFinished } from "@/lib/chat/after";
 import { getDb } from "@/lib/db";
 import { conversations, messages, userMemory } from "@/lib/db/schema";
+import { recordLlmCost } from "@/lib/billing/llm-usage";
 import { completeJson, completeText } from "@/lib/llm";
 import { renderTemplate } from "@/lib/prompts";
 import { mergeFacts } from "./merge";
@@ -52,6 +53,11 @@ async function extractFacts(event: AssistantFinished): Promise<void> {
         }),
       },
     ],
+  });
+  await recordLlmCost("memory", event.userId, {
+    costUsd: result.costUsd,
+    model: result.model,
+    usage: result.usage,
   });
   const now = Date.now();
   const merged = mergeFacts(
@@ -107,6 +113,11 @@ async function summarize(event: AssistantFinished, total: number): Promise<void>
         }),
       },
     ],
+  });
+  await recordLlmCost("summary", event.userId, {
+    costUsd: result.costUsd,
+    model: result.model,
+    usage: result.usage,
   });
   await db
     .update(conversations)

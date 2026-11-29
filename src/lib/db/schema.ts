@@ -335,6 +335,25 @@ export const dailyUsage = pgTable(
   ],
 ).enableRLS();
 
+// Стоимость LLM-вызовов вне чата (карта, совместимость, послание дня, память, сны).
+// Ответы чата считаются в messages.cost_usd. Только сервер: политик для браузера нет.
+export const llmUsage = pgTable(
+  "llm_usage",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").references(() => profiles.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    model: text("model"),
+    tokensIn: integer("tokens_in"),
+    tokensOut: integer("tokens_out"),
+    costUsd: numeric("cost_usd", { precision: 10, scale: 6 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [index("llm_usage_created_at_idx").on(table.createdAt)],
+).enableRLS();
+
 export const safetyEvents = pgTable(
   "safety_events",
   {

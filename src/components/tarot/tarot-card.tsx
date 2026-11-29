@@ -50,6 +50,8 @@ export function TarotCard({
             src={back}
             srcSet={`${back} 1x, ${backLarge} 2x`}
             alt=""
+            loading="lazy"
+            decoding="async"
             draggable={false}
             className="absolute inset-0 h-full w-full rounded-md object-cover shadow-lg"
             style={hiddenFace}
@@ -59,6 +61,8 @@ export function TarotCard({
             src={face}
             srcSet={`${face} 1x, ${faceLarge} 2x`}
             alt=""
+            loading="lazy"
+            decoding="async"
             draggable={false}
             className="absolute inset-0 h-full w-full rounded-md object-cover shadow-lg"
             style={{

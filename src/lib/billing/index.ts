@@ -2,10 +2,13 @@ import "server-only";
 import { and, gte, lt, sql } from "drizzle-orm";
 import { rateLimiter } from "@/lib/api/rate-limit";
 import { getDb } from "@/lib/db";
-import { dailyUsage, messages } from "@/lib/db/schema";
+import { dailyUsage, llmUsage, messages } from "@/lib/db/schema";
 import { getServerEnv } from "@/lib/env.server";
 import { logger } from "@/lib/log";
 import { budgetLevel } from "./budget";
+import { spentTodayUsd } from "./spent";
+
+export { spentTodayUsd };
 
 export type SpendKind = "message" | "tarot" | "chart" | "compat" | "voice";
 
@@ -23,41 +26,37 @@ function today(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-let cached: { day: string; at: number; value: number } | null = null;
-
-// Сумма за день пересчитывается не чаще раза в 30 секунд: без кэша каждый запрос чата
-// сканировал бы всю таблицу messages за сутки.
-export async function spentTodayUsd(): Promise<number> {
-  const day = today();
-  if (cached && cached.day === day && Date.now() - cached.at < 30_000)
-    return cached.value;
-  const start = new Date();
-  start.setUTCHours(0, 0, 0, 0);
-  const rows = await getDb()
-    .select({ total: sql<string>`coalesce(sum(${messages.costUsd}), 0)` })
-    .from(messages)
-    .where(gte(messages.createdAt, start));
-  const value = Number(rows[0]?.total ?? 0);
-  cached = { day, at: Date.now(), value };
-  return value;
-}
-
-/** Стоимость LLM по пользователям за сутки UTC, от дорогих к дешёвым. */
+/** Стоимость LLM по пользователям за сутки UTC (чат и остальные вызовы), от дорогих к дешёвым. */
 export async function costByUser(
   day = today(),
 ): Promise<{ userId: string; costUsd: number }[]> {
   const start = new Date(`${day}T00:00:00.000Z`);
   const end = new Date(start.getTime() + 86_400_000);
-  const rows = await getDb()
+  const db = getDb();
+  const chat = await db
     .select({
       userId: messages.userId,
       total: sql<string>`coalesce(sum(${messages.costUsd}), 0)`,
     })
     .from(messages)
     .where(and(gte(messages.createdAt, start), lt(messages.createdAt, end)))
-    .groupBy(messages.userId)
-    .orderBy(sql`2 desc`);
-  return rows.map((row) => ({ userId: row.userId, costUsd: Number(row.total) }));
+    .groupBy(messages.userId);
+  const other = await db
+    .select({
+      userId: llmUsage.userId,
+      total: sql<string>`coalesce(sum(${llmUsage.costUsd}), 0)`,
+    })
+    .from(llmUsage)
+    .where(and(gte(llmUsage.createdAt, start), lt(llmUsage.createdAt, end)))
+    .groupBy(llmUsage.userId);
+  const totals = new Map<string, number>();
+  for (const row of [...chat, ...other]) {
+    if (!row.userId) continue;
+    totals.set(row.userId, (totals.get(row.userId) ?? 0) + Number(row.total));
+  }
+  return [...totals.entries()]
+    .map(([userId, costUsd]) => ({ userId, costUsd }))
+    .sort((left, right) => right.costUsd - left.costUsd);
 }
 
 const calm = "Calma, meu bem… as cartas precisam descansar um pouco.";

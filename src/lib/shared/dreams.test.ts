@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { formatPastDreams, isClarifyingQuestion, normalizeSymbol } from "./dreams";
+import {
+  canonicalSymbol,
+  canonicalSymbols,
+  formatPastDreams,
+  isClarifyingQuestion,
+  normalizeSymbol,
+} from "./dreams";
 
 describe("сны", () => {
   it("считает короткий вопрос уточнением", () => {
@@ -22,6 +28,23 @@ describe("сны", () => {
       { dreamedOn: "2026-11-20", symbols: ["water"], mood: "fear" },
     ]);
     expect(text).toContain("symbols [water, house]");
+    expect(text).toContain("RECURRING: water");
+  });
+
+  it("сводит близкие образы к одному символу", () => {
+    expect(canonicalSymbol("rising_water")).toBe("water");
+    expect(canonicalSymbol("dark_sea")).toBe("water");
+    expect(canonicalSymbol("Água")).toBe("agua");
+    expect(canonicalSymbol("ex_partner")).toBe("ex_partner");
+    expect(canonicalSymbol("living_room")).toBe("room");
+    expect(canonicalSymbols(["water", "rising_water", "house"])).toEqual(["water", "house"]);
+  });
+
+  it("находит повтор воды в снах из разных слов", () => {
+    const text = formatPastDreams([
+      { dreamedOn: "2026-11-26", symbols: ["water", "house", "books"], mood: "mixed" },
+      { dreamedOn: "2026-11-25", symbols: ["dark_sea", "rising_water"], mood: "mixed" },
+    ]);
     expect(text).toContain("RECURRING: water");
   });
 });

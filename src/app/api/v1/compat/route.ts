@@ -3,6 +3,7 @@ import { createSseResponse } from "@/lib/api/sse";
 import { loadProfile } from "@/lib/api/profile";
 import { withAuth } from "@/lib/api/with-auth";
 import { billing } from "@/lib/billing";
+import { recordLlmCost } from "@/lib/billing/llm-usage";
 import { chartForBirth } from "@/lib/compat/birth";
 import { getPartner } from "@/lib/compat/partners";
 import { formatSynastry } from "@/lib/compat/text";
@@ -11,7 +12,7 @@ import { logger } from "@/lib/log";
 import { loadNatalChart } from "@/lib/natal/load";
 import { buildChatContext, createTagStream } from "@/lib/prompts";
 import { leakedPrompt, promptLeakFallback } from "@/lib/safety/filter";
-import { COMPAT_COST, compatRequestSchema } from "@/lib/shared/compat";
+import { compatRequestSchema } from "@/lib/shared/compat";
 import { characterIdSchema } from "@/lib/shared/profile";
 import type { Locale } from "@/i18n";
 
@@ -88,6 +89,8 @@ export const POST = withAuth(async ({ request, user }) => {
       }
       const tags = createTagStream();
       let visible = "";
+      let costUsd = 0;
+      let model: string | undefined;
       try {
         for await (const event of streamCompletion({
           profile: "interpret",
@@ -115,13 +118,18 @@ export const POST = withAuth(async ({ request, user }) => {
             send("token", { text: tail.text });
           }
           if (tail.emotion) send("emotion", { emotion: tail.emotion });
+          costUsd = event.costUsd;
+          model = event.model;
         }
         if (leakedPrompt(visible)) {
           visible = promptLeakFallback;
           send("replace", { text: visible });
         }
         const text = visible.trim();
-        if (text && COMPAT_COST > 0) await billing.spend(user.id, "compat", 0);
+        if (text) {
+          await billing.spend(user.id, "compat", costUsd);
+          await recordLlmCost("compat", user.id, { costUsd, model });
+        }
         send("done", { cached: false });
       } catch (streamError) {
         if (signal.aborted) return;

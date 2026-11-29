@@ -8,7 +8,13 @@ import { chatStreamSchema } from "@/lib/chat/schema";
 import { contextFor, ensureConversation, insertMessage } from "@/lib/chat/store";
 import { streamCompletion } from "@/lib/llm";
 import { logger } from "@/lib/log";
-import { createTagStream, type ChatMode } from "@/lib/prompts";
+import {
+  compatibilityNotComputed,
+  createTagStream,
+  natalChatShape,
+  natalMissingData,
+  type ChatMode,
+} from "@/lib/prompts";
 import { assessCrisis, recordSafety, sexualLimitNotice } from "@/lib/safety";
 import { leakedPrompt, promptLeakFallback } from "@/lib/safety/filter";
 import { loadNatalChart } from "@/lib/natal/load";
@@ -47,9 +53,9 @@ export const POST = withAuth(async ({ request, user }) => {
     const natal = await loadNatalChart(user.id);
     vars = { section: "summary" };
     if (natal.status !== "ready") {
-      modeData = `BIRTH DATA missing: ${natal.missing.join(", ")}. Ask gently for the missing birth date or city and point to the chart page. Do not invent positions. Max 70 words.`;
+      modeData = natalMissingData(natal.missing);
     } else {
-      modeData = `${formatNatalData(natal.chart, "summary")}\n\nCHAT SHAPE: 40–80 words. Name only the Sun, the Moon and the Ascendant. If the birth time is unknown, skip the Ascendant and say the hour would reveal it. Invite the user to open the full chart. Do not write the long section reading.`;
+      modeData = natalChatShape(formatNatalData(natal.chart, "summary"));
     }
   }
 
@@ -69,8 +75,7 @@ export const POST = withAuth(async ({ request, user }) => {
 
   if (mode === "compatibility") {
     vars = { partner_name: "the other person", score: "not computed" };
-    modeData =
-      "No synastry was computed in this chat. Do not invent a percentage or aspects. Invite the user to open the compatibility screen. Max 40 words.";
+    modeData = compatibilityNotComputed;
   }
 
   const decision = await billing.canSpend(user.id, "message");
@@ -103,6 +108,7 @@ export const POST = withAuth(async ({ request, user }) => {
         characterName: characterId === "dante" ? "Dante" : "Luna",
         locale: context.locale,
         context: context.recent,
+        userId: user.id,
       });
       if (crisis) {
         const saved = await insertMessage({
