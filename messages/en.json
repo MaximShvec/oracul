@@ -102,7 +102,17 @@
     "memoryLead": "Facts they kept from your conversations. You can delete any of them.",
     "memoryEmpty": "Nothing is stored yet.",
     "memoryDelete": "Delete",
-    "memoryDeleteAll": "Delete all"
+    "memoryDeleteAll": "Delete all",
+    "deleteTitle": "Delete account",
+    "deleteLead": "Erases your profile, conversations, dreams, readings and everything the characters remembered. This cannot be undone.",
+    "deleteButton": "Delete my account",
+    "deleteConfirmTitle": "Are you sure?",
+    "deleteConfirmText": "Everything will be erased now, forever.",
+    "deleteConfirmYes": "Yes, delete everything",
+    "deleteCancel": "Cancel",
+    "deleteWorking": "Deleting…",
+    "deleteError": "Could not delete. Try again.",
+    "legalTitle": "Documents"
   },
   "tarot": {
     "sheetTitle": "Which reading?",

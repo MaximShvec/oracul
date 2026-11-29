@@ -102,7 +102,17 @@
     "memoryLead": "Fatos que eles guardaram das conversas. Você pode apagar qualquer um.",
     "memoryEmpty": "Ainda não há nada guardado.",
     "memoryDelete": "Apagar",
-    "memoryDeleteAll": "Apagar tudo"
+    "memoryDeleteAll": "Apagar tudo",
+    "deleteTitle": "Excluir conta",
+    "deleteLead": "Apaga seu perfil, suas conversas, sonhos, leituras e tudo o que os personagens guardaram. Não dá para desfazer.",
+    "deleteButton": "Excluir minha conta",
+    "deleteConfirmTitle": "Tem certeza?",
+    "deleteConfirmText": "Tudo será apagado agora, para sempre.",
+    "deleteConfirmYes": "Sim, excluir tudo",
+    "deleteCancel": "Cancelar",
+    "deleteWorking": "Excluindo…",
+    "deleteError": "Não consegui excluir. Tente de novo.",
+    "legalTitle": "Documentos"
   },
   "tarot": {
     "sheetTitle": "Qual leitura?",

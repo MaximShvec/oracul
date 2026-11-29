@@ -102,7 +102,17 @@
     "memoryLead": "Hechos que guardaron de las conversaciones. Puedes borrar cualquiera.",
     "memoryEmpty": "Todavía no hay nada guardado.",
     "memoryDelete": "Borrar",
-    "memoryDeleteAll": "Borrar todo"
+    "memoryDeleteAll": "Borrar todo",
+    "deleteTitle": "Eliminar cuenta",
+    "deleteLead": "Borra tu perfil, tus conversaciones, sueños, lecturas y todo lo que guardaron los personajes. No se puede deshacer.",
+    "deleteButton": "Eliminar mi cuenta",
+    "deleteConfirmTitle": "¿Seguro?",
+    "deleteConfirmText": "Todo se borrará ahora, para siempre.",
+    "deleteConfirmYes": "Sí, borrar todo",
+    "deleteCancel": "Cancelar",
+    "deleteWorking": "Eliminando…",
+    "deleteError": "No pude eliminarla. Inténtalo de nuevo.",
+    "legalTitle": "Documentos"
   },
   "tarot": {
     "sheetTitle": "¿Qué lectura?",

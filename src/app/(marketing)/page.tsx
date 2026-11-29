@@ -1,3 +1,4 @@
+import { LegalLinks } from "@/components/legal/legal-links";
 import { t } from "@/i18n";
 
 export default function HomePage() {
@@ -9,6 +10,7 @@ export default function HomePage() {
       <p className="mt-4 max-w-sm text-base leading-relaxed text-candle">
         {t("home.lead")}
       </p>
+      <LegalLinks className="mt-10 justify-center" />
     </main>
   );
 }

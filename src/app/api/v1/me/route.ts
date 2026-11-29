@@ -5,6 +5,7 @@ import { withAuth } from "@/lib/api/with-auth";
 import { logger } from "@/lib/log";
 import { onboardingGaps, patchMeSchema } from "@/lib/shared";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -56,6 +57,13 @@ export const DELETE = withAuth(async ({ user }) => {
   if (error) {
     logger.error({ code: error.code, userId: user.id }, "account deletion failed");
     return errorJson("delete_failed", "Could not delete the account.", 500);
+  }
+  // Пользователя уже нет; локальный выход стирает cookie сессии в браузере.
+  try {
+    const supabase = await createSupabaseServerClient();
+    await supabase.auth.signOut({ scope: "local" });
+  } catch {
+    // Cookie всё равно перестанет работать: JWT удалённого пользователя недействителен.
   }
   return new NextResponse(null, { status: 204 });
 });

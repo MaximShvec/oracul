@@ -14,6 +14,11 @@ const ptBR = {
   "offline.title": "As estrelas estão fora de alcance…",
   "offline.lead": "Sem sinal, o oráculo fica em silêncio. Volte quando a conexão voltar.",
   "offline.retry": "Tentar de novo",
+  "legal.terms": "Termos de uso",
+  "legal.privacy": "Política de privacidade",
+  "legal.entertainment": "Aviso de entretenimento",
+  "legal.deleteAccount": "Excluir conta",
+  "legal.back": "Voltar ao Oracul",
 } as const;
 
 export type MessageKey = keyof typeof ptBR;
@@ -31,6 +36,11 @@ const messages = {
     "offline.lead":
       "Sin señal, el oráculo guarda silencio. Vuelve cuando regrese la conexión.",
     "offline.retry": "Intentar de nuevo",
+    "legal.terms": "Términos de uso",
+    "legal.privacy": "Política de privacidad",
+    "legal.entertainment": "Aviso de entretenimiento",
+    "legal.deleteAccount": "Eliminar cuenta",
+    "legal.back": "Volver a Oracul",
   },
   en: {
     "home.title": "Oracul",
@@ -43,6 +53,11 @@ const messages = {
     "offline.lead":
       "Without a signal the oracle stays silent. Come back when the connection returns.",
     "offline.retry": "Try again",
+    "legal.terms": "Terms of use",
+    "legal.privacy": "Privacy policy",
+    "legal.entertainment": "Entertainment notice",
+    "legal.deleteAccount": "Delete account",
+    "legal.back": "Back to Oracul",
   },
 } as const satisfies Record<Locale, Record<MessageKey, string>>;
 
