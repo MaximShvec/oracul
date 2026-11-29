@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
+import { track } from "@/lib/analytics/client";
 import { apiFetch } from "@/lib/api/browser";
 import type { PlaceHit } from "@/lib/geo/geonames";
 import { BirthFields } from "@/components/onboarding/birth-fields";
@@ -45,6 +46,8 @@ export function OnboardingFlow() {
   const progress = progressOf(step);
 
   function advance(nextDraft = draft) {
+    if (step === "birth")
+      track("birth_data_entered", { time_known: nextDraft.birthTimeKnown });
     if (step === "gender") {
       const withDefault = withCharacterDefault(nextDraft);
       setDraft(withDefault);
@@ -115,7 +118,14 @@ export function OnboardingFlow() {
 
       <div key={step} className="step-in flex flex-1 flex-col">
         {step === "welcome" ? (
-          <Welcome lead={t("welcomeLead")} start={t("start")} onStart={() => advance()} />
+          <Welcome
+            lead={t("welcomeLead")}
+            start={t("start")}
+            onStart={() => {
+              track("onboarding_started");
+              advance();
+            }}
+          />
         ) : null}
         {step === "age" ? (
           <Choice
@@ -126,6 +136,7 @@ export function OnboardingFlow() {
             ]}
             onPick={(id) => {
               const next = { ...draft, adult: id === "yes" };
+              if (next.adult) track("age_confirmed");
               setDraft(next);
               setStep(goForward("age", next));
             }}
@@ -152,7 +163,10 @@ export function OnboardingFlow() {
             lunaLead={t("lunaLead")}
             danteLead={t("danteLead")}
             selected={draft.character}
-            onPick={(character) => setDraft({ ...draft, character })}
+            onPick={(character) => {
+              track("character_selected", { character });
+              setDraft({ ...draft, character });
+            }}
           />
         ) : null}
         {step === "name" ? (

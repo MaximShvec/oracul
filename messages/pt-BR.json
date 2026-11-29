@@ -254,5 +254,15 @@
     "openChart": "Completar meu mapa",
     "unavailable": "A mensagem pessoal descansa por agora. Volte daqui a pouco.",
     "forSign": "Para {sign}"
+  },
+  "analytics": {
+    "bannerTitle": "Cookies de análise",
+    "bannerText": "Usamos cookies de análise para entender quais partes do app funcionam. Nunca enviamos suas conversas nem seus dados de nascimento.",
+    "accept": "Aceitar",
+    "decline": "Recusar",
+    "settingsTitle": "Análise de uso",
+    "settingsLead": "Ajuda a melhorar o app. Sem textos de conversa e sem dados de nascimento.",
+    "on": "Ativada",
+    "off": "Desativada"
   }
 }

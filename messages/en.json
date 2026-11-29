@@ -254,5 +254,15 @@
     "openChart": "Complete my chart",
     "unavailable": "The personal message is resting for now. Come back soon.",
     "forSign": "For {sign}"
+  },
+  "analytics": {
+    "bannerTitle": "Analytics cookies",
+    "bannerText": "We use analytics cookies to learn which parts of the app work. We never send your conversations or birth data.",
+    "accept": "Accept",
+    "decline": "Decline",
+    "settingsTitle": "Usage analytics",
+    "settingsLead": "Helps improve the app. No chat text and no birth data.",
+    "on": "On",
+    "off": "Off"
   }
 }

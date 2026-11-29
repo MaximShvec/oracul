@@ -2,7 +2,7 @@
 
 import { useEffect, type ReactNode } from "react";
 import { SerwistProvider } from "@serwist/turbopack/react";
-import { track } from "@/lib/analytics/track";
+import { track } from "@/lib/analytics/client";
 import { maybeOfferInstall } from "@/lib/pwa/offer";
 import { readEngagement, readInstalled, writeInstalled } from "@/lib/pwa/storage";
 import { usePwa, type BeforeInstallPromptEvent } from "@/lib/pwa/store";

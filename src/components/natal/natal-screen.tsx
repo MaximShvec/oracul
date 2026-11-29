@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { AvatarStage, useAvatar } from "@/components/avatar";
 import { ChartWheel } from "@/components/natal/chart-wheel";
+import { track } from "@/lib/analytics/client";
 import { apiFetch, readSse } from "@/lib/api/browser";
 import {
   natalSections,
@@ -36,6 +37,10 @@ export function NatalScreen() {
       return (await response.json()) as NatalPayload;
     },
   });
+  const chartStatus = chartQuery.data?.status;
+  useEffect(() => {
+    if (chartStatus === "ready") track("natal_viewed");
+  }, [chartStatus]);
   const [open, setOpen] = useState<NatalSection | null>(null);
   const [reading, setReading] = useState("");
   const [readingBusy, setReadingBusy] = useState(false);

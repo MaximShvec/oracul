@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
+import { AnalyticsProvider } from "@/components/analytics/analytics-provider";
 import { AppProviders } from "@/components/app/app-providers";
 import { AppShell } from "@/components/app/app-shell";
 import { PwaProvider } from "@/components/pwa/pwa-provider";
@@ -16,9 +17,11 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
       <AppProviders>
-        <PwaProvider>
-          <AppShell>{children}</AppShell>
-        </PwaProvider>
+        <AnalyticsProvider>
+          <PwaProvider>
+            <AppShell>{children}</AppShell>
+          </PwaProvider>
+        </AnalyticsProvider>
       </AppProviders>
     </NextIntlClientProvider>
   );

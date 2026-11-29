@@ -254,5 +254,15 @@
     "openChart": "Completar mi carta",
     "unavailable": "El mensaje personal descansa por ahora. Vuelve en un rato.",
     "forSign": "Para {sign}"
+  },
+  "analytics": {
+    "bannerTitle": "Cookies de análisis",
+    "bannerText": "Usamos cookies de análisis para entender qué partes de la app funcionan. Nunca enviamos tus conversaciones ni tus datos de nacimiento.",
+    "accept": "Aceptar",
+    "decline": "Rechazar",
+    "settingsTitle": "Análisis de uso",
+    "settingsLead": "Ayuda a mejorar la app. Sin textos de conversación y sin datos de nacimiento.",
+    "on": "Activado",
+    "off": "Desactivado"
   }
 }

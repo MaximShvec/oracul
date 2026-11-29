@@ -15,6 +15,7 @@ import {
   natalMissingData,
   type ChatMode,
 } from "@/lib/prompts";
+import { hasAnalyticsConsent, trackServer } from "@/lib/analytics/server";
 import { assessCrisis, recordSafety, sexualLimitNotice } from "@/lib/safety";
 import { leakedPrompt, promptLeakFallback } from "@/lib/safety/filter";
 import { loadNatalChart } from "@/lib/natal/load";
@@ -79,7 +80,11 @@ export const POST = withAuth(async ({ request, user }) => {
   }
 
   const decision = await billing.canSpend(user.id, "message");
-  if (!decision.ok) return errorJson(decision.code, decision.message, 429);
+  const analytics = hasAnalyticsConsent(request);
+  if (!decision.ok) {
+    void trackServer(user.id, "limit_reached", { kind: decision.code }, analytics);
+    return errorJson(decision.code, decision.message, 429);
+  }
 
   const conversation = await ensureConversation(user.id, characterId);
   await insertMessage({
@@ -126,6 +131,12 @@ export const POST = withAuth(async ({ request, user }) => {
           category: crisis.category,
           severity: crisis.severity,
         });
+        void trackServer(
+          user.id,
+          "safety_triggered",
+          { category: crisis.category },
+          analytics,
+        );
         send("token", { text: crisis.reply });
         send("emotion", { emotion: "concern" });
         send("done", { messageId: saved.id, emotion: "concern" });

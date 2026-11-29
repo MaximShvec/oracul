@@ -8,6 +8,7 @@ import { DailyCard } from "@/components/chat/daily-card";
 import { DrawSheet } from "@/components/tarot/draw-sheet";
 import { SpreadStrip } from "@/components/tarot/spread-strip";
 import { TarotLightbox } from "@/components/tarot/tarot-lightbox";
+import { track, trackOnce } from "@/lib/analytics/client";
 import { apiFetch, readSse } from "@/lib/api/browser";
 import { recordEngagement } from "@/lib/pwa/record";
 import { useUiStore } from "@/lib/ui-store";
@@ -157,7 +158,10 @@ export function ChatScreen() {
       const text = message.trim();
       if (!text || busy) return;
       if (mode === "natal") setChartOffer(true);
-      if (mode !== "welcome") recordEngagement("messages");
+      if (mode !== "welcome") {
+        recordEngagement("messages");
+        trackOnce("first_message_sent", { mode });
+      }
       lastRequest.current = { mode, message: text, payload };
       setError(null);
       setBusy(true);
@@ -240,6 +244,7 @@ export function ChatScreen() {
             if (event.event === "done") {
               setAvatarState("idle");
               if (mode === "dream" && !isClarifyingQuestion(replyRef.current)) {
+                track("dream_logged");
                 setDreaming(false);
               }
             }
@@ -293,6 +298,7 @@ export function ChatScreen() {
     }
     setSheetOpen(false);
     recordEngagement("spreads");
+    track("tarot_drawn", { spread });
     setSpreadView(body);
     const closed = body.cards.map(() => false);
     revealedRef.current = closed;
@@ -423,6 +429,7 @@ export function ChatScreen() {
               <Link
                 key={action.mode}
                 href="/compat"
+                onClick={() => track("quick_action_tapped", { action: action.mode })}
                 className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-gold/30 px-4 text-base text-candle"
               >
                 {t(action.label)}
@@ -438,6 +445,7 @@ export function ChatScreen() {
                     : "border-gold/30 text-candle"
                 }`}
                 onClick={() => {
+                  track("quick_action_tapped", { action: action.mode });
                   if (action.mode === "tarot") {
                     setDrawError(false);
                     setSheetOpen(true);

@@ -82,7 +82,12 @@ export class ApiError extends Error {
 
 export type MeResponse = {
   user: { id: string; isAnonymous: boolean };
-  profile: { onboardingCompleted: boolean };
+  profile: {
+    onboardingCompleted: boolean;
+    defaultCharacter?: string | null;
+    sunSign?: string | null;
+    gender?: string | null;
+  };
 };
 
 export async function ensureMe(): Promise<MeResponse> {

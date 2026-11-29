@@ -1,4 +1,4 @@
-import { track } from "@/lib/analytics/track";
+import { track } from "@/lib/analytics/client";
 import { installPlatform, shouldOfferInstall } from "./install-policy";
 import { readDismissedAt } from "./storage";
 import { usePwa } from "./store";
