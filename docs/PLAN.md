@@ -736,7 +736,7 @@ GET /api/v1/conversations/:characterId/messages?before=&limit=30.
 Готово, когда: Lighthouse — проверки PWA зелёные; приложение ставится на Android и iPhone и открывается без адресной строки; без сети показывается офлайн-страница.
 ```
 
-### - [ ] 5.2 ✋ Sentry и PostHog
+### - [x] 5.2 ✋ Sentry и PostHog
 Зарегистрируйтесь (бесплатные тарифы): sentry.io — проект `oracul-web` (платформа Next.js); posthog.com — регион US или EU. Ключи → `.env.local`, env `oracul-web` в Coolify; публичные (`NEXT_PUBLIC_SENTRY_DSN`, `NEXT_PUBLIC_POSTHOG_KEY`) — ещё и в GitHub Secrets. Токен для загрузки source maps — `SENTRY_AUTH_TOKEN` в GitHub Secrets.
 
 ### - [x] 5.3 🤖 Аналитика и мониторинг ошибок
