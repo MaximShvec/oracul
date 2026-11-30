@@ -36,7 +36,9 @@ ENV NEXT_PUBLIC_POSTHOG_HOST=$NEXT_PUBLIC_POSTHOG_HOST
 ENV SENTRY_ORG=$SENTRY_ORG
 ENV SENTRY_PROJECT=$SENTRY_PROJECT
 # Токен Sentry — секрет сборки: в слои образа не попадает. Без него source maps просто не загружаются.
-RUN --mount=type=secret,id=sentry_auth_token \n  if [ -f /run/secrets/sentry_auth_token ]; then export SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_auth_token)"; fi; \n  pnpm build
+RUN --mount=type=secret,id=sentry_auth_token \
+  if [ -f /run/secrets/sentry_auth_token ]; then export SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_auth_token)"; fi; \
+  pnpm build
 
 FROM node:22-alpine AS runner
 RUN apk add --no-cache libc6-compat
