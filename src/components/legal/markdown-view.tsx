@@ -22,7 +22,7 @@ function renderInline(inline: Inline[]): ReactNode[] {
         );
       case "todo":
         return (
-          <mark key={index} className="rounded bg-bordeaux/60 px-1 text-candle">
+          <mark key={index} className="rounded bg-bordeaux/60 px-1 text-parchment">
             {part.text}
           </mark>
         );
@@ -72,7 +72,7 @@ function renderBlock(block: Block, index: number): ReactNode {
 
 export function MarkdownView({ source }: { source: string }) {
   return (
-    <article className="text-base leading-relaxed text-candle">
+    <article className="text-base leading-relaxed text-parchment/85">
       {parseMarkdown(source).map(renderBlock)}
     </article>
   );

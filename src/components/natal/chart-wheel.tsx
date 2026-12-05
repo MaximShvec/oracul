@@ -30,6 +30,11 @@ const BODY_GLYPH: Record<string, string> = {
   north_node: "☊",
 };
 
+// VS15 просит текстовое начертание: иначе Android и Windows рисуют знаки цветными эмодзи.
+const TEXT = "︎";
+const GLYPH_FONT =
+  '"Noto Sans Symbols 2", "Noto Sans Symbols", "Segoe UI Symbol", "DejaVu Sans", serif';
+
 const ASPECT_COLOR: Record<string, string> = {
   conjunction: "#C9A24B",
   sextile: "#3FA7A3",
@@ -97,10 +102,11 @@ export function ChartWheel({ chart, label }: { chart: NatalChartView; label: str
               y={labelPoint.y}
               textAnchor="middle"
               dominantBaseline="middle"
-              fill="#C9A24B"
-              fontSize="16"
+              fill="#D9B664"
+              fontSize="15"
+              fontFamily={GLYPH_FONT}
             >
-              {glyph}
+              {glyph + TEXT}
             </text>
           </g>
         );
@@ -159,10 +165,11 @@ export function ChartWheel({ chart, label }: { chart: NatalChartView; label: str
             y={spot.y}
             textAnchor="middle"
             dominantBaseline="middle"
-            fill="#F3B562"
+            fill="#F1D99A"
             fontSize="15"
+            fontFamily={GLYPH_FONT}
           >
-            {BODY_GLYPH[body.id]}
+            {BODY_GLYPH[body.id] + TEXT}
             {body.retrograde ? "ʳ" : ""}
           </text>
         );

@@ -62,24 +62,32 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
         <div
           role="dialog"
           aria-label={t("bannerTitle")}
-          className="fixed inset-x-0 bottom-0 z-[60] mx-auto w-full rounded-t-3xl border-t border-gold/30 bg-velvet px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:w-[480px]"
+          className="fixed inset-x-0 bottom-0 z-[60] mx-auto w-full px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:w-[480px]"
+          style={{ animation: "sheet-up 600ms var(--ease-mystic) 800ms both" }}
         >
-          <p className="text-base leading-snug text-candle">{t("bannerText")}</p>
-          <div className="mt-3 flex gap-2">
-            <button
-              type="button"
-              className="min-h-12 flex-1 rounded-full border border-gold/30 px-4 text-candle"
-              onClick={() => setConsent("denied")}
-            >
-              {t("decline")}
-            </button>
-            <button
-              type="button"
-              className="min-h-12 flex-1 rounded-full border border-gold/40 bg-bordeaux px-4 text-gold"
-              onClick={() => setConsent("granted")}
-            >
-              {t("accept")}
-            </button>
+          <div className="surface rounded-3xl bg-background/85 px-5 pt-4 pb-4">
+            <p className="font-display text-[0.62rem] tracking-[0.3em] text-gold/80 uppercase">
+              {t("bannerTitle")}
+            </p>
+            <p className="mt-2 text-[0.9rem] leading-snug text-parchment/85">
+              {t("bannerText")}
+            </p>
+            <div className="mt-3 flex gap-2">
+              <button
+                type="button"
+                className="btn btn-ghost min-h-11 flex-1 px-3"
+                onClick={() => setConsent("denied")}
+              >
+                {t("decline")}
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary min-h-11 flex-1 px-3"
+                onClick={() => setConsent("granted")}
+              >
+                {t("accept")}
+              </button>
+            </div>
           </div>
         </div>
       ) : null}

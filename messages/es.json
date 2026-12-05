@@ -125,6 +125,7 @@
     "loading": "Abriendo las cartas…",
     "historyEmpty": "Todavía no sacaste cartas. Empieza por el chat.",
     "shuffling": "Barajando las cartas…",
+    "slow": "Las cartas están llegando… la conexión está lenta.",
     "tapToOpen": "Toca para voltear",
     "reversed": "invertida",
     "readingSeed": "Sácame las cartas.",

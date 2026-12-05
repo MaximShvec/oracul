@@ -7,6 +7,7 @@ import {
   posterFor,
   type CharacterManifest,
 } from "@/lib/shared";
+import { SmokeAmbient, SmokeWisp } from "@/components/fx/smoke";
 import { LoopAvatar } from "./loop-avatar";
 import { StaticAvatar } from "./static-avatar";
 import { useAvatar, visibleState } from "./use-avatar";
@@ -27,10 +28,14 @@ function saveDataEnabled(): boolean {
 export function AvatarStage({
   renderer = "loop",
   className = "",
+  smoke = true,
 }: {
   renderer?: AvatarRendererKind;
   className?: string;
+  /** Дымка и клубы на стыках петель; для мини-аватаров не нужны. */
+  smoke?: boolean;
 }) {
+  const [wisp, setWisp] = useState(0);
   const characterId = useAvatar((s) => s.characterId);
   const baseState = useAvatar((s) => s.state);
   const emotion = useAvatar((s) => s.emotion);
@@ -75,11 +80,18 @@ export function AvatarStage({
           manifest={manifest}
           assetsBase={assetsBase}
           onTransientEnd={finishEmotion}
+          onSeam={smoke ? () => setWisp((count) => count + 1) : undefined}
           onFail={() => setFailedFor(characterId)}
         />
       ) : (
         <StaticAvatar characterId={characterId} state={state} poster={posterUrl} />
       )}
+      {smoke ? (
+        <div className="absolute inset-0 z-[3]">
+          <SmokeAmbient />
+          {wisp > 0 ? <SmokeWisp key={wisp} /> : null}
+        </div>
+      ) : null}
     </div>
   );
 }

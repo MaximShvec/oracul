@@ -14,4 +14,6 @@ export type LoopAvatarProps = AvatarRendererProps & {
   assetsBase: string;
   /** Рендерер сообщает, что видео не работает, и сцена переключается на StaticAvatar. */
   onFail: () => void;
+  /** Начался следующий круг петли: сцена прикрывает стык дымом. */
+  onSeam?: () => void;
 };

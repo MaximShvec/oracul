@@ -125,6 +125,7 @@
     "loading": "Opening the cards…",
     "historyEmpty": "You have not drawn cards yet. Start from the chat.",
     "shuffling": "Shuffling the cards…",
+    "slow": "The cards are on their way… the connection is slow.",
     "tapToOpen": "Tap to turn",
     "reversed": "reversed",
     "readingSeed": "Draw the cards for me.",

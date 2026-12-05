@@ -1,16 +1,21 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { VeilLink } from "@/components/fx/veil";
+import { Icon, type IconName } from "@/components/ui/icons";
 
-const tabs = [
-  { href: "/chat", key: "chat" },
-  { href: "/tarot", key: "tarot" },
-  { href: "/sonhos", key: "dreams" },
-  { href: "/mapa", key: "chart" },
-  { href: "/perfil", key: "profile" },
-] as const;
+const tabs: {
+  href: string;
+  key: "chat" | "tarot" | "dreams" | "chart" | "profile";
+  icon: IconName;
+}[] = [
+  { href: "/chat", key: "chat", icon: "orb" },
+  { href: "/tarot", key: "tarot", icon: "cards" },
+  { href: "/sonhos", key: "dreams", icon: "moon" },
+  { href: "/mapa", key: "chart", icon: "wheel" },
+  { href: "/perfil", key: "profile", icon: "sigil" },
+];
 
 export function BottomNav() {
   const pathname = usePathname();
@@ -19,102 +24,48 @@ export function BottomNav() {
   return (
     <nav
       aria-label={t("label")}
-      className="fixed inset-x-0 bottom-0 z-20 mx-auto w-full border-t border-gold/20 bg-background pb-[env(safe-area-inset-bottom)] md:w-[480px]"
+      className="fixed inset-x-0 bottom-0 z-20 mx-auto w-full pb-[env(safe-area-inset-bottom)] md:w-[480px]"
+      style={{
+        background: "linear-gradient(180deg, rgba(14,11,31,0.72), rgba(14,11,31,0.94))",
+        backdropFilter: "blur(16px)",
+        WebkitBackdropFilter: "blur(16px)",
+      }}
     >
-      <ul className="grid grid-cols-5 px-1">
+      <span
+        aria-hidden
+        className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-gold/45 to-transparent"
+      />
+      <ul className="grid h-[var(--nav-h)] grid-cols-5 px-2">
         {tabs.map((tab) => {
           const active = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
           return (
             <li key={tab.href}>
-              <Link
+              <VeilLink
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
-                className={`m-1 flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs leading-none ${
-                  active ? "bg-velvet text-gold" : "text-candle/80"
+                className={`relative flex h-full flex-col items-center justify-center gap-1.5 transition-colors duration-300 ${
+                  active ? "text-[#f1d99a]" : "text-mist/80"
                 }`}
               >
-                <TabIcon name={tab.key} />
-                {t(tab.key)}
-              </Link>
+                <span
+                  aria-hidden
+                  className={`absolute top-1.5 h-1 w-1 rotate-45 bg-gold transition-all duration-500 ${
+                    active
+                      ? "scale-100 opacity-100 shadow-[0_0_8px_2px_rgba(217,182,100,0.6)]"
+                      : "scale-0 opacity-0"
+                  }`}
+                />
+                <span className={active ? "glow-gold" : undefined}>
+                  <Icon name={tab.icon} className="h-[1.6rem] w-[1.6rem]" />
+                </span>
+                <span className="font-display text-[0.6rem] tracking-[0.14em] uppercase">
+                  {t(tab.key)}
+                </span>
+              </VeilLink>
             </li>
           );
         })}
       </ul>
     </nav>
-  );
-}
-
-function TabIcon({ name }: { name: (typeof tabs)[number]["key"] }) {
-  const common = "h-6 w-6";
-  if (name === "chat") {
-    return (
-      <svg
-        viewBox="0 0 24 24"
-        className={common}
-        aria-hidden="true"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-      >
-        <path d="M5 6.5h14v8.5H9l-4 3v-3H5z" />
-      </svg>
-    );
-  }
-  if (name === "tarot") {
-    return (
-      <svg
-        viewBox="0 0 24 24"
-        className={common}
-        aria-hidden="true"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-      >
-        <rect x="7" y="4" width="10" height="16" rx="1.5" />
-        <path d="M12 9.5v5M9.5 12h5" />
-      </svg>
-    );
-  }
-  if (name === "dreams") {
-    return (
-      <svg
-        viewBox="0 0 24 24"
-        className={common}
-        aria-hidden="true"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-      >
-        <path d="M16 16.5A6 6 0 1 1 15.5 6 4.5 4.5 0 0 1 16 16.5z" />
-      </svg>
-    );
-  }
-  if (name === "chart") {
-    return (
-      <svg
-        viewBox="0 0 24 24"
-        className={common}
-        aria-hidden="true"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-      >
-        <circle cx="12" cy="12" r="7.5" />
-        <path d="M12 4.5v15M4.5 12h15" />
-      </svg>
-    );
-  }
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className={common}
-      aria-hidden="true"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-    >
-      <circle cx="12" cy="9" r="3" />
-      <path d="M6.5 18.5a5.5 5.5 0 0 1 11 0" />
-    </svg>
   );
 }

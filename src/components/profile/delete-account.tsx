@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { SectionTitle } from "@/components/ui/section-title";
 import { reset } from "@/lib/analytics/client";
 import { apiFetch } from "@/lib/api/browser";
 
@@ -34,13 +35,15 @@ export function DeleteAccount() {
   };
 
   return (
-    <section className="mt-10 border-t border-gold/20 pt-6">
-      <h2 className="font-display text-xl text-gold">{t("deleteTitle")}</h2>
-      <p className="mt-2 text-base text-candle">{t("deleteLead")}</p>
+    <section className="mt-10">
+      <SectionTitle>{t("deleteTitle")}</SectionTitle>
+      <p className="mt-3 text-[0.95rem] leading-snug text-parchment/70">
+        {t("deleteLead")}
+      </p>
       {phase === "idle" ? (
         <button
           type="button"
-          className="mt-3 min-h-12 rounded-full border border-bordeaux bg-bordeaux/40 px-5 text-gold"
+          className="mt-4 min-h-11 text-sm text-[#e7a3a3] underline decoration-[#e7a3a3]/40 underline-offset-4"
           onClick={() => setPhase("confirm")}
         >
           {t("deleteButton")}
@@ -49,18 +52,20 @@ export function DeleteAccount() {
         <div
           role="alertdialog"
           aria-label={t("deleteConfirmTitle")}
-          className="mt-3 rounded-control border border-bordeaux bg-bordeaux/30 p-4"
+          className="step-in mt-4 rounded-3xl border border-bordeaux bg-gradient-to-b from-bordeaux/45 to-bordeaux/15 p-5"
         >
-          <p className="font-display text-lg text-gold">{t("deleteConfirmTitle")}</p>
-          <p className="mt-1 text-base text-candle">{t("deleteConfirmText")}</p>
+          <p className="text-gilded font-display text-lg">{t("deleteConfirmTitle")}</p>
+          <p className="mt-1 text-[0.95rem] text-parchment/85">
+            {t("deleteConfirmText")}
+          </p>
           {phase === "error" ? (
-            <p className="mt-2 text-base text-candle">{t("deleteError")}</p>
+            <p className="mt-2 text-sm text-candle">{t("deleteError")}</p>
           ) : null}
-          <div className="mt-3 flex gap-2">
+          <div className="mt-4 flex gap-2">
             <button
               type="button"
               disabled={phase === "working"}
-              className="min-h-12 flex-1 rounded-full border border-gold/30 px-4 text-candle disabled:opacity-40"
+              className="btn btn-ghost flex-1 px-3"
               onClick={() => setPhase("idle")}
             >
               {t("deleteCancel")}
@@ -68,7 +73,7 @@ export function DeleteAccount() {
             <button
               type="button"
               disabled={phase === "working"}
-              className="min-h-12 flex-1 rounded-full border border-gold/40 bg-bordeaux px-4 text-gold disabled:opacity-40"
+              className="btn btn-primary flex-1 px-3"
               onClick={() => {
                 void remove();
               }}

@@ -63,7 +63,7 @@ export async function costByUser(
 const calm = "Calma, meu bem… as cartas precisam descansar um pouco.";
 const budgetMessage = "As cartas descansam até a meia-noite. Volte um pouco mais tarde.";
 
-// Velas не проверяются (LIMITS_ENABLED ждёт шаг 6.5). Защита от злоупотреблений действует всегда.
+// Velas не проверяются (LIMITS_ENABLED ждёт шаг 6.6). Защита от злоупотреблений действует всегда.
 export const billing = {
   async canSpend(userId: string, kind: SpendKind): Promise<BillingDecision> {
     void kind;

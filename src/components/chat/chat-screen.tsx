@@ -1,26 +1,27 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useTranslations } from "next-intl";
 import { AvatarStage, useAvatar } from "@/components/avatar";
-import { DailyCard } from "@/components/chat/daily-card";
-import { DrawSheet } from "@/components/tarot/draw-sheet";
+import { DailyScene } from "@/components/chat/daily-scene";
+import { HistorySheet, SHEET_MS } from "@/components/chat/history-sheet";
+import { PreviewLine, type ChatRow } from "@/components/chat/messages";
+import { VeilLink, useVeil } from "@/components/fx/veil";
 import { ShareButton } from "@/components/share/share-button";
+import { preloadFaces, cardBackUrl } from "@/components/tarot/preload";
+import { SpreadPicker } from "@/components/tarot/spread-picker";
 import { SpreadStrip } from "@/components/tarot/spread-strip";
-import { TarotLightbox } from "@/components/tarot/tarot-lightbox";
+import { TarotLightbox, type CardFocus } from "@/components/tarot/tarot-lightbox";
+import { Icon, type IconName } from "@/components/ui/icons";
 import { track, trackOnce } from "@/lib/analytics/client";
 import { apiFetch, readSse } from "@/lib/api/browser";
 import { recordEngagement } from "@/lib/pwa/record";
-import { useUiStore } from "@/lib/ui-store";
+import { characters } from "@/lib/shared";
 import { localDate } from "@/lib/shared/daily";
 import { isClarifyingQuestion } from "@/lib/shared/dreams";
-import {
-  drawnReadingSchema,
-  type DrawnCardView,
-  type DrawnReading,
-  type SpreadId,
-} from "@/lib/shared/tarot";
+import { drawnReadingSchema, type DrawnReading, type SpreadId } from "@/lib/shared/tarot";
+import { useUiStore } from "@/lib/ui-store";
+
 type ChatMode =
   | "welcome"
   | "general"
@@ -31,9 +32,13 @@ type ChatMode =
   | "daily"
   | "numerology";
 
-type Row = { id: string; role: "user" | "assistant"; content: string };
+type Scene = "chat" | "spread" | "daily";
+type HistoryPhase = "closed" | "open" | "closing";
 
 const DAILY_SEEN_KEY = "oracul:daily-seen";
+const SHUFFLE_MS = 2500;
+// Дольше этого карты не ждём: расклад показывается, картинки догрузятся сами.
+const CARDS_GIVE_UP_MS = 15000;
 
 // crypto.randomUUID есть только в защищённом контексте (HTTPS, localhost); по http с LAN его нет.
 let localSeq = 0;
@@ -42,8 +47,13 @@ function localId(): string {
   return `local-${Date.now().toString(36)}-${localSeq}`;
 }
 
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+
 const actions: {
   mode: ChatMode;
+  icon: IconName;
   label: "drawCards" | "dream" | "chart" | "compat" | "daily" | "numerology";
   prompt:
     | "drawCardsPrompt"
@@ -53,27 +63,32 @@ const actions: {
     | "dailyPrompt"
     | "numerologyPrompt";
 }[] = [
-  { mode: "tarot", label: "drawCards", prompt: "drawCardsPrompt" },
-  { mode: "dream", label: "dream", prompt: "dreamPrompt" },
-  { mode: "natal", label: "chart", prompt: "chartPrompt" },
-  { mode: "compatibility", label: "compat", prompt: "compatPrompt" },
-  { mode: "daily", label: "daily", prompt: "dailyPrompt" },
-  { mode: "numerology", label: "numerology", prompt: "numerologyPrompt" },
+  { mode: "tarot", icon: "cards", label: "drawCards", prompt: "drawCardsPrompt" },
+  { mode: "dream", icon: "moon", label: "dream", prompt: "dreamPrompt" },
+  { mode: "natal", icon: "wheel", label: "chart", prompt: "chartPrompt" },
+  { mode: "compatibility", icon: "rings", label: "compat", prompt: "compatPrompt" },
+  { mode: "daily", icon: "sun", label: "daily", prompt: "dailyPrompt" },
+  { mode: "numerology", icon: "star", label: "numerology", prompt: "numerologyPrompt" },
 ];
+
+const chipClass =
+  "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-3.5 text-[0.9rem] transition-colors duration-300 disabled:opacity-40";
 
 export function ChatScreen() {
   const t = useTranslations("chat");
   const tarot = useTranslations("tarot");
+  const { swap } = useVeil();
   const setCharacter = useAvatar((state) => state.setCharacter);
   const setAvatarState = useAvatar((state) => state.setState);
   const characterId = useAvatar((state) => state.characterId);
   const inputFocused = useUiStore((state) => state.inputFocused);
-  const [rows, setRows] = useState<Row[]>([]);
+  const [rows, setRows] = useState<ChatRow[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [thinking, setThinking] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [historyOpen, setHistoryOpen] = useState(false);
+  const [history, setHistory] = useState<HistoryPhase>("closed");
+  const [scene, setScene] = useState<Scene>("chat");
   const [keyboard, setKeyboard] = useState(0);
   const [ready, setReady] = useState(false);
   const welcomed = useRef(false);
@@ -83,20 +98,18 @@ export function ChatScreen() {
     payload?: Record<string, unknown>;
   } | null>(null);
   const interpreted = useRef<string | null>(null);
-  const shuffleTimer = useRef<number | undefined>(undefined);
+  const drawGeneration = useRef(0);
   const revealedRef = useRef<boolean[]>([]);
-  const [sheetOpen, setSheetOpen] = useState(false);
   const [drawing, setDrawing] = useState(false);
   const [drawError, setDrawError] = useState(false);
   const [spreadView, setSpreadView] = useState<DrawnReading | null>(null);
   const [revealed, setRevealed] = useState<boolean[]>([]);
   const [shuffling, setShuffling] = useState(false);
-  const [focus, setFocus] = useState<DrawnCardView | null>(null);
+  const [slowCards, setSlowCards] = useState(false);
+  const [focus, setFocus] = useState<CardFocus | null>(null);
   const [dreaming, setDreaming] = useState(false);
   const [chartOffer, setChartOffer] = useState(false);
-  const [dailyOpen, setDailyOpen] = useState(false);
   const replyRef = useRef("");
-  const scroller = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const viewport = window.visualViewport;
@@ -124,17 +137,24 @@ export function ChatScreen() {
         if (id === "luna" || id === "dante") setCharacter(id);
       }
       const character = useAvatar.getState().characterId;
-      const history = await apiFetch(
+      const loaded = await apiFetch(
         `/api/v1/conversations/${character}/messages?limit=30`,
       );
-      if (!cancelled && history.ok) {
-        const body = (await history.json()) as { messages: Row[] };
+      if (!cancelled && loaded.ok) {
+        const body = (await loaded.json()) as { messages: ChatRow[] };
         setRows(
           body.messages.filter((row) => row.role === "user" || row.role === "assistant"),
         );
       }
       if (!cancelled) {
         setReady(true);
+        const mode = new URLSearchParams(window.location.search).get("mode");
+        if (mode === "dream" || mode === "tarot") {
+          if (mode === "dream") setDreaming(true);
+          else setScene("spread");
+          window.history.replaceState(null, "", window.location.pathname);
+          return;
+        }
         const today = localDate(
           new Date(),
           Intl.DateTimeFormat().resolvedOptions().timeZone,
@@ -142,10 +162,10 @@ export function ChatScreen() {
         try {
           if (window.localStorage.getItem(DAILY_SEEN_KEY) !== today) {
             window.localStorage.setItem(DAILY_SEEN_KEY, today);
-            setDailyOpen(true);
+            setScene("daily");
           }
         } catch {
-          // Хранилище закрыто (приватный режим): карточка доступна по кнопке.
+          // Хранилище закрыто (приватный режим): послание доступно по кнопке.
         }
       }
     })();
@@ -213,11 +233,11 @@ export function ChatScreen() {
               );
             }
             if (event.event === "replace") {
-              const text = (event.data as { text?: string }).text ?? "";
-              replyRef.current = text;
+              const replaced = (event.data as { text?: string }).text ?? "";
+              replyRef.current = replaced;
               setRows((current) =>
                 current.map((row) =>
-                  row.id === assistantId ? { ...row, content: text } : row,
+                  row.id === assistantId ? { ...row, content: replaced } : row,
                 ),
               );
             }
@@ -233,11 +253,11 @@ export function ChatScreen() {
               }
             }
             if (event.event === "notice") {
-              const text = (event.data as { text?: string }).text ?? "";
-              if (text) {
+              const notice = (event.data as { text?: string }).text ?? "";
+              if (notice) {
                 setRows((current) => [
                   ...current,
-                  { id: localId(), role: "assistant", content: text },
+                  { id: localId(), role: "assistant", content: notice },
                 ]);
               }
             }
@@ -252,8 +272,8 @@ export function ChatScreen() {
           },
           controller.signal,
         );
-      } catch (error) {
-        setError(error instanceof Error && error.message ? error.message : t("error"));
+      } catch (caught) {
+        setError(caught instanceof Error && caught.message ? caught.message : t("error"));
         setAvatarState("idle");
       } finally {
         setBusy(false);
@@ -269,13 +289,19 @@ export function ChatScreen() {
     void send("welcome", t("welcomeSeed"));
   }, [ready, rows.length, send, t]);
 
-  useEffect(() => {
-    scroller.current?.scrollTo({ top: scroller.current.scrollHeight });
-  }, [rows, historyOpen]);
-
   const onDraft = (value: string) => {
     setDraft(value);
     if (!busy) setAvatarState(value.trim() ? "listening" : "idle");
+  };
+
+  const openHistory = () => {
+    if (history === "closed") setHistory("open");
+  };
+
+  const closeHistory = () => {
+    if (history !== "open") return;
+    setHistory("closing");
+    window.setTimeout(() => setHistory("closed"), SHEET_MS);
   };
 
   const beginDraw = async (spread: SpreadId, question: string) => {
@@ -297,7 +323,9 @@ export function ChatScreen() {
       setDrawError(true);
       return;
     }
-    setSheetOpen(false);
+    const generation = drawGeneration.current + 1;
+    drawGeneration.current = generation;
+    setScene("chat");
     recordEngagement("spreads");
     track("tarot_drawn", { spread });
     setSpreadView(body);
@@ -307,15 +335,26 @@ export function ChatScreen() {
     setFocus(null);
     interpreted.current = null;
     setShuffling(true);
+    setSlowCards(false);
     setAvatarState("shuffle");
-    window.clearTimeout(shuffleTimer.current);
-    shuffleTimer.current = window.setTimeout(() => {
-      setShuffling(false);
-      setAvatarState("idle");
-    }, 2500);
-  };
 
-  useEffect(() => () => window.clearTimeout(shuffleTimer.current), []);
+    // Лица карт грузятся, пока персонаж тасует колоду; на медленной сети — ждём с подписью.
+    const startedAt = Date.now();
+    const slowTimer = window.setTimeout(() => {
+      if (drawGeneration.current === generation) setSlowCards(true);
+    }, SHUFFLE_MS + 400);
+    await Promise.race([
+      preloadFaces(body.cards.map((card) => card.cardId)),
+      delay(CARDS_GIVE_UP_MS),
+    ]);
+    const rest = SHUFFLE_MS - (Date.now() - startedAt);
+    if (rest > 0) await delay(rest);
+    window.clearTimeout(slowTimer);
+    if (drawGeneration.current !== generation) return;
+    setSlowCards(false);
+    setShuffling(false);
+    setAvatarState("idle");
+  };
 
   const revealCard = (index: number) => {
     if (!spreadView || shuffling || busy || revealedRef.current[index]) return;
@@ -328,219 +367,317 @@ export function ChatScreen() {
     void send("tarot", text, { readingId: spreadView.readingId });
   };
 
-  const panel = (expanded: boolean) => (
-    <div
-      ref={expanded ? scroller : undefined}
-      className={
-        expanded
-          ? "flex-1 space-y-4 overflow-y-auto pb-6"
-          : `flex flex-col justify-end gap-2 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_35%)] ${
-              spreadView ? "h-28" : "h-40"
-            }`
-      }
-    >
-      {rows.map((row) => (
-        <p
-          key={row.id}
-          className={`font-serif text-xl leading-snug ${
-            row.role === "user" ? "text-right text-candle" : "text-gold"
-          }`}
-        >
-          {row.content}
-        </p>
-      ))}
-    </div>
-  );
+  const openDaily = () => {
+    if (scene === "daily") return;
+    swap(() => setScene("daily"));
+  };
+
+  const visibleRows = rows.filter((row) => row.content);
+  const preview = visibleRows.slice(-3);
+  const lastAssistant = [...preview].reverse().find((row) => row.role === "assistant");
+  const dimmed = history !== "closed" || scene === "daily";
+  const name = characters[characterId].name;
 
   return (
     <div
-      className={`flex flex-col ${
+      className={`relative overflow-hidden ${
         inputFocused
           ? "h-[calc(100dvh-env(safe-area-inset-bottom))]"
           : "h-[calc(100dvh-var(--nav-h)-env(safe-area-inset-bottom))]"
       }`}
-      style={{ paddingBottom: keyboard }}
     >
-      <div className="relative flex min-h-40 flex-1 flex-col">
-        <AvatarStage className="min-h-40 flex-1" />
-        {dailyOpen ? <DailyCard onClose={() => setDailyOpen(false)} /> : null}
+      <div
+        className="absolute inset-0 transition-[transform,filter] duration-700 ease-[var(--ease-mystic)]"
+        style={
+          dimmed
+            ? { transform: "scale(1.06)", filter: "blur(6px) brightness(0.45)" }
+            : undefined
+        }
+      >
+        <AvatarStage className="h-full w-full" />
       </div>
-      <section className="relative -mt-16 flex shrink-0 flex-col bg-gradient-to-t from-background from-80% to-transparent px-4 pt-6 pb-3">
-        {shuffling ? (
-          <p className="pb-2 text-center font-serif text-lg text-candle">
-            {tarot("shuffling")}
-          </p>
-        ) : null}
-        {spreadView && !shuffling ? (
-          <SpreadStrip
-            cards={spreadView.cards}
-            revealed={revealed}
-            hint={revealed.every(Boolean) ? undefined : tarot("tapToOpen")}
-            onReveal={revealCard}
-            onOpen={(index) => {
-              const card = spreadView.cards[index];
-              if (card) setFocus(card);
-            }}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-background/85 via-background/30 to-transparent"
+      />
+
+      <header className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-5 pt-[max(0.9rem,env(safe-area-inset-top))]">
+        <div className="flex items-center gap-2.5">
+          <span
+            aria-hidden
+            className="h-1.5 w-1.5 rounded-full bg-candle shadow-[0_0_10px_3px_rgba(243,181,98,0.55)]"
+            style={{ animation: "candle-flicker 2.4s ease-in-out infinite" }}
           />
-        ) : null}
-        {spreadView && !shuffling && !busy && revealed.every(Boolean) ? (
-          <ShareButton
-            className="pt-2 text-center"
-            type="tarot"
-            id={spreadView.readingId}
-          />
-        ) : null}
-        {thinking ? (
-          <p className="py-2 text-sm text-candle">
-            {characterId === "dante" ? t("thinkingDante") : t("thinkingLuna")}
+          <p className="text-gilded font-display text-lg tracking-[0.3em] uppercase">
+            {name}
           </p>
-        ) : null}
-        {error ? (
-          <div className="mb-2 flex items-center justify-between gap-3 rounded-control bg-bordeaux/80 px-3 py-2 text-sm text-gold">
-            <span>{error}</span>
-            <button
-              type="button"
-              className="min-h-11 rounded-full border border-gold/40 px-3"
-              onClick={() => {
-                const last = lastRequest.current;
-                if (last) void send(last.mode, last.message, last.payload);
-              }}
-            >
-              {t("retry")}
-            </button>
-          </div>
-        ) : null}
+        </div>
         <button
           type="button"
-          className="min-h-10 self-start text-sm tracking-wide text-gold/80"
-          onClick={() => setHistoryOpen(true)}
+          aria-label={t("daily")}
+          onClick={openDaily}
+          className="surface flex h-11 w-11 items-center justify-center rounded-full text-[#f1d99a]"
         >
-          {t("history")}
+          <Icon name="sun" className="h-6 w-6" />
         </button>
-        <div
-          onTouchStart={(event) => {
-            const start = event.touches[0]?.clientY ?? 0;
-            const node = event.currentTarget;
-            node.dataset.startY = String(start);
-          }}
-          onTouchEnd={(event) => {
-            const start = Number(event.currentTarget.dataset.startY ?? 0);
-            const end = event.changedTouches[0]?.clientY ?? start;
-            if (start - end > 80) setHistoryOpen(true);
-          }}
-        >
-          {panel(false)}
-        </div>
-        <div className="mt-2 flex gap-2 overflow-x-auto pb-2">
-          {actions.map((action) =>
-            action.mode === "compatibility" ? (
-              <Link
-                key={action.mode}
-                href="/compat"
-                onClick={() => track("quick_action_tapped", { action: action.mode })}
-                className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-gold/30 px-4 text-base text-candle"
-              >
-                {t(action.label)}
-              </Link>
-            ) : (
+      </header>
+
+      <section
+        className="absolute inset-x-0 bottom-0 z-10 flex flex-col px-4 pt-20 pb-3"
+        style={{
+          bottom: keyboard,
+          background:
+            "linear-gradient(to top, #0e0b1f 0%, #0e0b1f 50%, rgba(14,11,31,0.78) 70%, rgba(14,11,31,0) 100%)",
+        }}
+      >
+        {scene === "spread" ? (
+          <SpreadPicker
+            busy={drawing}
+            error={drawError}
+            onBack={() => setScene("chat")}
+            onDraw={(spread, question) => {
+              void beginDraw(spread, question);
+            }}
+          />
+        ) : null}
+
+        {scene === "daily" ? <DailyScene onClose={() => setScene("chat")} /> : null}
+
+        {scene === "chat" ? (
+          <div className="step-in flex flex-col">
+            {shuffling ? (
+              <div className="flex flex-col items-center pb-3">
+                <div className="relative h-24 w-16" aria-hidden>
+                  {[0, 1, 2].map((index) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      key={index}
+                      src={cardBackUrl()}
+                      alt=""
+                      className="card-shuffle absolute inset-0 h-full w-full rounded-md object-cover shadow-[0_0_0_1px_rgba(201,162,75,0.5)]"
+                      style={
+                        {
+                          "--i": index,
+                          "--sx": `${(index - 1) * 14 + 8}px`,
+                          "--sr": `${(index - 1) * 6 + 3}deg`,
+                        } as CSSProperties
+                      }
+                    />
+                  ))}
+                </div>
+                <p
+                  className="mt-3 font-serif text-lg text-parchment/80 italic"
+                  role="status"
+                >
+                  {slowCards ? tarot("slow") : tarot("shuffling")}
+                </p>
+              </div>
+            ) : null}
+            {spreadView && !shuffling ? (
+              <SpreadStrip
+                cards={spreadView.cards}
+                revealed={revealed}
+                hint={revealed.every(Boolean) ? undefined : tarot("tapToOpen")}
+                onReveal={revealCard}
+                onOpen={(index, origin) => {
+                  const card = spreadView.cards[index];
+                  if (card) setFocus({ card, origin });
+                }}
+              />
+            ) : null}
+            {spreadView && !shuffling && !busy && revealed.every(Boolean) ? (
+              <ShareButton
+                className="flex justify-center"
+                type="tarot"
+                id={spreadView.readingId}
+              />
+            ) : null}
+
+            <button
+              type="button"
+              onClick={openHistory}
+              className="mx-auto mb-1 flex min-h-8 flex-col items-center gap-1 px-6 text-gold/70"
+            >
+              <span aria-hidden className="h-1 w-9 rounded-full bg-gold/35" />
+              <span className="font-display text-[0.58rem] tracking-[0.35em] uppercase">
+                {t("history")}
+              </span>
+            </button>
+            <div
+              className={`flex flex-col justify-end gap-2.5 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_42%)] ${
+                spreadView ? "h-24" : "h-36"
+              }`}
+              onClick={openHistory}
+              onTouchStart={(event) => {
+                event.currentTarget.dataset.startY = String(
+                  event.touches[0]?.clientY ?? 0,
+                );
+              }}
+              onTouchEnd={(event) => {
+                const start = Number(event.currentTarget.dataset.startY ?? 0);
+                const end = event.changedTouches[0]?.clientY ?? start;
+                if (start - end > 60) openHistory();
+              }}
+            >
+              {preview.map((row) => (
+                <PreviewLine key={row.id} row={row} latest={row === lastAssistant} />
+              ))}
+            </div>
+
+            {thinking ? (
+              <p className="flex items-center gap-2 pt-2 font-serif text-lg text-gold/90 italic">
+                <span aria-hidden className="flex gap-1">
+                  {[0, 1, 2].map((dot) => (
+                    <span
+                      key={dot}
+                      className="shimmer h-1 w-1 rounded-full bg-gold"
+                      style={{ animationDelay: `${dot * 200}ms` }}
+                    />
+                  ))}
+                </span>
+                {characterId === "dante" ? t("thinkingDante") : t("thinkingLuna")}
+              </p>
+            ) : null}
+            {error ? (
+              <div className="mt-2 flex items-center justify-between gap-3 rounded-2xl border border-bordeaux bg-bordeaux/45 py-1.5 pr-1.5 pl-4 text-sm text-parchment">
+                <span>{error}</span>
+                <button
+                  type="button"
+                  className="btn btn-ghost min-h-10 px-4 text-[0.65rem]"
+                  onClick={() => {
+                    const last = lastRequest.current;
+                    if (last) void send(last.mode, last.message, last.payload);
+                  }}
+                >
+                  {t("retry")}
+                </button>
+              </div>
+            ) : null}
+
+            <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-3 [mask-image:linear-gradient(to_right,black_85%,transparent)] [scrollbar-width:none]">
+              {chartOffer ? (
+                <VeilLink
+                  href="/mapa"
+                  className={`${chipClass} border-gold/70 bg-velvet/70 text-[#f1d99a]`}
+                >
+                  <Icon name="wheel" className="h-4.5 w-4.5" />
+                  {t("openChart")}
+                </VeilLink>
+              ) : null}
+              {actions.map((action) => {
+                const active = action.mode === "dream" && dreaming;
+                const className = `${chipClass} ${
+                  active
+                    ? "border-gold/80 bg-velvet text-[#f1d99a] shadow-[0_0_16px_-4px_rgba(201,162,75,0.6)]"
+                    : "border-gold/20 bg-background/50 text-parchment/90"
+                }`;
+                const icon = (
+                  <span className="text-gold">
+                    <Icon name={action.icon} className="h-4.5 w-4.5" />
+                  </span>
+                );
+                if (action.mode === "compatibility") {
+                  return (
+                    <VeilLink
+                      key={action.mode}
+                      href="/compat"
+                      onClick={() =>
+                        track("quick_action_tapped", { action: action.mode })
+                      }
+                      className={className}
+                    >
+                      {icon}
+                      {t(action.label)}
+                    </VeilLink>
+                  );
+                }
+                return (
+                  <button
+                    key={action.mode}
+                    type="button"
+                    disabled={busy}
+                    aria-pressed={action.mode === "dream" ? dreaming : undefined}
+                    className={className}
+                    onClick={() => {
+                      track("quick_action_tapped", { action: action.mode });
+                      if (action.mode === "tarot") {
+                        setDrawError(false);
+                        setScene("spread");
+                        return;
+                      }
+                      if (action.mode === "dream") {
+                        setDreaming((current) => !current);
+                        return;
+                      }
+                      if (action.mode === "daily") {
+                        openDaily();
+                        return;
+                      }
+                      void send(action.mode, t(action.prompt));
+                    }}
+                  >
+                    {icon}
+                    {t(action.label)}
+                  </button>
+                );
+              })}
+            </div>
+
+            <form
+              className={`flex h-[3.4rem] items-center gap-2 rounded-full border pr-1.5 pl-4 transition-[border-color,box-shadow] duration-300 ${
+                dreaming
+                  ? "border-gold/60 bg-velvet/60 shadow-[0_0_24px_-8px_rgba(201,162,75,0.6)]"
+                  : "border-gold/25 bg-background/70 focus-within:border-gold/55"
+              }`}
+              style={{ backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)" }}
+              onSubmit={(event) => {
+                event.preventDefault();
+                void send(dreaming ? "dream" : "general", draft);
+              }}
+            >
+              {dreaming ? (
+                <span className="glow-gold text-[#f1d99a]" aria-hidden="true">
+                  <Icon name="moon" className="h-5 w-5" />
+                </span>
+              ) : null}
+              <input
+                value={draft}
+                aria-label={dreaming ? t("dreamPlaceholder") : t("placeholder")}
+                placeholder={dreaming ? t("dreamPlaceholder") : t("placeholder")}
+                onChange={(event) => onDraft(event.target.value)}
+                onFocus={() => setAvatarState("listening")}
+                onBlur={() => {
+                  if (!busy && !draft.trim()) setAvatarState("idle");
+                }}
+                className="h-full min-w-0 flex-1 bg-transparent font-serif text-[1.2rem] text-parchment outline-none placeholder:text-mist/60 placeholder:italic"
+              />
               <button
-                key={action.mode}
-                type="button"
-                disabled={busy}
-                className={`min-h-11 shrink-0 rounded-full border px-4 text-base disabled:opacity-40 ${
-                  action.mode === "dream" && dreaming
-                    ? "border-gold bg-velvet text-gold"
-                    : "border-gold/30 text-candle"
-                }`}
-                onClick={() => {
-                  track("quick_action_tapped", { action: action.mode });
-                  if (action.mode === "tarot") {
-                    setDrawError(false);
-                    setSheetOpen(true);
-                    return;
-                  }
-                  if (action.mode === "dream") {
-                    setDreaming((current) => !current);
-                    return;
-                  }
-                  if (action.mode === "daily") {
-                    setDailyOpen(true);
-                    return;
-                  }
-                  void send(action.mode, t(action.prompt));
+                type="submit"
+                aria-label={t("send")}
+                disabled={busy || !draft.trim()}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#2a1405] transition-[opacity,transform] duration-300 active:scale-95 disabled:opacity-30"
+                style={{
+                  background:
+                    "radial-gradient(circle at 35% 30%, #f6e3a8, #c9a24b 60%, #8e6b2a)",
+                  boxShadow: "0 0 18px -4px rgba(201,162,75,0.7)",
                 }}
               >
-                {t(action.label)}
+                <Icon name="send" className="h-5 w-5" strokeWidth={2} />
               </button>
-            ),
-          )}
-        </div>
-        {chartOffer ? (
-          <Link href="/mapa" className="mt-1 inline-flex min-h-11 items-center text-gold">
-            {t("openChart")}
-          </Link>
+            </form>
+          </div>
         ) : null}
-        <form
-          className="flex gap-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void send(dreaming ? "dream" : "general", draft);
-          }}
-        >
-          {dreaming ? (
-            <span className="flex items-center pl-1 text-gold" aria-hidden="true">
-              <svg
-                viewBox="0 0 24 24"
-                className="h-6 w-6"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-              >
-                <path d="M16 16.5A6 6 0 1 1 15.5 6 4.5 4.5 0 0 1 16 16.5z" />
-              </svg>
-            </span>
-          ) : null}
-          <input
-            value={draft}
-            placeholder={dreaming ? t("dreamPlaceholder") : t("placeholder")}
-            onChange={(event) => onDraft(event.target.value)}
-            onFocus={() => setAvatarState("listening")}
-            onBlur={() => {
-              if (!busy && !draft.trim()) setAvatarState("idle");
-            }}
-            className="min-h-12 flex-1 rounded-full border border-gold/30 bg-transparent px-4 text-candle outline-none"
-          />
-          <button
-            type="submit"
-            disabled={busy || !draft.trim()}
-            className="min-h-12 rounded-full border border-gold/40 bg-bordeaux px-4 text-gold disabled:opacity-40"
-          >
-            {t("send")}
-          </button>
-        </form>
       </section>
-      <DrawSheet
-        open={sheetOpen}
-        busy={drawing}
-        error={drawError}
-        onClose={() => setSheetOpen(false)}
-        onDraw={(spread, question) => {
-          void beginDraw(spread, question);
-        }}
-      />
-      {focus ? <TarotLightbox card={focus} onClose={() => setFocus(null)} /> : null}
-      {historyOpen ? (
-        <div className="fixed inset-y-0 left-1/2 z-40 flex w-full -translate-x-1/2 flex-col bg-background px-4 pt-[max(0.5rem,env(safe-area-inset-top))] md:w-[480px]">
-          <button
-            type="button"
-            className="min-h-12 self-end rounded-full border border-gold/40 px-5 text-base text-gold"
-            onClick={() => setHistoryOpen(false)}
-          >
-            {t("closeHistory")}
-          </button>
-          {panel(true)}
-        </div>
+
+      {history !== "closed" ? (
+        <HistorySheet
+          rows={visibleRows}
+          characterId={characterId}
+          closing={history === "closing"}
+          onClose={closeHistory}
+        />
       ) : null}
+      {focus ? <TarotLightbox focus={focus} onClose={() => setFocus(null)} /> : null}
     </div>
   );
 }

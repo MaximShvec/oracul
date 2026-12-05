@@ -17,7 +17,7 @@ Oracul — мистический развлекательный веб-серв
 - LLM: DeepSeek API напрямую + OpenRouter как фолбэк (оба OpenAI-совместимы), только с сервера.
 - PWA: manifest + service worker (Serwist), Web Push (VAPID).
 - Хостинг: сервер Vultr, общий с проектом latingame, под управлением Coolify (проект oracul: `oracul-web` — Next.js, `oracul-cdn` — видео и карты). Образ собирается в GitHub Actions → GHCR → webhook Coolify. Пока без домена — `app.216-238-102-161.sslip.io`.
-- Лимиты: до боевого релиза безлимит (`LIMITS_ENABLED=false`, только учёт и защитный rate limit); перед релизом — бесплатные velas в день + веб-реклама (Monetag / Adsterra и аналоги — Google AdSense недоступен разработчику из Беларуси) за интерфейсом AdsProvider; платежи — позже.
+- Лимиты: до боевого релиза безлимит (`LIMITS_ENABLED=false`, только учёт и защитный rate limit); перед релизом — бесплатные velas в день (запуск только с velas, без рекламы); после запуска — веб-реклама (Monetag / Adsterra и аналоги — Google AdSense недоступен разработчику из Беларуси) за интерфейсом AdsProvider; платежи — позже. Закрытой беты нет: проверяем сами и сразу выходим в продакшен.
 - Рынок — только Бразилия (pt-BR), позже испаноязычная Латинская Америка. Никаких сервисов и ориентиров на СНГ.
 - Состояние клиента: zustand (UI), @tanstack/react-query (сервер). Анимации: CSS / Framer Motion.
 - Тесты: vitest.

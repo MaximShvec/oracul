@@ -1,12 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
+import { VeilLink } from "@/components/fx/veil";
+import { Icon } from "@/components/ui/icons";
+import { Loader } from "@/components/ui/loader";
+import { SectionTitle } from "@/components/ui/section-title";
 import { apiFetch } from "@/lib/api/browser";
 import { dreamListSchema, type DreamView } from "@/lib/shared/dreams";
 
-async function loadDreams(): Promise<{ dreams: DreamView[]; recurring: { symbol: string; count: number }[] }> {
+async function loadDreams(): Promise<{
+  dreams: DreamView[];
+  recurring: { symbol: string; count: number }[];
+}> {
   const response = await apiFetch("/api/v1/dreams");
   if (!response.ok) throw new Error(String(response.status));
   return dreamListSchema.parse(await response.json());
@@ -14,18 +21,19 @@ async function loadDreams(): Promise<{ dreams: DreamView[]; recurring: { symbol:
 
 export function DreamJournal() {
   const t = useTranslations("dreams");
+  const chat = useTranslations("chat");
   const locale = useLocale();
   const journal = useQuery({ queryKey: ["dreams"], queryFn: loadDreams });
   const [symbol, setSymbol] = useState<string | null>(null);
 
   if (journal.isPending) {
-    return <p className="mt-8 font-serif text-xl text-candle">{t("loading")}</p>;
+    return <Loader text={t("loading")} className="mt-16" />;
   }
   if (journal.isError) {
     return (
       <button
         type="button"
-        className="mt-8 min-h-12 rounded-full border border-gold/40 px-6 text-gold"
+        className="btn btn-ghost mt-8"
         onClick={() => {
           void journal.refetch();
         }}
@@ -35,46 +43,57 @@ export function DreamJournal() {
     );
   }
   if (journal.data.dreams.length === 0) {
-    return <p className="mt-8 font-serif text-xl text-candle">{t("empty")}</p>;
+    return (
+      <div className="step-in mt-14 flex flex-col items-center text-center">
+        <span className="text-gold/60">
+          <Icon name="moon" className="h-12 w-12" strokeWidth={1} />
+        </span>
+        <p className="mt-4 max-w-xs font-serif text-xl leading-snug text-parchment/75 italic">
+          {t("empty")}
+        </p>
+        <VeilLink href="/chat?mode=dream" className="btn btn-primary mt-6">
+          {chat("dream")}
+        </VeilLink>
+      </div>
+    );
   }
 
   const visible = symbol
     ? journal.data.dreams.filter((dream) => dream.symbols.includes(symbol))
     : journal.data.dreams;
   const symbols = [...new Set(journal.data.dreams.flatMap((dream) => dream.symbols))];
+  const toggle = (item: string) =>
+    setSymbol((current) => (current === item ? null : item));
 
   return (
     <div className="mt-8">
       {journal.data.recurring.length > 0 ? (
-        <section>
-          <h2 className="font-display text-xl text-gold">{t("recurring")}</h2>
+        <section className="mb-7">
+          <SectionTitle>{t("recurring")}</SectionTitle>
           <ul className="mt-3 flex flex-wrap gap-2">
             {journal.data.recurring.map((item) => (
               <li key={item.symbol}>
                 <button
                   type="button"
                   aria-pressed={symbol === item.symbol}
-                  className={`min-h-11 rounded-full border px-4 text-sm ${
-                    symbol === item.symbol
-                      ? "border-gold bg-velvet text-gold"
-                      : "border-gold/30 text-candle"
-                  }`}
-                  onClick={() => setSymbol((current) => (current === item.symbol ? null : item.symbol))}
+                  className="chip"
+                  onClick={() => toggle(item.symbol)}
                 >
-                  {item.symbol.replaceAll("_", " ")} · {item.count}
+                  {item.symbol.replaceAll("_", " ")}
+                  <span className="font-display text-[0.65rem] text-gold/70">
+                    {item.count}
+                  </span>
                 </button>
               </li>
             ))}
           </ul>
         </section>
       ) : null}
-      <div className="mt-6 flex gap-2 overflow-x-auto pb-2">
+      <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-2 [mask-image:linear-gradient(to_right,black_85%,transparent)] [scrollbar-width:none]">
         <button
           type="button"
           aria-pressed={symbol === null}
-          className={`min-h-11 shrink-0 rounded-full border px-4 text-sm ${
-            symbol === null ? "border-gold bg-velvet text-gold" : "border-gold/30 text-candle"
-          }`}
+          className="chip"
           onClick={() => setSymbol(null)}
         >
           {t("all")}
@@ -84,23 +103,38 @@ export function DreamJournal() {
             key={item}
             type="button"
             aria-pressed={symbol === item}
-            className={`min-h-11 shrink-0 rounded-full border px-4 text-sm ${
-              symbol === item ? "border-gold bg-velvet text-gold" : "border-gold/30 text-candle"
-            }`}
-            onClick={() => setSymbol((current) => (current === item ? null : item))}
+            className="chip"
+            onClick={() => toggle(item)}
           >
             {item.replaceAll("_", " ")}
           </button>
         ))}
       </div>
-      <ul className="mt-4 space-y-4">
-        {visible.map((dream) => (
-          <li key={dream.id} className="rounded-card border border-gold/20 px-4 py-3">
-            <p className="text-sm text-candle/70">
-              {new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(dream.createdAt))}
-              {dream.mood ? ` · ${t(`mood.${dream.mood}` as "mood.fear")}` : ""}
+      <ul className="relative mt-5 space-y-4 border-l border-gold/15 pl-5">
+        {visible.map((dream, index) => (
+          <li
+            key={dream.id}
+            className="rise-in relative"
+            style={{ "--i": Math.min(index, 8) } as CSSProperties}
+          >
+            <span
+              aria-hidden
+              className="absolute top-1.5 -left-[1.6rem] h-2 w-2 rotate-45 border border-gold/60 bg-background"
+            />
+            <p className="font-display text-[0.62rem] tracking-[0.25em] text-gold/70 uppercase">
+              {new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(
+                new Date(dream.createdAt),
+              )}
+              {dream.mood ? (
+                <span className="text-mist">
+                  {" "}
+                  · {t(`mood.${dream.mood}` as "mood.fear")}
+                </span>
+              ) : null}
             </p>
-            <p className="mt-2 font-serif text-lg leading-snug text-candle">{dream.text}</p>
+            <p className="surface mt-2 rounded-2xl rounded-tl-md px-4 py-3 font-serif text-[1.15rem] leading-snug text-parchment/90">
+              {dream.text}
+            </p>
           </li>
         ))}
       </ul>

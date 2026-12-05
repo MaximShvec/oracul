@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { apiFetch } from "@/lib/api/browser";
 import type { PlaceHit } from "@/lib/geo/geonames";
 
@@ -10,6 +10,17 @@ export type BirthFieldValues = {
   birthTimeKnown: boolean;
   placeLabel: string;
 };
+
+function Label({ text, children }: { text: string; children: ReactNode }) {
+  return (
+    <label className="block">
+      <span className="font-display text-[0.62rem] tracking-[0.3em] text-gold/75 uppercase">
+        {text}
+      </span>
+      <span className="mt-2 block">{children}</span>
+    </label>
+  );
+}
 
 export function BirthFields<T extends BirthFieldValues>({
   dateLabel,
@@ -55,77 +66,96 @@ export function BirthFields<T extends BirthFieldValues>({
   }, [query]);
 
   return (
-    <>
-      <label className="mt-6 block text-sm text-gold/80">
-        {dateLabel}
+    <div className="mt-7 space-y-5">
+      <Label text={dateLabel}>
         <input
           type="date"
           required
           value={draft.birthDate}
           onChange={(event) => onDraft({ ...draft, birthDate: event.target.value })}
-          className="mt-2 w-full rounded-control border border-gold/30 bg-transparent px-4 py-3 text-candle"
+          className="field text-lg"
         />
-      </label>
-      <label className="mt-4 block text-sm text-gold/80">
-        {timeLabel}
-        <input
-          type="time"
-          value={draft.birthTime}
-          disabled={!draft.birthTimeKnown}
-          onChange={(event) =>
-            onDraft({ ...draft, birthTime: event.target.value, birthTimeKnown: true })
-          }
-          className="mt-2 w-full rounded-control border border-gold/30 bg-transparent px-4 py-3 text-candle disabled:opacity-40"
-        />
-      </label>
-      <label className="mt-3 flex min-h-12 items-center gap-3 text-candle">
-        <input
-          type="checkbox"
-          checked={!draft.birthTimeKnown}
-          onChange={(event) =>
-            onDraft({
-              ...draft,
-              birthTimeKnown: !event.target.checked,
-              birthTime: event.target.checked ? "" : draft.birthTime,
-            })
-          }
-        />
-        {unknownLabel}
-      </label>
-      <label className="mt-4 block text-sm text-gold/80">
-        {placeLabel}
-        <input
-          value={query}
-          placeholder={placePlaceholder}
-          autoComplete="off"
-          onChange={(event) => {
-            setQuery(event.target.value);
-            onPlace(null);
-            if (event.target.value.trim().length < 2) setHits([]);
-          }}
-          className="mt-2 w-full rounded-control border border-gold/30 bg-transparent px-4 py-3 text-candle"
-        />
-      </label>
-      {hits.length > 0 ? (
-        <ul className="mt-2 overflow-hidden rounded-control border border-gold/20 bg-velvet/40">
-          {hits.map((hit) => (
-            <li key={`${hit.lat},${hit.lon}`}>
-              <button
-                type="button"
-                className="min-h-12 w-full px-4 text-left text-candle"
-                onClick={() => {
-                  setQuery(`${hit.name}, ${hit.country}`);
-                  setHits([]);
-                  onPlace(hit);
-                }}
+      </Label>
+      <div>
+        <Label text={timeLabel}>
+          <input
+            type="time"
+            value={draft.birthTime}
+            disabled={!draft.birthTimeKnown}
+            onChange={(event) =>
+              onDraft({ ...draft, birthTime: event.target.value, birthTimeKnown: true })
+            }
+            className="field text-lg"
+          />
+        </Label>
+        <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-3 text-[0.95rem] text-parchment/80">
+          <input
+            type="checkbox"
+            checked={!draft.birthTimeKnown}
+            onChange={(event) =>
+              onDraft({
+                ...draft,
+                birthTimeKnown: !event.target.checked,
+                birthTime: event.target.checked ? "" : draft.birthTime,
+              })
+            }
+            className="peer sr-only"
+          />
+          <span
+            aria-hidden
+            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors duration-300 peer-focus-visible:ring-2 peer-focus-visible:ring-gold/50 ${
+              draft.birthTimeKnown ? "border-gold/35" : "border-[#f1d99a] bg-velvet"
+            }`}
+          >
+            <span
+              className={`h-2 w-2 rotate-45 bg-[#f1d99a] transition-transform duration-300 ${
+                draft.birthTimeKnown ? "scale-0" : "scale-100"
+              }`}
+            />
+          </span>
+          {unknownLabel}
+        </label>
+      </div>
+      <div className="relative">
+        <Label text={placeLabel}>
+          <input
+            value={query}
+            placeholder={placePlaceholder}
+            autoComplete="off"
+            onChange={(event) => {
+              setQuery(event.target.value);
+              onPlace(null);
+              if (event.target.value.trim().length < 2) setHits([]);
+            }}
+            className="field text-lg"
+          />
+        </Label>
+        {hits.length > 0 ? (
+          <ul className="surface step-in mt-2 overflow-hidden rounded-2xl">
+            {hits.map((hit) => (
+              <li
+                key={`${hit.lat},${hit.lon}`}
+                className="border-b border-gold/10 last:border-0"
               >
-                {hit.name}
-                {hit.admin ? `, ${hit.admin}` : ""} · {hit.country}
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-    </>
+                <button
+                  type="button"
+                  className="min-h-12 w-full px-4 text-left text-parchment"
+                  onClick={() => {
+                    setQuery(`${hit.name}, ${hit.country}`);
+                    setHits([]);
+                    onPlace(hit);
+                  }}
+                >
+                  {hit.name}
+                  <span className="text-mist">
+                    {hit.admin ? `, ${hit.admin}` : ""} · {hit.country}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+    </div>
   );
 }

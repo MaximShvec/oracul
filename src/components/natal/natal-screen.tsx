@@ -1,11 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { AvatarStage, useAvatar } from "@/components/avatar";
-import { ShareButton } from "@/components/share/share-button";
+import { useAvatar } from "@/components/avatar";
 import { ChartWheel } from "@/components/natal/chart-wheel";
+import { ShareButton } from "@/components/share/share-button";
+import { Loader } from "@/components/ui/loader";
+import { Portrait } from "@/components/ui/portrait";
+import { SectionTitle } from "@/components/ui/section-title";
 import { track } from "@/lib/analytics/client";
 import { apiFetch, readSse } from "@/lib/api/browser";
 import {
@@ -14,6 +17,20 @@ import {
   type NatalPayload,
   type NatalSection,
 } from "@/lib/shared/natal";
+
+const sectionGlyph: Record<NatalSection, string> = {
+  sun: "☉",
+  moon: "☽",
+  ascendant: "AC",
+  mercury: "☿",
+  venus: "♀",
+  mars: "♂",
+  jupiter_saturn: "♃♄",
+  outer_planets: "♅♆♇",
+  houses: "⌂",
+  aspects: "△",
+  summary: "✦",
+};
 
 type PlaceHit = {
   name: string;
@@ -47,6 +64,10 @@ export function NatalScreen() {
   const [readingBusy, setReadingBusy] = useState(false);
   const [addingTime, setAddingTime] = useState(false);
   const readingGeneration = useRef(0);
+  const readingRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (open) readingRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [open]);
   const reload = () => {
     void queryClient.invalidateQueries({ queryKey: ["natal"] });
   };
@@ -105,13 +126,13 @@ export function NatalScreen() {
 
   if (chartQuery.isError) {
     return (
-      <button type="button" className="mt-6 min-h-11 text-gold" onClick={reload}>
+      <button type="button" className="btn btn-ghost mt-8" onClick={reload}>
         {t("retry")}
       </button>
     );
   }
   const payload = chartQuery.data;
-  if (!payload) return <p className="mt-6 text-candle">{t("loading")}</p>;
+  if (!payload) return <Loader text={t("loading")} className="mt-16" />;
   if (payload.status === "incomplete") {
     return <BirthFix missing={payload.missing} onSaved={reload} />;
   }
@@ -119,15 +140,24 @@ export function NatalScreen() {
   const chart = payload.chart;
   return (
     <div className="mt-6">
-      <ChartWheel chart={chart} label={t("wheelLabel")} />
-      <p className="mt-3 text-center text-sm text-candle/80">
+      <div className="step-in relative">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-[8%] rounded-full bg-[radial-gradient(circle,rgba(74,36,110,0.55),transparent_70%)] blur-2xl"
+        />
+        <div className="relative">
+          <ChartWheel chart={chart} label={t("wheelLabel")} />
+        </div>
+      </div>
+      <p className="mt-3 text-center font-display text-[0.65rem] tracking-[0.3em] text-gold/75 uppercase">
         {t("dominant", {
           element: t(`elements.${chart.dominantElement}` as "elements.fire"),
         })}
       </p>
+      <ShareButton className="mt-2 flex justify-center" type="natal" id="chart" />
       {!chart.timeKnown ? (
-        <div className="mt-4 rounded-control border border-gold/30 px-4 py-3">
-          <p className="font-serif text-lg leading-snug text-candle">
+        <div className="surface mt-5 rounded-3xl px-5 py-4">
+          <p className="font-serif text-lg leading-snug text-parchment/80 italic">
             {t("timeUnknown")}
           </p>
           {addingTime ? (
@@ -140,7 +170,7 @@ export function NatalScreen() {
           ) : (
             <button
               type="button"
-              className="mt-3 min-h-11 text-gold"
+              className="btn btn-ghost mt-3 min-h-11 text-[0.68rem]"
               onClick={() => setAddingTime(true)}
             >
               {t("addTime")}
@@ -148,31 +178,55 @@ export function NatalScreen() {
           )}
         </div>
       ) : null}
-      <ShareButton className="mt-4 text-center" type="natal" id="chart" />
-      <PositionTable chart={chart} />
-      <div className="mt-6 flex flex-col gap-2">
-        {natalSections.map((section) => (
+
+      <div className="mt-8 grid grid-cols-2 gap-2">
+        {natalSections.map((section, index) => (
           <button
             key={section}
             type="button"
-            className="min-h-12 rounded-control border border-gold/30 px-4 text-left text-candle"
+            aria-pressed={open === section}
+            className={`option rise-in min-h-12 gap-2 py-2 text-[0.95rem] ${
+              index === natalSections.length - 1 && natalSections.length % 2 === 1
+                ? "col-span-2 justify-center"
+                : ""
+            }`}
+            style={{ "--i": Math.min(index, 8) } as CSSProperties}
             onClick={() => openSection(section)}
           >
+            <span
+              aria-hidden
+              className="min-w-6 font-[Noto_Sans_Symbols_2,Noto_Sans_Symbols,Segoe_UI_Symbol,serif] text-[0.95rem] text-[#f1d99a]"
+            >
+              {sectionGlyph[section] + "︎"}
+            </span>
             {sections(section)}
           </button>
         ))}
       </div>
       {open ? (
-        <article className="mt-4 flex gap-3">
-          <AvatarStage className="h-20 w-20 shrink-0" />
-          <div>
-            <h2 className="font-display text-lg text-gold">{sections(open)}</h2>
-            <p className="mt-2 font-serif text-lg leading-relaxed text-candle">
-              {reading || (readingBusy ? t("reading") : "")}
-            </p>
+        <article
+          key={open}
+          ref={readingRef}
+          className="step-in surface mt-4 scroll-mt-6 rounded-3xl px-5 py-4"
+        >
+          <div className="flex items-center gap-3">
+            <Portrait
+              characterId={characterId}
+              className={`h-11 w-11 ${readingBusy && !reading ? "shimmer" : ""}`}
+            />
+            <h2 className="text-gilded font-display text-lg">{sections(open)}</h2>
           </div>
+          <p className="mt-3 font-serif text-[1.2rem] leading-snug text-parchment">
+            {reading ||
+              (readingBusy ? (
+                <span className="text-parchment/60 italic">{t("reading")}</span>
+              ) : (
+                ""
+              ))}
+          </p>
         </article>
       ) : null}
+      <PositionTable chart={chart} />
       <AspectList chart={chart} />
     </div>
   );
@@ -183,29 +237,38 @@ function PositionTable({ chart }: { chart: NatalChartView }) {
   const signs = useTranslations("natal.signs");
   const bodies = useTranslations("natal.bodies");
   return (
-    <table className="mt-6 w-full text-left text-sm text-candle">
-      <thead className="text-gold/70">
-        <tr>
-          <th className="py-2 font-normal">{t("columns.body")}</th>
-          <th className="py-2 font-normal">{t("columns.sign")}</th>
-          <th className="py-2 font-normal">{t("columns.degree")}</th>
-          <th className="py-2 font-normal">{t("columns.house")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {chart.bodies.map((body) => (
-          <tr key={body.id} className="border-t border-gold/15">
-            <td className="py-2">
-              {bodies(body.id as "sun")}
-              {body.retrograde ? " ʳ" : ""}
-            </td>
-            <td className="py-2">{signs(body.sign as "aries")}</td>
-            <td className="py-2">{body.degree.toFixed(1)}°</td>
-            <td className="py-2">{body.house ?? "—"}</td>
+    <section className="mt-10">
+      <SectionTitle>{t("wheelLabel")}</SectionTitle>
+      <table className="mt-3 w-full text-left text-[0.92rem] text-parchment/90">
+        <thead className="font-display text-[0.6rem] tracking-[0.25em] text-gold/65 uppercase">
+          <tr>
+            <th className="py-2 font-normal">{t("columns.body")}</th>
+            <th className="py-2 font-normal">{t("columns.sign")}</th>
+            <th className="py-2 text-right font-normal">{t("columns.degree")}</th>
+            <th className="py-2 text-right font-normal">{t("columns.house")}</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {chart.bodies.map((body) => (
+            <tr key={body.id} className="border-t border-gold/10">
+              <td className="py-2.5 text-parchment">
+                {bodies(body.id as "sun")}
+                {body.retrograde ? <span className="text-candle"> ʳ</span> : null}
+              </td>
+              <td className="py-2.5 font-serif text-[1.05rem] italic">
+                {signs(body.sign as "aries")}
+              </td>
+              <td className="py-2.5 text-right text-mist tabular-nums">
+                {body.degree.toFixed(1)}°
+              </td>
+              <td className="py-2.5 text-right text-mist tabular-nums">
+                {body.house ?? "—"}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
   );
 }
 
@@ -217,11 +280,17 @@ function AspectList({ chart }: { chart: NatalChartView }) {
     .slice(0, 6);
   if (tight.length === 0) return null;
   return (
-    <ul className="mt-4 space-y-1 text-sm text-candle/80">
+    <ul className="mt-5 flex flex-wrap gap-2">
       {tight.map((aspect) => (
-        <li key={`${aspect.a}-${aspect.type}-${aspect.b}`}>
-          {bodies(aspect.a as "sun")} {aspectNames(aspect.type)}{" "}
-          {bodies(aspect.b as "sun")} · {aspect.orb}°
+        <li
+          key={`${aspect.a}-${aspect.type}-${aspect.b}`}
+          className="rounded-full border border-gold/15 bg-velvet/25 px-3 py-1.5 text-[0.82rem] text-parchment/80"
+        >
+          {bodies(aspect.a as "sun")}{" "}
+          <span className="font-serif text-[0.95rem] text-[#f1d99a] italic">
+            {aspectNames(aspect.type)}
+          </span>{" "}
+          {bodies(aspect.b as "sun")} <span className="text-mist">· {aspect.orb}°</span>
         </li>
       ))}
     </ul>
@@ -253,9 +322,9 @@ function TimeField({ onSaved }: { onSaved: () => void }) {
         required
         value={time}
         onChange={(event) => setTime(event.target.value)}
-        className="min-h-11 flex-1 rounded-control border border-gold/30 bg-transparent px-3 text-candle"
+        className="field min-h-11 flex-1"
       />
-      <button type="submit" disabled={saving} className="min-h-11 px-3 text-gold">
+      <button type="submit" disabled={saving} className="btn btn-primary min-h-11 px-5">
         {t("save")}
       </button>
     </form>
@@ -303,7 +372,7 @@ function BirthFix({
 
   return (
     <form
-      className="mt-6"
+      className="step-in mt-8"
       onSubmit={(event) => {
         event.preventDefault();
         if (!ready) return;
@@ -324,14 +393,16 @@ function BirthFix({
         );
       }}
     >
-      <p className="font-serif text-lg leading-snug text-candle">{t("incomplete")}</p>
+      <p className="font-serif text-xl leading-snug text-parchment/85 italic">
+        {t("incomplete")}
+      </p>
       {needsDate ? (
         <input
           type="date"
           required
           value={date}
           onChange={(event) => setDate(event.target.value)}
-          className="mt-4 w-full rounded-control border border-gold/30 bg-transparent px-4 py-3 text-candle"
+          className="field mt-5 text-lg"
         />
       ) : null}
       {needsPlace ? (
@@ -343,14 +414,19 @@ function BirthFix({
               setQuery(event.target.value);
               setPlace(null);
             }}
-            className="mt-3 w-full rounded-control border border-gold/30 bg-transparent px-4 py-3 text-candle"
+            className="field mt-3 text-lg"
           />
-          <ul className="mt-2">
+          <ul
+            className={hits.length > 0 ? "surface mt-2 overflow-hidden rounded-2xl" : ""}
+          >
             {hits.map((hit) => (
-              <li key={`${hit.lat},${hit.lon}`}>
+              <li
+                key={`${hit.lat},${hit.lon}`}
+                className="border-b border-gold/10 last:border-0"
+              >
                 <button
                   type="button"
-                  className="min-h-11 w-full text-left text-candle"
+                  className="min-h-12 w-full px-4 text-left text-parchment"
                   onClick={() => {
                     setPlace(hit);
                     setQuery(`${hit.name}, ${hit.country}`);
@@ -368,7 +444,7 @@ function BirthFix({
       <button
         type="submit"
         disabled={!ready || saving}
-        className="mt-4 min-h-11 text-gold"
+        className="btn btn-primary mt-5 w-full"
       >
         {t("save")}
       </button>

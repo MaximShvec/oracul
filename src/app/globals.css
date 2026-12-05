@@ -7,32 +7,199 @@
   --color-gold: #c9a24b;
   --color-candle: #f3b562;
   --color-accent: #3fa7a3;
+  --color-parchment: #eadfc8;
+  --color-mist: #a99fbf;
   --font-display: var(--font-cinzel), "Times New Roman", serif;
   --font-serif: var(--font-cormorant), Palatino, "Times New Roman", serif;
   --font-sans: var(--font-inter), Inter, sans-serif;
   --radius-control: 1rem;
   --radius-card: 1.5rem;
+  --ease-mystic: cubic-bezier(0.22, 0.8, 0.24, 1);
 }
 
 html {
   color-scheme: dark;
-  /* Высота нижнего меню без safe-area: m-1 + min-h-14 + m-1 + border. */
-  --nav-h: 4.0625rem;
+  /* Высота нижнего меню без safe-area. */
+  --nav-h: 4.25rem;
+}
+
+body {
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(42, 23, 69, 0.85), transparent 60%),
+    radial-gradient(90% 50% at 50% 110%, rgba(90, 20, 36, 0.35), transparent 60%), #0e0b1f;
+}
+
+/* Плёночное зерно поверх всего: убирает «пластиковую» гладкость градиентов. */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  background-image: url(/fx/grain.png);
+  background-size: 160px;
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+}
+
+@utility text-gilded {
+  background: linear-gradient(180deg, #f6e3a8 0%, #d9b664 45%, #a67c33 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility surface {
+  background: linear-gradient(180deg, rgba(42, 23, 69, 0.55), rgba(20, 14, 40, 0.55));
+  border: 1px solid rgba(201, 162, 75, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(246, 227, 168, 0.06),
+    0 18px 40px -24px rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3.25rem;
+  padding-inline: 1.5rem;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition:
+    transform 160ms var(--ease-mystic),
+    box-shadow 240ms var(--ease-mystic),
+    opacity 200ms;
+  -webkit-tap-highlight-color: transparent;
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  &:disabled {
+    opacity: 0.4;
+  }
+}
+
+@utility btn-primary {
+  color: #f6e3a8;
+  background:
+    radial-gradient(120% 140% at 50% 0%, rgba(246, 227, 168, 0.18), transparent 55%),
+    linear-gradient(180deg, #6e1d31 0%, #4a1020 100%);
+  border: 1px solid rgba(217, 182, 100, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(246, 227, 168, 0.25),
+    0 0 0 4px rgba(201, 162, 75, 0.06),
+    0 12px 30px -12px rgba(90, 20, 36, 0.9);
+}
+
+@utility btn-ghost {
+  color: #e8cf8a;
+  background: rgba(14, 11, 31, 0.35);
+  border: 1px solid rgba(201, 162, 75, 0.3);
+}
+
+/* Выбираемый вариант: строка или карточка с «печатью» справа. */
+@utility option {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 3.5rem;
+  padding: 0.75rem 1.125rem;
+  border-radius: 1.125rem;
+  text-align: left;
+  color: var(--color-parchment);
+  background: rgba(42, 23, 69, 0.28);
+  border: 1px solid rgba(201, 162, 75, 0.16);
+  transition:
+    background 240ms var(--ease-mystic),
+    border-color 240ms var(--ease-mystic),
+    box-shadow 240ms var(--ease-mystic);
+  &[aria-pressed="true"] {
+    background: linear-gradient(180deg, rgba(74, 36, 110, 0.6), rgba(42, 23, 69, 0.6));
+    border-color: rgba(217, 182, 100, 0.7);
+    box-shadow:
+      0 0 24px -6px rgba(201, 162, 75, 0.45),
+      inset 0 1px 0 rgba(246, 227, 168, 0.12);
+  }
+}
+
+@utility field {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.125rem;
+  border-radius: 1rem;
+  color: var(--color-parchment);
+  background: rgba(14, 11, 31, 0.55);
+  border: 1px solid rgba(201, 162, 75, 0.22);
+  outline: none;
+  transition:
+    border-color 200ms,
+    box-shadow 200ms;
+  &::placeholder {
+    color: rgba(169, 159, 191, 0.6);
+  }
+  &:focus {
+    border-color: rgba(217, 182, 100, 0.7);
+    box-shadow: 0 0 0 4px rgba(201, 162, 75, 0.08);
+  }
+  &:disabled {
+    opacity: 0.45;
+  }
+}
+
+@utility chip {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  color: rgba(234, 223, 200, 0.82);
+  background: rgba(14, 11, 31, 0.4);
+  border: 1px solid rgba(201, 162, 75, 0.2);
+  transition:
+    color 240ms,
+    background 240ms,
+    border-color 240ms,
+    box-shadow 240ms;
+  &[aria-pressed="true"] {
+    color: #f1d99a;
+    background: rgba(42, 23, 69, 0.75);
+    border-color: rgba(217, 182, 100, 0.7);
+    box-shadow: 0 0 16px -4px rgba(201, 162, 75, 0.5);
+  }
+}
+
+@utility glow-gold {
+  filter: drop-shadow(0 0 6px rgba(217, 182, 100, 0.55));
 }
 
 @keyframes step-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(14px);
+    filter: blur(4px);
   }
   to {
     opacity: 1;
     transform: none;
+    filter: blur(0);
   }
 }
 
 .step-in {
-  animation: step-in 280ms ease;
+  animation: step-in 520ms var(--ease-mystic) both;
+}
+
+.rise-in {
+  animation: step-in 640ms var(--ease-mystic) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
 }
 
 @keyframes avatar-breathe {
@@ -78,8 +245,254 @@ html {
   animation: sign-from-right 900ms ease;
 }
 
+/* ---------- Дым ---------- */
+
+.smoke-puff {
+  position: absolute;
+  aspect-ratio: 1;
+  background-size: contain;
+  background-repeat: no-repeat;
+  will-change: transform, opacity;
+  pointer-events: none;
+  opacity: 0;
+}
+
+@keyframes veil-dark-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes veil-dark-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes veil-puff-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate(var(--fx), var(--fy)) rotate(var(--r0))
+      scale(0.55);
+  }
+  to {
+    opacity: var(--o);
+    transform: translate(-50%, -50%) rotate(var(--r1)) scale(1);
+  }
+}
+
+@keyframes veil-puff-out {
+  from {
+    opacity: var(--o);
+    transform: translate(-50%, -50%) rotate(var(--r1)) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%)
+      translate(calc(var(--fx) * -1.4), calc(var(--fy) * -1.4)) rotate(var(--r2))
+      scale(1.55);
+  }
+}
+
+.veil[data-phase="cover"] .veil-dark {
+  animation: veil-dark-in 560ms var(--ease-mystic) both;
+}
+
+.veil[data-phase="reveal"] .veil-dark {
+  animation: veil-dark-out 820ms ease-in both;
+}
+
+.veil[data-phase="cover"] .smoke-puff {
+  animation: veil-puff-in 650ms var(--ease-mystic) both;
+  animation-delay: var(--d);
+}
+
+.veil[data-phase="reveal"] .smoke-puff {
+  animation: veil-puff-out 1350ms cubic-bezier(0.4, 0, 0.3, 1) both;
+  animation-delay: calc(var(--d) * 0.6);
+}
+
+/* Клуб дыма, проплывающий по сцене персонажа (стык петли, смена состояния). */
+@keyframes wisp {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translateX(var(--fx)) rotate(var(--r0)) scale(0.8);
+  }
+  28% {
+    opacity: var(--o);
+  }
+  45% {
+    opacity: var(--o);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translateX(calc(var(--fx) * -1)) rotate(var(--r1))
+      scale(1.25);
+  }
+}
+
+.wisp .smoke-puff {
+  animation: wisp var(--t, 2600ms) cubic-bezier(0.35, 0, 0.25, 1) both;
+  animation-delay: var(--d);
+}
+
+@keyframes drift {
+  from {
+    transform: translate(-50%, -50%) translateX(var(--fx)) rotate(var(--r0)) scale(1);
+  }
+  to {
+    transform: translate(-50%, -50%) translateX(calc(var(--fx) * -1)) rotate(var(--r1))
+      scale(1.15);
+  }
+}
+
+.ambient .smoke-puff {
+  opacity: var(--o);
+  animation: drift var(--t) ease-in-out infinite alternate;
+  animation-delay: var(--d);
+}
+
+/* ---------- Сцены ---------- */
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes sheet-down {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes medallion-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6) translateY(16px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+@keyframes shimmer {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.shimmer {
+  animation: shimmer 1.8s ease-in-out infinite;
+}
+
+@keyframes candle-flicker {
+  0%,
+  100% {
+    opacity: 0.85;
+    transform: scaleY(1);
+  }
+  40% {
+    opacity: 1;
+    transform: scaleY(1.06);
+  }
+  70% {
+    opacity: 0.75;
+    transform: scaleY(0.96);
+  }
+}
+
+@keyframes card-deal {
+  from {
+    opacity: 0;
+    transform: translateY(-40px) rotate(-8deg) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.card-deal {
+  animation: card-deal 520ms var(--ease-mystic) both;
+  animation-delay: calc(var(--i, 0) * 110ms);
+}
+
+@keyframes card-shuffle {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0);
+  }
+  25% {
+    transform: translateX(var(--sx)) rotate(var(--sr));
+  }
+  50% {
+    transform: translateX(0) rotate(0);
+  }
+  75% {
+    transform: translateX(calc(var(--sx) * -1)) rotate(calc(var(--sr) * -1));
+  }
+}
+
+.card-shuffle {
+  animation: card-shuffle 900ms ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .avatar-breathe {
+  .ambient,
+  .wisp {
+    display: none;
+  }
+  .avatar-breathe,
+  .card-shuffle,
+  .shimmer,
+  .step-in,
+  .rise-in,
+  .card-deal {
     animation: none;
+  }
+}
+
+@keyframes score-fill {
+  from {
+    stroke-dashoffset: var(--ring);
   }
 }
