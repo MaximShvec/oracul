@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { apiFetch } from "@/lib/api/browser";
 import type { PlaceHit } from "@/lib/geo/geonames";
 
@@ -20,6 +20,12 @@ function Label({ text, children }: { text: string; children: ReactNode }) {
       <span className="mt-2 block">{children}</span>
     </label>
   );
+}
+
+function today(): string {
+  const now = new Date();
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
 export function BirthFields<T extends BirthFieldValues>({
@@ -43,10 +49,12 @@ export function BirthFields<T extends BirthFieldValues>({
 }) {
   const [query, setQuery] = useState(draft.placeLabel);
   const [hits, setHits] = useState<PlaceHit[]>([]);
+  // Подпись выбранного города: по ней поиск не запускаем, иначе список откроется снова.
+  const picked = useRef(draft.placeLabel);
 
   useEffect(() => {
     const text = query.trim();
-    if (text.length < 2) return;
+    if (text.length < 2 || query === picked.current) return;
     const controller = new AbortController();
     const timer = setTimeout(() => {
       void apiFetch(`/api/v1/geo/search?q=${encodeURIComponent(text)}`, {
@@ -71,6 +79,8 @@ export function BirthFields<T extends BirthFieldValues>({
         <input
           type="date"
           required
+          min="1900-01-01"
+          max={today()}
           value={draft.birthDate}
           onChange={(event) => onDraft({ ...draft, birthDate: event.target.value })}
           className="field text-lg"
@@ -81,7 +91,6 @@ export function BirthFields<T extends BirthFieldValues>({
           <input
             type="time"
             value={draft.birthTime}
-            disabled={!draft.birthTimeKnown}
             onChange={(event) =>
               onDraft({ ...draft, birthTime: event.target.value, birthTimeKnown: true })
             }
@@ -141,7 +150,8 @@ export function BirthFields<T extends BirthFieldValues>({
                   type="button"
                   className="min-h-12 w-full px-4 text-left text-parchment"
                   onClick={() => {
-                    setQuery(`${hit.name}, ${hit.country}`);
+                    picked.current = `${hit.name}, ${hit.country}`;
+                    setQuery(picked.current);
                     setHits([]);
                     onPlace(hit);
                   }}

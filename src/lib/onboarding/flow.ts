@@ -1,4 +1,5 @@
 import { characterIds, genders, type CharacterId, type Gender } from "@/lib/shared";
+import { isPlausibleBirthDate } from "@/lib/shared/profile";
 
 export type { CharacterId, Gender };
 
@@ -75,6 +76,6 @@ export function stepReady(step: OnboardingStep, draft: OnboardingDraft): boolean
   if (step === "gender") return genders.includes(draft.gender as Gender);
   if (step === "character") return characterIds.includes(draft.character as CharacterId);
   if (step === "name") return draft.name.trim().length > 0;
-  if (step === "birth") return /^\d{4}-\d{2}-\d{2}$/.test(draft.birthDate);
+  if (step === "birth") return isPlausibleBirthDate(draft.birthDate);
   return true;
 }

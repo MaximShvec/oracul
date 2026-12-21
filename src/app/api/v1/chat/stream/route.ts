@@ -5,7 +5,12 @@ import { withAuth } from "@/lib/api/with-auth";
 import { billing } from "@/lib/billing";
 import { afterAssistantMessage } from "@/lib/chat/after";
 import { chatStreamSchema } from "@/lib/chat/schema";
-import { contextFor, ensureConversation, insertMessage } from "@/lib/chat/store";
+import {
+  contextFor,
+  ensureConversation,
+  insertMessage,
+  recentMessages,
+} from "@/lib/chat/store";
 import { streamCompletion } from "@/lib/llm";
 import { logger } from "@/lib/log";
 import {
@@ -87,14 +92,19 @@ export const POST = withAuth(async ({ request, user }) => {
   }
 
   const conversation = await ensureConversation(user.id, characterId);
-  await insertMessage({
-    conversationId: conversation.id,
-    userId: user.id,
-    role: "user",
-    content: message,
-    mode,
-    payload: payload ?? null,
-  });
+  // Повтор после ошибки: реплика уже сохранена и ответа на неё нет, второй раз не пишем.
+  const [last] = await recentMessages(conversation.id, 1);
+  const retry = last?.role === "user" && last.content === message && last.mode === mode;
+  if (!retry) {
+    await insertMessage({
+      conversationId: conversation.id,
+      userId: user.id,
+      role: "user",
+      content: message,
+      mode,
+      payload: payload ?? null,
+    });
+  }
 
   const context = await contextFor({
     userId: user.id,

@@ -241,7 +241,16 @@ export function OnboardingFlow() {
               {t("disclaimer")}
             </p>
             <div className="mt-7 space-y-2">
-              <Check checked={terms} onChange={setTerms} label={t("terms")} />
+              <Check
+                checked={terms}
+                onChange={setTerms}
+                label={t.rich("terms", {
+                  terms: (chunks) => <LegalLink href="/legal/termos-de-uso">{chunks}</LegalLink>,
+                  privacy: (chunks) => (
+                    <LegalLink href="/legal/politica-de-privacidade">{chunks}</LegalLink>
+                  ),
+                })}
+              />
               <Check checked={marketing} onChange={setMarketing} label={t("marketing")} />
             </div>
             {saveError ? <p className="mt-4 text-candle">{t("saveError")}</p> : null}
@@ -445,6 +454,21 @@ function Seal({ active }: { active: boolean }) {
   );
 }
 
+/** Документ открывается в новой вкладке, чтобы не потерять заполненный онбординг. */
+function LegalLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener"
+      className="text-[#f1d99a] underline decoration-gold/40 underline-offset-4"
+      onClick={(event) => event.stopPropagation()}
+    >
+      {children}
+    </a>
+  );
+}
+
 function Check({
   checked,
   onChange,
@@ -452,7 +476,7 @@ function Check({
 }: {
   checked: boolean;
   onChange: (checked: boolean) => void;
-  label: string;
+  label: ReactNode;
 }) {
   return (
     <label className="flex min-h-12 cursor-pointer items-start gap-3.5 py-1 text-[0.95rem] leading-snug text-parchment/85">
@@ -474,7 +498,7 @@ function Check({
           }`}
         />
       </span>
-      {label}
+      <span>{label}</span>
     </label>
   );
 }

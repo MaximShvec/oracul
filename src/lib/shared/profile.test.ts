@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { onboardingGaps, patchMeSchema } from "./profile";
+import { isPlausibleBirthDate, onboardingGaps, patchMeSchema } from "./profile";
 
 it("accepts a partial profile patch", () => {
   const parsed = patchMeSchema.parse({
@@ -39,4 +39,14 @@ it("lists what is missing before onboarding can complete", () => {
       termsAccepted: true,
     }),
   ).toEqual([]);
+});
+
+it("rejects birth dates in the future or before 1900", () => {
+  const now = new Date("2026-12-21T12:00:00Z");
+  expect(isPlausibleBirthDate("1992-03-14", now)).toBe(true);
+  expect(isPlausibleBirthDate("2026-12-22", now)).toBe(true);
+  expect(isPlausibleBirthDate("2027-01-05", now)).toBe(false);
+  expect(isPlausibleBirthDate("1899-12-31", now)).toBe(false);
+  expect(isPlausibleBirthDate("", now)).toBe(false);
+  expect(patchMeSchema.safeParse({ birthDate: "3000-01-01" }).success).toBe(false);
 });

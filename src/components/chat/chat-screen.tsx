@@ -141,9 +141,15 @@ export function ChatScreen() {
         `/api/v1/conversations/${character}/messages?limit=30`,
       );
       if (!cancelled && loaded.ok) {
-        const body = (await loaded.json()) as { messages: ChatRow[] };
+        const body = (await loaded.json()) as {
+          messages: (ChatRow & { mode?: string | null })[];
+        };
+        // Служебная реплика приветствия: пользователь её не писал.
         setRows(
-          body.messages.filter((row) => row.role === "user" || row.role === "assistant"),
+          body.messages
+            .filter((row) => row.role === "assistant" || row.role === "user")
+            .filter((row) => !(row.role === "user" && row.mode === "welcome"))
+            .map(({ id, role, content }) => ({ id, role, content })),
         );
       }
       if (!cancelled) {
@@ -175,7 +181,12 @@ export function ChatScreen() {
   }, [setCharacter]);
 
   const send = useCallback(
-    async (mode: ChatMode, message: string, payload?: Record<string, unknown>) => {
+    async (
+      mode: ChatMode,
+      message: string,
+      payload?: Record<string, unknown>,
+      options?: { retry?: boolean },
+    ) => {
       const text = message.trim();
       if (!text || busy) return;
       if (mode === "natal") setChartOffer(true);
@@ -190,12 +201,17 @@ export function ChatScreen() {
       setAvatarState("thinking");
       replyRef.current = "";
       const assistantId = localId();
-      setRows((current) => [
-        ...current,
-        { id: localId(), role: "user", content: text },
-        { id: assistantId, role: "assistant", content: "" },
-      ]);
-      setDraft("");
+      const retried = options?.retry === true;
+      setRows((current) => {
+        // Повтор: прошлая реплика пользователя уже на экране, второй раз её не добавляем.
+        const base = retried
+          ? current.filter((row) => row.role !== "assistant" || row.content)
+          : current;
+        const user: ChatRow[] =
+          mode === "welcome" || retried ? [] : [{ id: localId(), role: "user", content: text }];
+        return [...base, ...user, { id: assistantId, role: "assistant", content: "" }];
+      });
+      if (!retried) setDraft("");
       const controller = new AbortController();
       try {
         const response = await apiFetch("/api/v1/chat/stream", {
@@ -546,7 +562,9 @@ export function ChatScreen() {
                   className="btn btn-ghost min-h-10 px-4 text-[0.65rem]"
                   onClick={() => {
                     const last = lastRequest.current;
-                    if (last) void send(last.mode, last.message, last.payload);
+                    if (last) {
+                      void send(last.mode, last.message, last.payload, { retry: true });
+                    }
                   }}
                 >
                   {t("retry")}

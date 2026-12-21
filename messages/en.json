@@ -12,10 +12,6 @@
     "loading": "Opening the veil…",
     "authError": "I couldn't open a session. Try again.",
     "retry": "Try again",
-    "onboardingTitle": "Begin",
-    "onboardingLead": "The entrance ritual comes in the next step.",
-    "chatTitle": "Chat",
-    "chatLead": "The conversation is still being prepared.",
     "tarotTitle": "Tarot",
     "tarotLead": "The readings you have already opened stay here.",
     "dreamsTitle": "Dreams",
@@ -24,8 +20,7 @@
     "chartLead": "The sky on the day you were born.",
     "compatTitle": "Compatibility",
     "compatLead": "Two skies, side by side.",
-    "profileTitle": "Profile",
-    "profileLead": "Your profile is on its way."
+    "profileTitle": "Profile"
   },
   "onboarding": {
     "progress": "Step {current} of {total}",
@@ -53,7 +48,7 @@
     "birthPlace": "Place",
     "birthPlacePlaceholder": "City",
     "consentTitle": "Before the cards open",
-    "terms": "I accept the terms and the privacy policy",
+    "terms": "I accept the <terms>terms of use</terms> and the <privacy>privacy policy</privacy>",
     "marketing": "I want messages and news",
     "disclaimer": "Entertainment. It does not replace medical, psychological, legal, or financial advice.",
     "finish": "Enter",

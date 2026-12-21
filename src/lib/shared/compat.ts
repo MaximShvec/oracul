@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { characterIdSchema } from "./profile";
+import { birthDateSchema, characterIdSchema } from "./profile";
 
 export const PARTNER_LIMIT = 5;
 
@@ -10,7 +10,7 @@ const clockTime = z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/);
 
 const partnerShape = {
   name: z.string().trim().min(1).max(80),
-  birthDate: z.iso.date(),
+  birthDate: birthDateSchema,
   birthTime: clockTime.nullable().optional(),
   birthLat: z.number().gte(-90).lte(90).nullable().optional(),
   birthLon: z.number().gte(-180).lte(180).nullable().optional(),

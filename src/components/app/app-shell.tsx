@@ -38,16 +38,19 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <VeilProvider>
       <div className="grain relative min-h-dvh">
+        {/* Фон с картинкой только на десктопе: на телефоне файл даже не запрашивается. */}
         <div
           aria-hidden
-          className="pointer-events-none fixed inset-0 hidden md:block"
-          style={{
-            backgroundImage:
-              "radial-gradient(ellipse at 12% 50%, rgba(90,20,36,0.55), transparent 42%), radial-gradient(ellipse at 88% 40%, rgba(42,23,69,0.9), transparent 46%), url(/bg-desktop.webp)",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-        />
+          className="pointer-events-none fixed inset-0 hidden bg-cover bg-center md:block md:bg-[url(/bg-desktop.webp)]"
+        >
+          <div
+            className="absolute inset-0"
+            style={{
+              backgroundImage:
+                "radial-gradient(ellipse at 12% 50%, rgba(90,20,36,0.55), transparent 42%), radial-gradient(ellipse at 88% 40%, rgba(42,23,69,0.9), transparent 46%)",
+            }}
+          />
+        </div>
         <div
           className="relative mx-auto flex min-h-dvh w-full flex-col md:w-[480px] md:shadow-[0_0_80px_rgba(0,0,0,0.8)]"
           style={{

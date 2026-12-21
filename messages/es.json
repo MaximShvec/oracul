@@ -12,10 +12,6 @@
     "loading": "Abriendo el velo…",
     "authError": "No pude abrir una sesión. Inténtalo de nuevo.",
     "retry": "Intentar de nuevo",
-    "onboardingTitle": "Empezar",
-    "onboardingLead": "El ritual de entrada llega en el siguiente paso.",
-    "chatTitle": "Chat",
-    "chatLead": "La conversación todavía se está preparando.",
     "tarotTitle": "Tarot",
     "tarotLead": "Las lecturas que ya abriste quedan aquí.",
     "dreamsTitle": "Sueños",
@@ -24,8 +20,7 @@
     "chartLead": "El cielo del día en que naciste.",
     "compatTitle": "Compatibilidad",
     "compatLead": "Dos cielos, uno junto al otro.",
-    "profileTitle": "Perfil",
-    "profileLead": "Tu perfil llega pronto."
+    "profileTitle": "Perfil"
   },
   "onboarding": {
     "progress": "Paso {current} de {total}",
@@ -53,7 +48,7 @@
     "birthPlace": "Lugar",
     "birthPlacePlaceholder": "Ciudad",
     "consentTitle": "Antes de abrir las cartas",
-    "terms": "Acepto los términos y la política de privacidad",
+    "terms": "Acepto los <terms>términos de uso</terms> y la <privacy>política de privacidad</privacy>",
     "marketing": "Quiero recibir mensajes y novedades",
     "disclaimer": "Entretenimiento. No sustituye el asesoramiento médico, psicológico, jurídico o financiero.",
     "finish": "Entrar",

@@ -12,13 +12,24 @@ export const localeSchema = z.enum(locales);
 
 const clockTime = z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/);
 
+/** Дата рождения: не раньше 1900 года и не в будущем (сутки запаса на часовые пояса). */
+export function isPlausibleBirthDate(value: string, now = new Date()): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const latest = new Date(now.getTime() + 86_400_000).toISOString().slice(0, 10);
+  return value >= "1900-01-01" && value <= latest;
+}
+
+export const birthDateSchema = z.iso
+  .date()
+  .refine((value) => isPlausibleBirthDate(value), "birth date out of range");
+
 export const patchMeSchema = z
   .object({
     displayName: z.string().trim().min(1).max(80),
     gender: genderSchema,
     locale: localeSchema,
     timezone: z.string().trim().min(1).max(80),
-    birthDate: z.iso.date(),
+    birthDate: birthDateSchema,
     birthTime: clockTime.nullable(),
     birthTimeKnown: z.boolean(),
     birthPlace: z.string().trim().max(200).nullable(),
