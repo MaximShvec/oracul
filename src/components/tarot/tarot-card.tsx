@@ -3,6 +3,7 @@
 import type { CSSProperties } from "react";
 import { useTranslations } from "next-intl";
 import type { DrawnCardView } from "@/lib/shared/tarot";
+import { CardPlate } from "./card-plate";
 import { cardBackUrl, cardFaceUrl } from "./preload";
 
 const hiddenFace = {
@@ -57,20 +58,23 @@ export function TarotCard({
             className="absolute inset-0 h-full w-full rounded-lg object-cover shadow-[0_0_0_1px_rgba(201,162,75,0.45),0_10px_24px_-8px_rgba(0,0,0,0.9)]"
             style={hiddenFace}
           />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={cardFaceUrl(card.cardId)}
-            alt=""
-            decoding="async"
-            draggable={false}
-            className="absolute inset-0 h-full w-full rounded-lg object-cover shadow-[0_0_0_1px_rgba(217,182,100,0.7),0_0_22px_-4px_rgba(201,162,75,0.55)]"
-            style={{
-              ...hiddenFace,
-              transform: card.reversed
-                ? "rotateY(180deg) rotate(180deg)"
-                : "rotateY(180deg)",
-            }}
-          />
+          <span
+            className="absolute inset-0 overflow-hidden rounded-lg shadow-[0_0_0_1px_rgba(217,182,100,0.7),0_0_22px_-4px_rgba(201,162,75,0.55)]"
+            style={{ ...hiddenFace, transform: "rotateY(180deg)" }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={cardFaceUrl(card.cardId)}
+              alt=""
+              decoding="async"
+              draggable={false}
+              className="h-full w-full object-cover"
+              style={card.reversed ? { transform: "rotate(180deg)" } : undefined}
+            />
+            <span className="card-patina" />
+            <CardPlate reversed={card.reversed} />
+            {faceUp && <span className="card-glint" />}
+          </span>
         </span>
       </button>
       <figcaption

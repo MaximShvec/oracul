@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Icon } from "@/components/ui/icons";
 import type { DrawnCardView } from "@/lib/shared/tarot";
+import { CardPlate } from "./card-plate";
 import { cardFaceUrl } from "./preload";
 
 export type CardFocus = { card: DrawnCardView; origin: DOMRect | null };
@@ -125,14 +126,15 @@ export function TarotLightbox({
             className="absolute inset-0 h-full w-full object-cover transition-opacity duration-500"
             style={{ opacity: sharp ? 1 : 0 }}
           />
+          <span className="card-patina" />
         </div>
+        <CardPlate name={card.name} reversed={card.reversed} />
       </div>
       <div
         className="relative mt-6 text-center transition-all duration-500"
         style={{ opacity: open ? 1 : 0, transform: open ? "none" : "translateY(10px)" }}
       >
-        <p className="text-gilded font-display text-2xl">{card.name}</p>
-        <p className="mt-1 font-serif text-lg text-parchment/75 italic">
+        <p className="font-serif text-xl text-parchment/80 italic">
           {card.positionName}
           {card.reversed ? ` · ${t("reversed")}` : ""}
         </p>
