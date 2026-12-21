@@ -299,10 +299,24 @@ export function SmokeVeil({ phase }: { phase: VeilPhase }) {
         className="veil-dark absolute inset-0"
         style={{
           background:
-            "radial-gradient(120% 80% at 50% 45%, rgba(42,23,69,0.96), #0e0b1f 72%)",
+            "radial-gradient(110% 75% at 50% 48%, rgba(30,14,48,0.97), #07050f 70%)",
         }}
       />
       <Puffs puffs={veilPuffs} />
+      <div
+        className="veil-glow pointer-events-none absolute inset-0 mix-blend-screen"
+        style={{
+          background:
+            "radial-gradient(38% 26% at 50% 52%, rgba(243,181,98,0.22), rgba(201,162,75,0.08) 45%, transparent 70%)",
+        }}
+      />
+      <div
+        className="veil-dark pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(0,0,0,0.65) 100%)",
+        }}
+      />
     </div>
   );
 }

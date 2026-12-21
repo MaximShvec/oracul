@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { AvatarStage, useAvatar } from "@/components/avatar";
 import { DailyScene } from "@/components/chat/daily-scene";
@@ -13,10 +14,11 @@ import { SpreadPicker } from "@/components/tarot/spread-picker";
 import { SpreadStrip } from "@/components/tarot/spread-strip";
 import { TarotLightbox, type CardFocus } from "@/components/tarot/tarot-lightbox";
 import { Icon, type IconName } from "@/components/ui/icons";
+import { Portrait } from "@/components/ui/portrait";
 import { track, trackOnce } from "@/lib/analytics/client";
 import { apiFetch, readSse } from "@/lib/api/browser";
 import { recordEngagement } from "@/lib/pwa/record";
-import { characters } from "@/lib/shared";
+import { characters, type CharacterId } from "@/lib/shared";
 import { localDate } from "@/lib/shared/daily";
 import { isClarifyingQuestion } from "@/lib/shared/dreams";
 import { drawnReadingSchema, type DrawnReading, type SpreadId } from "@/lib/shared/tarot";
@@ -74,6 +76,19 @@ const actions: {
 const chipClass =
   "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-3.5 text-[0.9rem] transition-colors duration-300 disabled:opacity-40";
 
+async function loadRows(character: CharacterId): Promise<ChatRow[] | null> {
+  const loaded = await apiFetch(`/api/v1/conversations/${character}/messages?limit=30`);
+  if (!loaded.ok) return null;
+  const body = (await loaded.json()) as {
+    messages: (ChatRow & { mode?: string | null })[];
+  };
+  // Служебная реплика приветствия: пользователь её не писал.
+  return body.messages
+    .filter((row) => row.role === "assistant" || row.role === "user")
+    .filter((row) => !(row.role === "user" && row.mode === "welcome"))
+    .map(({ id, role, content }) => ({ id, role, content }));
+}
+
 export function ChatScreen() {
   const t = useTranslations("chat");
   const tarot = useTranslations("tarot");
@@ -110,6 +125,7 @@ export function ChatScreen() {
   const [dreaming, setDreaming] = useState(false);
   const [chartOffer, setChartOffer] = useState(false);
   const replyRef = useRef("");
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     const viewport = window.visualViewport;
@@ -136,22 +152,8 @@ export function ChatScreen() {
         const id = body.profile?.defaultCharacter;
         if (id === "luna" || id === "dante") setCharacter(id);
       }
-      const character = useAvatar.getState().characterId;
-      const loaded = await apiFetch(
-        `/api/v1/conversations/${character}/messages?limit=30`,
-      );
-      if (!cancelled && loaded.ok) {
-        const body = (await loaded.json()) as {
-          messages: (ChatRow & { mode?: string | null })[];
-        };
-        // Служебная реплика приветствия: пользователь её не писал.
-        setRows(
-          body.messages
-            .filter((row) => row.role === "assistant" || row.role === "user")
-            .filter((row) => !(row.role === "user" && row.mode === "welcome"))
-            .map(({ id, role, content }) => ({ id, role, content })),
-        );
-      }
+      const loaded = await loadRows(useAvatar.getState().characterId);
+      if (!cancelled && loaded) setRows(loaded);
       if (!cancelled) {
         setReady(true);
         const mode = new URLSearchParams(window.location.search).get("mode");
@@ -385,6 +387,38 @@ export function ChatScreen() {
     void send("tarot", text, { readingId: spreadView.readingId });
   };
 
+  const switchCharacter = () => {
+    if (busy || shuffling) return;
+    const next: CharacterId = characterId === "luna" ? "dante" : "luna";
+    track("character_selected", { character: next, source: "chat" });
+    swap(() => {
+      drawGeneration.current += 1;
+      setCharacter(next);
+      setRows([]);
+      setSpreadView(null);
+      setFocus(null);
+      setError(null);
+      setChartOffer(false);
+      setDreaming(false);
+      setScene("chat");
+      setHistory("closed");
+      welcomed.current = false;
+      setReady(false);
+      void loadRows(next).then((loaded) => {
+        if (useAvatar.getState().characterId !== next) return;
+        if (loaded) setRows(loaded);
+        setReady(true);
+      });
+    });
+    // Выбор запоминаем: в следующий раз чат откроется с тем же персонажем.
+    void apiFetch("/api/v1/me", {
+      method: "PATCH",
+      body: JSON.stringify({ defaultCharacter: next }),
+    }).then(async (response) => {
+      if (response.ok) queryClient.setQueryData(["me"], await response.json());
+    });
+  };
+
   const openDaily = () => {
     if (scene === "daily") return;
     swap(() => setScene("daily"));
@@ -395,6 +429,7 @@ export function ChatScreen() {
   const lastAssistant = [...preview].reverse().find((row) => row.role === "assistant");
   const dimmed = history !== "closed" || scene === "daily";
   const name = characters[characterId].name;
+  const other: CharacterId = characterId === "luna" ? "dante" : "luna";
 
   return (
     <div
@@ -430,6 +465,18 @@ export function ChatScreen() {
             {name}
           </p>
         </div>
+        <button
+          type="button"
+          onClick={switchCharacter}
+          disabled={busy || shuffling}
+          aria-label={t("switchTo", { name: characters[other].name })}
+          className="ml-auto mr-3 flex h-11 items-center gap-2 rounded-full py-1 pr-3 pl-1 text-parchment/80 transition-opacity disabled:opacity-40"
+        >
+          <Portrait characterId={other} className="h-9 w-9" />
+          <span className="font-display text-[0.6rem] tracking-[0.25em] uppercase">
+            {characters[other].name}
+          </span>
+        </button>
         <button
           type="button"
           aria-label={t("daily")}

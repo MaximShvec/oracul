@@ -77,7 +77,8 @@
     "daily": "Message of the day",
     "dailyPrompt": "What is today's message?",
     "numerology": "Numerology",
-    "numerologyPrompt": "I want to see my numbers."
+    "numerologyPrompt": "I want to see my numbers.",
+    "switchTo": "Talk to {name}"
   },
   "pwa": {
     "installTitle": "{name} wants to be closer",

@@ -300,22 +300,68 @@ body {
   }
 }
 
+/* Завеса: тёмный дым с подсветкой свечи изнутри, как в кадре кино, а не серый туман. */
+.veil .smoke-puff {
+  filter: brightness(0.42) saturate(1.4) contrast(1.15);
+}
+
+@keyframes veil-glow-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes veil-glow-out {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  35% {
+    opacity: 0.85;
+    transform: scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
 .veil[data-phase="cover"] .veil-dark {
-  animation: veil-dark-in 560ms var(--ease-mystic) both;
+  animation: veil-dark-in 420ms var(--ease-mystic) both;
 }
 
 .veil[data-phase="reveal"] .veil-dark {
-  animation: veil-dark-out 820ms ease-in both;
+  animation: veil-dark-out 700ms ease-in both;
+}
+
+.veil[data-phase="cover"] .veil-glow {
+  animation: veil-glow-in 450ms var(--ease-mystic) both;
+}
+
+.veil[data-phase="reveal"] .veil-glow {
+  animation: veil-glow-out 900ms ease-out both;
 }
 
 .veil[data-phase="cover"] .smoke-puff {
-  animation: veil-puff-in 650ms var(--ease-mystic) both;
-  animation-delay: var(--d);
+  animation: veil-puff-in 480ms var(--ease-mystic) both;
+  animation-delay: calc(var(--d) * 0.6);
 }
 
 .veil[data-phase="reveal"] .smoke-puff {
-  animation: veil-puff-out 1350ms cubic-bezier(0.4, 0, 0.3, 1) both;
+  animation: veil-puff-out 1000ms cubic-bezier(0.4, 0, 0.3, 1) both;
   animation-delay: calc(var(--d) * 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .veil .smoke-puff,
+  .veil .veil-glow {
+    animation: none !important;
+  }
 }
 
 /* Клуб дыма, проплывающий по сцене персонажа (стык петли, смена состояния). */

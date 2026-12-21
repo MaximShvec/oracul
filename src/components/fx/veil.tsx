@@ -15,8 +15,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { SmokeVeil, smokeTextures, type VeilPhase } from "./smoke";
 
-const COVER_MS = 600;
-const REVEAL_MS = 1450;
+const COVER_MS = 450;
+const REVEAL_MS = 1150;
 // Если новая страница так и не отрисовалась, завеса всё равно уходит.
 const STUCK_MS = 6000;
 
