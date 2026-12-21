@@ -10,6 +10,12 @@ const nextConfig: NextConfig = {
   output: "standalone",
   // PostHog ходит на /ingest/*; без этого Next обрежет слэш и запрос сломается.
   skipTrailingSlashRedirect: true,
+  // geo-tz читает .dat через __dirname: в бандле путь ломается (/ROOT/...), а standalone-трейс
+  // файл не видит. Пакет оставляем внешним и кладём в образ только нужные данные.
+  serverExternalPackages: ["geo-tz"],
+  outputFileTracingIncludes: {
+    "/api/v1/geo/search": ["./node_modules/geo-tz/data/timezones-1970.geojson.*"],
+  },
   // `pnpm dev:lan`: телефон открывает dev-сервер по адресу из локальной сети.
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*"],
   async headers() {

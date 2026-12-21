@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { allowAnonymousAccount } from "@/lib/billing/budget";
+import { allowAnonymousAccount, releaseAnonymousAccount } from "@/lib/billing/budget";
 import { clientIp } from "@/lib/api/ip";
 import { errorJson } from "@/lib/api/http";
 import { rateLimiter } from "@/lib/api/rate-limit";
@@ -41,6 +41,7 @@ export async function POST(request: Request) {
 
   const { data, error } = await supabase.auth.signInAnonymously();
   if (error || !data.user) {
+    if (!local) releaseAnonymousAccount(ip);
     logger.error({ code: error?.code, ip }, "anonymous sign-in failed");
     return errorJson("auth_failed", "Could not start a session.", 500);
   }

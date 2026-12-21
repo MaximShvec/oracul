@@ -26,7 +26,11 @@ export const GET = withAuth(async ({ request }) => {
     if (error instanceof GeoNotConfiguredError) {
       return errorJson("geo_unavailable", "Place search is not configured.", 503);
     }
-    logger.error("place search failed");
+    // Текст ошибки GeoNames или сети, без запроса пользователя.
+    logger.error(
+      { err: error instanceof Error ? `${error.name}: ${error.message}` : "error" },
+      "place search failed",
+    );
     return errorJson("geo_failed", "Place search failed.", 502);
   }
 });

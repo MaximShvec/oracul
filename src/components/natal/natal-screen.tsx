@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useAvatar } from "@/components/avatar";
 import { ChartWheel } from "@/components/natal/chart-wheel";
 import { ShareButton } from "@/components/share/share-button";
@@ -11,6 +11,7 @@ import { Portrait } from "@/components/ui/portrait";
 import { SectionTitle } from "@/components/ui/section-title";
 import { track } from "@/lib/analytics/client";
 import { apiFetch, readSse } from "@/lib/api/browser";
+import { plainReply } from "@/lib/shared/text";
 import {
   natalSections,
   type NatalChartView,
@@ -216,8 +217,8 @@ export function NatalScreen() {
             />
             <h2 className="text-gilded font-display text-lg">{sections(open)}</h2>
           </div>
-          <p className="mt-3 font-serif text-[1.2rem] leading-snug text-parchment">
-            {reading ||
+          <p className="mt-3 font-serif text-[1.2rem] leading-snug whitespace-pre-line text-parchment">
+            {plainReply(reading) ||
               (readingBusy ? (
                 <span className="text-parchment/60 italic">{t("reading")}</span>
               ) : (
@@ -233,6 +234,7 @@ export function NatalScreen() {
 }
 
 function PositionTable({ chart }: { chart: NatalChartView }) {
+  const format = useFormatter();
   const t = useTranslations("natal");
   const signs = useTranslations("natal.signs");
   const bodies = useTranslations("natal.bodies");
@@ -259,7 +261,11 @@ function PositionTable({ chart }: { chart: NatalChartView }) {
                 {signs(body.sign as "aries")}
               </td>
               <td className="py-2.5 text-right text-mist tabular-nums">
-                {body.degree.toFixed(1)}°
+                {format.number(body.degree, {
+                  minimumFractionDigits: 1,
+                  maximumFractionDigits: 1,
+                })}
+                °
               </td>
               <td className="py-2.5 text-right text-mist tabular-nums">
                 {body.house ?? "—"}
@@ -273,6 +279,7 @@ function PositionTable({ chart }: { chart: NatalChartView }) {
 }
 
 function AspectList({ chart }: { chart: NatalChartView }) {
+  const format = useFormatter();
   const bodies = useTranslations("natal.bodies");
   const aspectNames = useTranslations("natal.aspects");
   const tight = [...chart.aspects]
@@ -290,7 +297,10 @@ function AspectList({ chart }: { chart: NatalChartView }) {
           <span className="font-serif text-[0.95rem] text-[#f1d99a] italic">
             {aspectNames(aspect.type)}
           </span>{" "}
-          {bodies(aspect.b as "sun")} <span className="text-mist">· {aspect.orb}°</span>
+          {bodies(aspect.b as "sun")}{" "}
+          <span className="text-mist">
+            · {format.number(aspect.orb, { maximumFractionDigits: 1 })}°
+          </span>
         </li>
       ))}
     </ul>

@@ -21,6 +21,13 @@ export function allowAnonymousAccount(ip: string, now = new Date()): boolean {
   return true;
 }
 
+/** Вход не удался (например, Supabase недоступен): попытка не должна съедать дневной лимит IP. */
+export function releaseAnonymousAccount(ip: string, now = new Date()): void {
+  const current = created.get(ip);
+  if (!current || current.day !== now.toISOString().slice(0, 10)) return;
+  current.count = Math.max(0, current.count - 1);
+}
+
 export function resetAnonymousAccounts(): void {
   created.clear();
 }

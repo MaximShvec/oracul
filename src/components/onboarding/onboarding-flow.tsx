@@ -245,7 +245,9 @@ export function OnboardingFlow() {
                 checked={terms}
                 onChange={setTerms}
                 label={t.rich("terms", {
-                  terms: (chunks) => <LegalLink href="/legal/termos-de-uso">{chunks}</LegalLink>,
+                  terms: (chunks) => (
+                    <LegalLink href="/legal/termos-de-uso">{chunks}</LegalLink>
+                  ),
                   privacy: (chunks) => (
                     <LegalLink href="/legal/politica-de-privacidade">{chunks}</LegalLink>
                   ),

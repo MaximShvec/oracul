@@ -208,7 +208,9 @@ export function ChatScreen() {
           ? current.filter((row) => row.role !== "assistant" || row.content)
           : current;
         const user: ChatRow[] =
-          mode === "welcome" || retried ? [] : [{ id: localId(), role: "user", content: text }];
+          mode === "welcome" || retried
+            ? []
+            : [{ id: localId(), role: "user", content: text }];
         return [...base, ...user, { id: assistantId, role: "assistant", content: "" }];
       });
       if (!retried) setDraft("");

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useAvatar } from "@/components/avatar";
 import { VeilLink } from "@/components/fx/veil";
 import { BirthFields, type BirthFieldValues } from "@/components/onboarding/birth-fields";
@@ -15,7 +15,9 @@ import { apiFetch, readSse } from "@/lib/api/browser";
 import type { PlaceHit } from "@/lib/geo/geonames";
 import type { PartnerView, SynastryView } from "@/lib/shared/compat";
 import type { NatalPayload } from "@/lib/shared/natal";
+import { isPlausibleBirthDate } from "@/lib/shared/profile";
 import { sunSign } from "@/lib/shared/sun-sign";
+import { plainReply } from "@/lib/shared/text";
 
 const glyphs: Record<string, string> = {
   aries: "♈",
@@ -66,6 +68,7 @@ export function CompatScreen() {
     },
   });
 
+  const format = useFormatter();
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -240,7 +243,7 @@ export function CompatScreen() {
 
   const partners = partnersQuery.data;
   const natalReady = natalQuery.data.status === "ready";
-  const dateReady = /^\d{4}-\d{2}-\d{2}$/.test(draft.birthDate) && name.trim().length > 0;
+  const dateReady = isPlausibleBirthDate(draft.birthDate) && name.trim().length > 0;
 
   return (
     <div className="mt-7">
@@ -287,7 +290,11 @@ export function CompatScreen() {
                       {partner.name}
                     </span>
                     <span className="block text-[0.8rem] text-mist">
-                      {signs(sign as "aries")} · {partner.birthDate}
+                      {signs(sign as "aries")} ·{" "}
+                      {format.dateTime(new Date(`${partner.birthDate}T12:00:00Z`), {
+                        dateStyle: "short",
+                        timeZone: "UTC",
+                      })}
                     </span>
                   </span>
                 </button>
@@ -389,7 +396,7 @@ export function CompatScreen() {
 
       {reading && !view ? (
         <p className="step-in mt-5 font-serif text-lg text-parchment/85 italic">
-          {reading}
+          {plainReply(reading)}
         </p>
       ) : null}
 
@@ -432,7 +439,9 @@ export function CompatScreen() {
                           {aspectNames(aspect.type)}
                         </span>{" "}
                         {bodies(aspect.partnerBody as "sun")}{" "}
-                        <span className="text-mist">· {aspect.orb}°</span>
+                        <span className="text-mist">
+                          · {format.number(aspect.orb, { maximumFractionDigits: 1 })}°
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -443,8 +452,8 @@ export function CompatScreen() {
                   characterId={characterId}
                   className={`float-left mt-1 mr-3 h-11 w-11 ${readingBusy && !reading ? "shimmer" : ""}`}
                 />
-                <p className="font-serif text-[1.2rem] leading-snug text-parchment">
-                  {reading ||
+                <p className="font-serif text-[1.2rem] leading-snug whitespace-pre-line text-parchment">
+                  {plainReply(reading) ||
                     (readingBusy ? (
                       <span className="text-parchment/60 italic">{t("reading")}</span>
                     ) : (

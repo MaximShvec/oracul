@@ -59,9 +59,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           }}
           onFocusCapture={(event) => {
             const target = event.target;
+            // Навигацию прячем только под экранной клавиатурой. С мышью панель прыгала бы
+            // при потере фокуса, и клик по кнопке рядом с полем уходил в пустоту.
             if (
-              target instanceof HTMLInputElement ||
-              target instanceof HTMLTextAreaElement
+              (target instanceof HTMLInputElement ||
+                target instanceof HTMLTextAreaElement) &&
+              window.matchMedia("(pointer: coarse)").matches
             ) {
               setInputFocused(true);
             }

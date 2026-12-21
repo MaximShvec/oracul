@@ -9,6 +9,7 @@ import { Loader } from "@/components/ui/loader";
 import { Ornament } from "@/components/ui/ornament";
 import { apiFetch } from "@/lib/api/browser";
 import { dailyViewSchema, type DailyView } from "@/lib/shared/daily";
+import { plainReply } from "@/lib/shared/text";
 
 type State =
   { status: "loading" } | { status: "error" } | { status: "ready"; view: DailyView };
@@ -80,7 +81,7 @@ export function DailyScene({ onClose }: { onClose: () => void }) {
           <div className="space-y-4">
             {view.personal ? (
               <p className="rise-in font-serif text-[1.4rem] leading-snug text-parchment first-letter:float-left first-letter:mr-2 first-letter:font-display first-letter:text-5xl first-letter:leading-[0.9] first-letter:text-gold">
-                {view.personal}
+                {plainReply(view.personal)}
               </p>
             ) : null}
             {view.personalStatus === "needs_birth" ? (
@@ -105,7 +106,7 @@ export function DailyScene({ onClose }: { onClose: () => void }) {
                   {t("forSign", { sign: signs(view.sign) })}
                 </h3>
                 <p className="mt-1.5 text-[0.95rem] leading-relaxed text-parchment/85">
-                  {view.signText}
+                  {plainReply(view.signText)}
                 </p>
               </section>
             ) : null}
