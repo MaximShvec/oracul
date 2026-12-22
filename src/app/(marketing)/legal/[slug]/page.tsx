@@ -21,7 +21,10 @@ export async function generateMetadata({
   const { slug } = await params;
   if (!isLegalSlug(slug)) return {};
   const source = await readLegal(slug);
-  return { title: `${titleOf(source)} — Oracul` };
+  return {
+    title: `${titleOf(source)} — Oracul`,
+    alternates: { canonical: `/legal/${slug}` },
+  };
 }
 
 export default async function LegalDocumentPage({

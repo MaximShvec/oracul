@@ -6,6 +6,9 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
+const appHost = new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000")
+  .hostname;
+
 const nextConfig: NextConfig = {
   output: "standalone",
   // PostHog ходит на /ingest/*; без этого Next обрежет слэш и запрос сломается.
@@ -18,8 +21,25 @@ const nextConfig: NextConfig = {
   },
   // `pnpm dev:lan`: телефон открывает dev-сервер по адресу из локальной сети.
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*"],
+  // Один адрес сайта для поиска: www уходит на основной домен.
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: `www.${appHost}` }],
+        destination: `https://${appHost}/:path*`,
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
+      {
+        // Старый адрес работает (там живут сессии и установленные PWA), но в поиск не попадает.
+        source: "/:path*",
+        has: [{ type: "host", value: "(?<sslip>.*)\\.sslip\\.io" }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
       {
         // Браузер должен всегда видеть свежий service worker.
         source: "/serwist/:path*",

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Cinzel, Cormorant_Garamond, Inter } from "next/font/google";
 import type { ReactNode } from "react";
 import { t } from "@/i18n";
+import { siteUrl } from "@/lib/seo/site";
 import "./globals.css";
 
 const cinzel = Cinzel({
@@ -24,6 +25,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
   title: t("home.title"),
   description: t("home.description"),
   applicationName: t("home.title"),
