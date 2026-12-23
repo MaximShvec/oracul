@@ -15,6 +15,8 @@ it("applies server defaults and coerces flags", () => {
   const env = parseServerEnv(serverFixture);
   expect(env.LIMITS_ENABLED).toBe(false);
   expect(env.LLM_DAILY_BUDGET_USD).toBe(5);
+  expect(env.VELAS_DAILY).toBe(15);
+  expect(env.LIMITS_ALLOWLIST).toEqual([]);
   expect(env.DEEPSEEK_API_KEY).toBe("deepseek");
 });
 
@@ -23,7 +25,11 @@ it("reads explicit server overrides", () => {
     ...serverFixture,
     LIMITS_ENABLED: "true",
     LLM_DAILY_BUDGET_USD: "12.5",
+    VELAS_DAILY: "20",
+    LIMITS_ALLOWLIST: " a, b ,",
   });
+  expect(env.VELAS_DAILY).toBe(20);
+  expect(env.LIMITS_ALLOWLIST).toEqual(["a", "b"]);
   expect(env.LIMITS_ENABLED).toBe(true);
   expect(env.LLM_DAILY_BUDGET_USD).toBe(12.5);
 });

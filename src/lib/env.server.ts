@@ -15,6 +15,8 @@ export function getServerEnv(): ServerEnv {
     GEONAMES_USERNAME: process.env.GEONAMES_USERNAME,
     ADMIN_EMAILS: process.env.ADMIN_EMAILS,
     LIMITS_ENABLED: process.env.LIMITS_ENABLED,
+    VELAS_DAILY: process.env.VELAS_DAILY,
+    LIMITS_ALLOWLIST: process.env.LIMITS_ALLOWLIST,
     LLM_DAILY_BUDGET_USD: process.env.LLM_DAILY_BUDGET_USD,
     CHAT_RATE_PER_MINUTE: process.env.CHAT_RATE_PER_MINUTE,
     CHAT_RATE_PER_DAY: process.env.CHAT_RATE_PER_DAY,

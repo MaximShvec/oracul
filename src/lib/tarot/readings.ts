@@ -145,12 +145,16 @@ export async function readingPrompt(userId: string, readingId: string) {
   const slots = asSlots(row.cards);
   if (!spread || !slots) return null;
   const locale = await localeOf(userId);
-  return formatReading({
+  return {
+    ...formatReading({
+      spreadId: spread.id,
+      question: row.question,
+      cards: slots,
+      locale,
+    }),
     spreadId: spread.id,
-    question: row.question,
-    cards: slots,
-    locale,
-  });
+    interpreted: row.messageId !== null,
+  };
 }
 
 export async function attachReadingMessage(

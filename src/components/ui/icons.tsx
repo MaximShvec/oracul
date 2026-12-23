@@ -15,7 +15,8 @@ export type IconName =
   | "chevronDown"
   | "share"
   | "plus"
-  | "feather";
+  | "feather"
+  | "candle";
 
 const paths: Record<IconName, ReactNode> = {
   orb: (
@@ -99,6 +100,12 @@ const paths: Record<IconName, ReactNode> = {
     <>
       <path d="M19.5 4.5c-6 0-11 4.5-11 11v4" />
       <path d="M8.5 15.5c4.5 0 9-3.5 11-11M8.5 11.5h5" />
+    </>
+  ),
+  candle: (
+    <>
+      <path d="M12 2.8c1.7 2 2.5 3.1 2.5 4.4a2.5 2.5 0 0 1-5 0c0-1.3.8-2.4 2.5-4.4z" />
+      <path d="M12 9.7v2.1M9 11.8h6v7.4H9zM6.5 19.2h11" />
     </>
   ),
 };

@@ -1,8 +1,9 @@
+import { randomUUID } from "node:crypto";
 import { after } from "next/server";
 import { errorJson, parseBody } from "@/lib/api/http";
 import { createSseResponse } from "@/lib/api/sse";
 import { withAuth } from "@/lib/api/with-auth";
-import { billing } from "@/lib/billing";
+import { billing, chargeableLength, refusalStatus, type Charge } from "@/lib/billing";
 import { afterAssistantMessage } from "@/lib/chat/after";
 import { chatStreamSchema } from "@/lib/chat/schema";
 import {
@@ -22,13 +23,14 @@ import {
 } from "@/lib/prompts";
 import { hasAnalyticsConsent, trackServer } from "@/lib/analytics/server";
 import { assessCrisis, recordSafety, sexualLimitNotice } from "@/lib/safety";
-import { leakedPrompt, promptLeakFallback } from "@/lib/safety/filter";
+import { leakedPrompt, looksLikeCrisis, promptLeakFallback } from "@/lib/safety/filter";
 import { loadNatalChart } from "@/lib/natal/load";
 import { formatNatalData } from "@/lib/natal/text";
 import { loadProfile } from "@/lib/api/profile";
 import { localDate } from "@/lib/shared/daily";
 import { formatNumerology, numerologyProfile } from "@/lib/shared/numerology";
 import { readingIdSchema } from "@/lib/shared/tarot";
+import { INSUFFICIENT_FUNDS, MESSAGE_COST, tarotCosts } from "@/lib/shared/velas";
 import { attachReadingMessage, readingPrompt } from "@/lib/tarot/readings";
 
 export const runtime = "nodejs";
@@ -40,6 +42,7 @@ export const POST = withAuth(async ({ request, user }) => {
 
   const { characterId, mode, message, payload } = parsed.data;
 
+  let charge: Charge = { cost: MESSAGE_COST, ref: `message:${randomUUID()}` };
   let readingId: string | null = null;
   let modeData: string | null = null;
   let vars: Record<string, string | undefined> | undefined;
@@ -53,6 +56,10 @@ export const POST = withAuth(async ({ request, user }) => {
     readingId = parsedId.data;
     modeData = prompt.modeData;
     vars = { spread_name: prompt.spreadName, question: prompt.question };
+    // Первое толкование стоит как расклад, следующие вопросы к нему — как сообщение.
+    if (!prompt.interpreted) {
+      charge = { cost: tarotCosts[prompt.spreadId], ref: `tarot:${readingId}` };
+    }
   }
 
   if (mode === "natal") {
@@ -84,16 +91,24 @@ export const POST = withAuth(async ({ request, user }) => {
     modeData = compatibilityNotComputed;
   }
 
-  const decision = await billing.canSpend(user.id, "message");
-  const analytics = hasAnalyticsConsent(request);
-  if (!decision.ok) {
-    void trackServer(user.id, "limit_reached", { kind: decision.code }, analytics);
-    return errorJson(decision.code, decision.message, 429);
+  const conversation = await ensureConversation(user.id, characterId);
+  const [last] = await recentMessages(conversation.id, 1);
+  // Приветствие персонаж начинает сам, поэтому оно бесплатно, но только в пустом диалоге.
+  if (mode === "welcome" && (!last || (last.role === "user" && last.mode === "welcome"))) {
+    charge = { ...charge, cost: 0 };
   }
 
-  const conversation = await ensureConversation(user.id, characterId);
+  const decision = await billing.canSpend(user.id, "message", charge);
+  const analytics = hasAnalyticsConsent(request);
+  // Человек в кризисе получает помощь и телефон CVV, даже если velas закончились.
+  const urgent =
+    !decision.ok && decision.code === INSUFFICIENT_FUNDS && looksLikeCrisis(message);
+  if (!decision.ok && !urgent) {
+    void trackServer(user.id, "limit_reached", { kind: decision.code }, analytics);
+    return errorJson(decision.code, decision.message, refusalStatus(decision.code));
+  }
+
   // Повтор после ошибки: реплика уже сохранена и ответа на неё нет, второй раз не пишем.
-  const [last] = await recentMessages(conversation.id, 1);
   const retry = last?.role === "user" && last.content === message && last.mode === mode;
   if (!retry) {
     await insertMessage({
@@ -150,6 +165,11 @@ export const POST = withAuth(async ({ request, user }) => {
         send("token", { text: crisis.reply });
         send("emotion", { emotion: "concern" });
         send("done", { messageId: saved.id, emotion: "concern" });
+        return;
+      }
+
+      if (!decision.ok) {
+        send("error", { code: decision.code, message: decision.message });
         return;
       }
 
@@ -227,11 +247,16 @@ export const POST = withAuth(async ({ request, user }) => {
           });
           if (today >= 3) send("notice", { text: sexualLimitNotice });
         }
-        await billing.spend(user.id, "message", costUsd);
+        const balance = await billing.spend(
+          user.id,
+          "message",
+          costUsd,
+          saved ? charge : undefined,
+        );
         if (saved && readingId) {
           await attachReadingMessage(user.id, readingId, saved.id);
         }
-        send("meta", { costUsd });
+        send("meta", { costUsd, balance });
         send("done", { messageId: saved?.id ?? null, emotion });
         if (saved) {
           after(() => {
@@ -252,7 +277,12 @@ export const POST = withAuth(async ({ request, user }) => {
             await attachReadingMessage(user.id, readingId, partial.id);
           }
         }
-        if (signal.aborted) return;
+        if (signal.aborted) {
+          if (!finished && chargeableLength(visible)) {
+            await billing.spend(user.id, "message", costUsd, charge);
+          }
+          return;
+        }
         logger.error(
           { err: error instanceof Error ? error.name : "error" },
           "chat stream failed",

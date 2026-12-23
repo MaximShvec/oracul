@@ -1,7 +1,8 @@
+import { createHash } from "node:crypto";
 import { errorJson } from "@/lib/api/http";
 import { createSseResponse } from "@/lib/api/sse";
 import { loadProfile } from "@/lib/api/profile";
-import { billing } from "@/lib/billing";
+import { billing, chargeableLength, type Charge } from "@/lib/billing";
 import { recordLlmCost } from "@/lib/billing/llm-usage";
 import { streamCompletion } from "@/lib/llm";
 import { logger } from "@/lib/log";
@@ -10,7 +11,7 @@ import { formatNatalData } from "@/lib/natal/text";
 import { buildChatContext, createTagStream } from "@/lib/prompts";
 import { leakedPrompt, promptLeakFallback } from "@/lib/safety/filter";
 import { characterIdSchema, type CharacterId } from "@/lib/shared/profile";
-import { natalSectionSchema } from "@/lib/shared/natal";
+import { natalSectionCost, natalSectionSchema } from "@/lib/shared/natal";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { Locale } from "@/i18n";
 
@@ -70,6 +71,19 @@ export async function POST(
     profile?.gender === "female" || profile?.gender === "male"
       ? profile.gender
       : "unspecified";
+  const modeData = formatNatalData(chart.chart, section.data);
+  // Платим за раздел конкретной карты: повтор после обрыва бесплатен, новая карта — нет.
+  const charge: Charge = {
+    cost: natalSectionCost(section.data),
+    ref: [
+      "chart",
+      userId,
+      section.data,
+      locale,
+      characterId,
+      createHash("sha256").update(modeData).digest("hex").slice(0, 16),
+    ].join(":"),
+  };
   const contextMessages = buildChatContext({
     characterId,
     mode: "natal",
@@ -81,7 +95,7 @@ export async function POST(
     },
     memory: [],
     history: [],
-    modeData: formatNatalData(chart.chart, section.data),
+    modeData,
     vars: { section: section.data },
     now: new Date(),
   }).messages;
@@ -93,7 +107,7 @@ export async function POST(
         send("done", { cached: true });
         return;
       }
-      const decision = await billing.canSpend(userId, "chart");
+      const decision = await billing.canSpend(userId, "chart", charge);
       if (!decision.ok) {
         send("error", { code: decision.code, message: decision.message });
         return;
@@ -143,12 +157,17 @@ export async function POST(
             characterId,
             content: text,
           });
-          await billing.spend(userId, "chart", costUsd);
+          await billing.spend(userId, "chart", costUsd, charge);
           await recordLlmCost("natal", userId, { costUsd, model });
         }
         send("done", { cached: false });
       } catch (streamError) {
-        if (signal.aborted) return;
+        if (signal.aborted) {
+          if (chargeableLength(visible)) {
+            await billing.spend(userId, "chart", costUsd, charge);
+          }
+          return;
+        }
         logger.error(
           { err: streamError instanceof Error ? streamError.name : "error" },
           "natal interpretation failed",

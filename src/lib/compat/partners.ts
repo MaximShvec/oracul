@@ -1,5 +1,6 @@
 import "server-only";
 import { and, asc, count, eq } from "drizzle-orm";
+import { deleteCompat } from "@/lib/compat/store";
 import { getDb } from "@/lib/db";
 import { partners } from "@/lib/db/schema";
 import {
@@ -94,7 +95,9 @@ export async function updatePartner(
     .where(and(eq(partners.id, partnerId), eq(partners.userId, userId)))
     .returning();
   const row = rows[0];
-  return row ? toView(row) : null;
+  if (!row) return null;
+  await deleteCompat(userId, partnerId);
+  return toView(row);
 }
 
 export async function deletePartner(userId: string, partnerId: string): Promise<boolean> {
@@ -102,5 +105,7 @@ export async function deletePartner(userId: string, partnerId: string): Promise<
     .delete(partners)
     .where(and(eq(partners.id, partnerId), eq(partners.userId, userId)))
     .returning({ id: partners.id });
-  return Boolean(rows[0]);
+  if (!rows[0]) return false;
+  await deleteCompat(userId, partnerId);
+  return true;
 }

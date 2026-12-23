@@ -11,13 +11,17 @@ import { Icon } from "@/components/ui/icons";
 import { Loader } from "@/components/ui/loader";
 import { Portrait } from "@/components/ui/portrait";
 import { SectionTitle } from "@/components/ui/section-title";
+import { useRefreshWallet } from "@/components/velas/use-wallet";
+import { VelaCost } from "@/components/velas/vela-cost";
+import { VelasNotice } from "@/components/velas/velas-notice";
 import { apiFetch, readSse } from "@/lib/api/browser";
 import type { PlaceHit } from "@/lib/geo/geonames";
-import type { PartnerView, SynastryView } from "@/lib/shared/compat";
+import { COMPAT_COST, type PartnerView, type SynastryView } from "@/lib/shared/compat";
 import type { NatalPayload } from "@/lib/shared/natal";
 import { isPlausibleBirthDate } from "@/lib/shared/profile";
 import { sunSign } from "@/lib/shared/sun-sign";
 import { plainReply } from "@/lib/shared/text";
+import { INSUFFICIENT_FUNDS, readingKey } from "@/lib/shared/velas";
 
 const glyphs: Record<string, string> = {
   aries: "♈",
@@ -80,6 +84,8 @@ export function CompatScreen() {
   const [view, setView] = useState<SynastryView | null>(null);
   const [reading, setReading] = useState("");
   const [readingBusy, setReadingBusy] = useState(false);
+  const [outOfVelas, setOutOfVelas] = useState(false);
+  const refreshWallet = useRefreshWallet();
   const generation = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
   const resultRef = useRef<HTMLElement>(null);
@@ -173,6 +179,7 @@ export function CompatScreen() {
     setView(null);
     setReading("");
     setReadingBusy(true);
+    setOutOfVelas(false);
     setAvatarState("thinking");
     abortRef.current?.abort();
     const controller = new AbortController();
@@ -207,7 +214,11 @@ export function CompatScreen() {
             if (event.event === "replace") {
               setReading((event.data as { text?: string }).text ?? "");
             }
-            if (event.event === "error") setReading(t("readingError"));
+            if (event.event === "error") {
+              const code = (event.data as { code?: string }).code;
+              if (code === INSUFFICIENT_FUNDS) setOutOfVelas(true);
+              else setReading(t("readingError"));
+            }
           },
           controller.signal,
         );
@@ -218,6 +229,7 @@ export function CompatScreen() {
         if (generation.current === next) {
           setReadingBusy(false);
           setAvatarState("idle");
+          refreshWallet();
         }
       }
     })();
@@ -297,6 +309,10 @@ export function CompatScreen() {
                       })}
                     </span>
                   </span>
+                  <VelaCost
+                    cost={COMPAT_COST}
+                    reading={readingKey(`compat:${partner.id}`, characterId)}
+                  />
                 </button>
                 <button
                   type="button"
@@ -452,6 +468,7 @@ export function CompatScreen() {
                   characterId={characterId}
                   className={`float-left mt-1 mr-3 h-11 w-11 ${readingBusy && !reading ? "shimmer" : ""}`}
                 />
+                {outOfVelas ? <VelasNotice characterId={characterId} refused /> : null}
                 <p className="font-serif text-[1.2rem] leading-snug whitespace-pre-line text-parchment">
                   {plainReply(reading) ||
                     (readingBusy ? (

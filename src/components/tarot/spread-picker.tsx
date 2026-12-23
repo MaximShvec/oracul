@@ -3,7 +3,9 @@
 import { useState, type CSSProperties } from "react";
 import { useTranslations } from "next-intl";
 import { Icon } from "@/components/ui/icons";
+import { VelaCost } from "@/components/velas/vela-cost";
 import { spreadIds, type SpreadId } from "@/lib/shared/tarot";
+import { tarotCosts } from "@/lib/shared/velas";
 
 const cardCount: Record<SpreadId, number> = {
   one_card: 1,
@@ -80,7 +82,10 @@ export function SpreadPicker({
               style={{ "--i": index } as CSSProperties}
               onClick={() => setSpread(id)}
             >
-              <Fan count={cardCount[id]} active={selected} />
+              <span className="flex w-full items-start justify-between">
+                <Fan count={cardCount[id]} active={selected} />
+                <VelaCost cost={tarotCosts[id]} />
+              </span>
               <span className="font-display text-[0.8rem] tracking-wide text-[#f1d99a]">
                 {t(`spreads.${id}`)}
               </span>

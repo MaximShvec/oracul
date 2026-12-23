@@ -15,6 +15,8 @@ import { SpreadStrip } from "@/components/tarot/spread-strip";
 import { TarotLightbox, type CardFocus } from "@/components/tarot/tarot-lightbox";
 import { Icon, type IconName } from "@/components/ui/icons";
 import { Portrait } from "@/components/ui/portrait";
+import { useRefreshWallet, useWallet } from "@/components/velas/use-wallet";
+import { VelasScene } from "@/components/velas/velas-scene";
 import { track, trackOnce } from "@/lib/analytics/client";
 import { apiFetch, readSse } from "@/lib/api/browser";
 import { recordEngagement } from "@/lib/pwa/record";
@@ -22,6 +24,7 @@ import { characters, type CharacterId } from "@/lib/shared";
 import { localDate } from "@/lib/shared/daily";
 import { isClarifyingQuestion } from "@/lib/shared/dreams";
 import { drawnReadingSchema, type DrawnReading, type SpreadId } from "@/lib/shared/tarot";
+import { INSUFFICIENT_FUNDS } from "@/lib/shared/velas";
 import { useUiStore } from "@/lib/ui-store";
 
 type ChatMode =
@@ -34,7 +37,7 @@ type ChatMode =
   | "daily"
   | "numerology";
 
-type Scene = "chat" | "spread" | "daily";
+type Scene = "chat" | "spread" | "daily" | "velas";
 type HistoryPhase = "closed" | "open" | "closing";
 
 const DAILY_SEEN_KEY = "oracul:daily-seen";
@@ -126,6 +129,10 @@ export function ChatScreen() {
   const [chartOffer, setChartOffer] = useState(false);
   const replyRef = useRef("");
   const queryClient = useQueryClient();
+  const velas = useTranslations("velas");
+  const wallet = useWallet();
+  const refreshWallet = useRefreshWallet();
+  const [velasRefused, setVelasRefused] = useState(false);
 
   useEffect(() => {
     const viewport = window.visualViewport;
@@ -203,6 +210,7 @@ export function ChatScreen() {
       setAvatarState("thinking");
       replyRef.current = "";
       const assistantId = localId();
+      const userId = localId();
       const retried = options?.retry === true;
       setRows((current) => {
         // Повтор: прошлая реплика пользователя уже на экране, второй раз её не добавляем.
@@ -212,11 +220,21 @@ export function ChatScreen() {
         const user: ChatRow[] =
           mode === "welcome" || retried
             ? []
-            : [{ id: localId(), role: "user", content: text }];
+            : [{ id: userId, role: "user", content: text }];
         return [...base, ...user, { id: assistantId, role: "assistant", content: "" }];
       });
       if (!retried) setDraft("");
       const controller = new AbortController();
+      // Velas не хватило: реплика не ушла, поэтому убираем её с экрана и возвращаем в поле ввода.
+      const outOfVelas = () => {
+        setRows((current) =>
+          current.filter((row) => row.id !== assistantId && row.id !== userId),
+        );
+        if (mode === "general" || mode === "dream") setDraft(text);
+        setAvatarState("idle");
+        setVelasRefused(true);
+        setScene("velas");
+      };
       try {
         const response = await apiFetch("/api/v1/chat/stream", {
           method: "POST",
@@ -230,8 +248,12 @@ export function ChatScreen() {
         });
         if (!response.ok) {
           const body = (await response.json().catch(() => null)) as {
-            error?: { message?: string };
+            error?: { code?: string; message?: string };
           } | null;
+          if (body?.error?.code === INSUFFICIENT_FUNDS) {
+            outOfVelas();
+            return;
+          }
           throw new Error(body?.error?.message ?? t("error"));
         }
         let started = false;
@@ -281,7 +303,11 @@ export function ChatScreen() {
                 ]);
               }
             }
-            if (event.event === "error") setError(t("error"));
+            if (event.event === "error") {
+              const code = (event.data as { code?: string }).code;
+              if (code === INSUFFICIENT_FUNDS) outOfVelas();
+              else setError(t("error"));
+            }
             if (event.event === "done") {
               setAvatarState("idle");
               if (mode === "dream" && !isClarifyingQuestion(replyRef.current)) {
@@ -298,9 +324,10 @@ export function ChatScreen() {
       } finally {
         setBusy(false);
         setThinking(false);
+        refreshWallet();
       }
     },
-    [busy, characterId, setAvatarState, t],
+    [busy, characterId, refreshWallet, setAvatarState, t],
   );
 
   useEffect(() => {
@@ -332,6 +359,12 @@ export function ChatScreen() {
       body: JSON.stringify({ spread, question: question || undefined }),
     });
     setDrawing(false);
+    if (response.status === 402) {
+      refreshWallet();
+      setVelasRefused(true);
+      setScene("velas");
+      return;
+    }
     if (!response.ok) {
       setDrawError(true);
       return;
@@ -424,10 +457,16 @@ export function ChatScreen() {
     swap(() => setScene("daily"));
   };
 
+  const openVelas = () => {
+    refreshWallet();
+    setVelasRefused(false);
+    setScene("velas");
+  };
+
   const visibleRows = rows.filter((row) => row.content);
   const preview = visibleRows.slice(-3);
   const lastAssistant = [...preview].reverse().find((row) => row.role === "assistant");
-  const dimmed = history !== "closed" || scene === "daily";
+  const dimmed = history !== "closed" || scene === "daily" || scene === "velas";
   const name = characters[characterId].name;
   const other: CharacterId = characterId === "luna" ? "dante" : "luna";
 
@@ -470,13 +509,24 @@ export function ChatScreen() {
           onClick={switchCharacter}
           disabled={busy || shuffling}
           aria-label={t("switchTo", { name: characters[other].name })}
-          className="ml-auto mr-3 flex h-11 items-center gap-2 rounded-full py-1 pr-3 pl-1 text-parchment/80 transition-opacity disabled:opacity-40"
+          className="ml-auto mr-2 flex h-11 items-center gap-2 rounded-full py-1 pr-3 pl-1 text-parchment/80 transition-opacity disabled:opacity-40"
         >
           <Portrait characterId={other} className="h-9 w-9" />
           <span className="font-display text-[0.6rem] tracking-[0.25em] uppercase">
             {characters[other].name}
           </span>
         </button>
+        {wallet ? (
+          <button
+            type="button"
+            aria-label={velas("open", { count: wallet.balance })}
+            onClick={openVelas}
+            className="surface mr-2 flex h-11 min-w-11 items-center justify-center gap-0.5 rounded-full pr-3 pl-2 text-candle tabular-nums"
+          >
+            <Icon name="candle" className="h-5 w-5" />
+            <span className="text-[0.95rem]">{wallet.balance}</span>
+          </button>
+        ) : null}
         <button
           type="button"
           aria-label={t("daily")}
@@ -503,6 +553,15 @@ export function ChatScreen() {
             onDraw={(spread, question) => {
               void beginDraw(spread, question);
             }}
+          />
+        ) : null}
+
+        {scene === "velas" ? (
+          <VelasScene
+            characterId={characterId}
+            refused={velasRefused}
+            onDaily={openDaily}
+            onClose={() => setScene("chat")}
           />
         ) : null}
 

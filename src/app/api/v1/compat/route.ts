@@ -1,18 +1,20 @@
+import { createHash } from "node:crypto";
 import { errorJson, parseBody } from "@/lib/api/http";
 import { createSseResponse } from "@/lib/api/sse";
 import { loadProfile } from "@/lib/api/profile";
 import { withAuth } from "@/lib/api/with-auth";
-import { billing } from "@/lib/billing";
+import { billing, chargeableLength, type Charge } from "@/lib/billing";
 import { recordLlmCost } from "@/lib/billing/llm-usage";
 import { chartForBirth } from "@/lib/compat/birth";
 import { getPartner } from "@/lib/compat/partners";
+import { readCompat, saveCompat } from "@/lib/compat/store";
 import { formatSynastry } from "@/lib/compat/text";
 import { streamCompletion } from "@/lib/llm";
 import { logger } from "@/lib/log";
 import { loadNatalChart } from "@/lib/natal/load";
 import { buildChatContext, createTagStream } from "@/lib/prompts";
 import { leakedPrompt, promptLeakFallback } from "@/lib/safety/filter";
-import { compatRequestSchema } from "@/lib/shared/compat";
+import { COMPAT_COST, compatRequestSchema } from "@/lib/shared/compat";
 import { characterIdSchema } from "@/lib/shared/profile";
 import type { Locale } from "@/i18n";
 
@@ -56,6 +58,20 @@ export const POST = withAuth(async ({ request, user }) => {
     partner: built.chart,
     partnerTimeWithoutPlace: built.timeIgnored,
   });
+  // Имена есть только в первой строке: переименование не делает толкование новым.
+  const pairData = formatted.text.slice(formatted.text.indexOf("\n"));
+  const reading = {
+    userId: user.id,
+    partnerId: partner.id,
+    dataHash: createHash("sha256").update(pairData).digest("hex").slice(0, 16),
+    locale,
+    characterId,
+  };
+  const charge: Charge = {
+    cost: COMPAT_COST,
+    ref: `compat:${user.id}:${partner.id}:${locale}:${characterId}:${reading.dataHash}`,
+  };
+  const cached = await readCompat(reading);
   const gender =
     profile?.gender === "female" || profile?.gender === "male"
       ? profile.gender
@@ -82,7 +98,12 @@ export const POST = withAuth(async ({ request, user }) => {
   return createSseResponse(request, {
     run: async (send, signal) => {
       send("result", formatted.view);
-      const decision = await billing.canSpend(user.id, "compat");
+      if (cached) {
+        send("token", { text: cached });
+        send("done", { cached: true });
+        return;
+      }
+      const decision = await billing.canSpend(user.id, "compat", charge);
       if (!decision.ok) {
         send("error", { code: decision.code, message: decision.message });
         return;
@@ -127,12 +148,18 @@ export const POST = withAuth(async ({ request, user }) => {
         }
         const text = visible.trim();
         if (text) {
-          await billing.spend(user.id, "compat", costUsd);
+          await saveCompat({ ...reading, content: text });
+          await billing.spend(user.id, "compat", costUsd, charge);
           await recordLlmCost("compat", user.id, { costUsd, model });
         }
         send("done", { cached: false });
       } catch (streamError) {
-        if (signal.aborted) return;
+        if (signal.aborted) {
+          if (chargeableLength(visible)) {
+            await billing.spend(user.id, "compat", costUsd, charge);
+          }
+          return;
+        }
         logger.error(
           { err: streamError instanceof Error ? streamError.name : "error" },
           "compatibility reading failed",

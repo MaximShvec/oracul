@@ -3,7 +3,7 @@ import { getDb } from "@/lib/db";
 import { limitEvents } from "@/lib/db/schema";
 import { logger } from "@/lib/log";
 
-export type LimitKind = "rate_minute" | "rate_day" | "budget";
+export type LimitKind = "rate_minute" | "rate_day" | "budget" | "velas";
 
 /** Срабатывание защиты для дашборда. Ошибка записи не должна влиять на ответ пользователю. */
 export async function recordLimitEvent(kind: LimitKind, userId: string): Promise<void> {

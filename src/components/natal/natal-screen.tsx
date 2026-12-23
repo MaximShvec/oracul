@@ -9,15 +9,20 @@ import { ShareButton } from "@/components/share/share-button";
 import { Loader } from "@/components/ui/loader";
 import { Portrait } from "@/components/ui/portrait";
 import { SectionTitle } from "@/components/ui/section-title";
+import { useRefreshWallet } from "@/components/velas/use-wallet";
+import { VelaCost } from "@/components/velas/vela-cost";
+import { VelasNotice } from "@/components/velas/velas-notice";
 import { track } from "@/lib/analytics/client";
 import { apiFetch, readSse } from "@/lib/api/browser";
 import { plainReply } from "@/lib/shared/text";
 import {
+  natalSectionCost,
   natalSections,
   type NatalChartView,
   type NatalPayload,
   type NatalSection,
 } from "@/lib/shared/natal";
+import { INSUFFICIENT_FUNDS, readingKey } from "@/lib/shared/velas";
 
 const sectionGlyph: Record<NatalSection, string> = {
   sun: "☉",
@@ -63,6 +68,8 @@ export function NatalScreen() {
   const [open, setOpen] = useState<NatalSection | null>(null);
   const [reading, setReading] = useState("");
   const [readingBusy, setReadingBusy] = useState(false);
+  const [outOfVelas, setOutOfVelas] = useState(false);
+  const refreshWallet = useRefreshWallet();
   const [addingTime, setAddingTime] = useState(false);
   const readingGeneration = useRef(0);
   const readingRef = useRef<HTMLElement>(null);
@@ -81,6 +88,7 @@ export function NatalScreen() {
     setOpen(section);
     setReading("");
     setReadingBusy(true);
+    setOutOfVelas(false);
     setAvatarState("thinking");
     const controller = new AbortController();
     void apiFetch(`/api/v1/natal/interpret/${section}`, {
@@ -114,7 +122,13 @@ export function NatalScreen() {
               setAvatarState(emotion);
             }
           }
-          if (event.event === "error") setReading(t("readingError"));
+          if (event.event === "error") {
+            setReadingBusy(false);
+            setAvatarState("idle");
+            const code = (event.data as { code?: string }).code;
+            if (code === INSUFFICIENT_FUNDS) setOutOfVelas(true);
+            else setReading(t("readingError"));
+          }
           if (event.event === "done") {
             setReadingBusy(false);
             setAvatarState("idle");
@@ -122,6 +136,7 @@ export function NatalScreen() {
         },
         controller.signal,
       );
+      refreshWallet();
     });
   };
 
@@ -201,6 +216,11 @@ export function NatalScreen() {
               {sectionGlyph[section] + "︎"}
             </span>
             {sections(section)}
+            <VelaCost
+              cost={natalSectionCost(section)}
+              reading={readingKey(section, characterId)}
+              className="ml-auto"
+            />
           </button>
         ))}
       </div>
@@ -217,7 +237,12 @@ export function NatalScreen() {
             />
             <h2 className="text-gilded font-display text-lg">{sections(open)}</h2>
           </div>
-          <p className="mt-3 font-serif text-[1.2rem] leading-snug whitespace-pre-line text-parchment">
+          {outOfVelas ? (
+            <div className="mt-3">
+              <VelasNotice characterId={characterId} refused />
+            </div>
+          ) : null}
+          <p className="mt-3 font-serif text-[1.2rem] leading-snug whitespace-pre-line text-parchment empty:hidden">
             {plainReply(reading) ||
               (readingBusy ? (
                 <span className="text-parchment/60 italic">{t("reading")}</span>

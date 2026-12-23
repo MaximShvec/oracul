@@ -250,6 +250,20 @@
     "aspectsTitle": "What weighs most",
     "placeNote": "The city is optional. Without it there is no Ascendant."
   },
+  "velas": {
+    "count": "{count, plural, one {# candle} other {# candles}}",
+    "open": "Your candles: {count}",
+    "info": "Each question lights one candle, and readings ask for a little more. Every day at midnight your candles return to {norm}.",
+    "emptyTitle": "The candles have gone out",
+    "emptyLuna": "The candles are resting for today, dear. Tomorrow I will light new ones and we go on from here.",
+    "emptyDante": "Today's candles have burned down. The sky is in no hurry: we continue tomorrow.",
+    "notEnoughTitle": "Not enough candles",
+    "notEnough": "This asks for more candles than you have now ({count}). Choose something smaller, or wait for the new ones.",
+    "resetIn": "New candles in {hours} h {minutes} min",
+    "daily": "Message of the day, free",
+    "back": "Back to chat",
+    "close": "Close"
+  },
   "daily": {
     "title": "Message of the day",
     "close": "Close",

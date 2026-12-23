@@ -250,6 +250,20 @@
     "aspectsTitle": "O que mais pesa",
     "placeNote": "A cidade é opcional. Sem ela, não há Ascendente."
   },
+  "velas": {
+    "count": "{count, plural, one {# vela} other {# velas}}",
+    "open": "Suas velas: {count}",
+    "info": "Cada pergunta acende uma vela, e as leituras pedem um pouco mais. Todo dia, à meia-noite, suas velas voltam a {norm}.",
+    "emptyTitle": "As velas se apagaram",
+    "emptyLuna": "Por hoje as velas descansam, meu bem. Amanhã acendo outras e a gente continua de onde parou.",
+    "emptyDante": "As velas de hoje já queimaram. O céu não tem pressa: amanhã seguimos daqui.",
+    "notEnoughTitle": "Faltam velas",
+    "notEnough": "Isto pede mais velas do que você tem agora ({count}). Escolha algo menor, ou espere as novas.",
+    "resetIn": "Novas velas em {hours} h {minutes} min",
+    "daily": "Mensagem do dia, grátis",
+    "back": "Voltar ao chat",
+    "close": "Fechar"
+  },
   "daily": {
     "title": "Mensagem do dia",
     "close": "Fechar",
