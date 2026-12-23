@@ -12,11 +12,12 @@ O Oracul permite conversar com personagens de inteligência artificial (Luna e D
 
 - Você precisa ter **18 anos ou mais**. Ao confirmar a idade no início, você declara que isso é verdade.
 - Você deve fornecer informações verdadeiras sobre a sua data de nascimento, se quiser leituras de mapa astral.
-- [ПРОВЕРИТЬ: idade mínima e regras para menores segundo o ECA Digital]
+- O serviço não é destinado a crianças e adolescentes. Se soubermos que a conta é de um menor de idade, ela será apagada.
+- Se cadastrar outra pessoa para ver a compatibilidade, você confirma que ela concorda com isso.
 
 ## 3. Sua conta
 
-Ao abrir o app criamos uma conta anônima vinculada a este navegador ou dispositivo. Se você limpar os dados do navegador ou desinstalar o app, pode perder o acesso a ela. Você pode apagar a conta e todos os dados a qualquer momento em **Perfil → Excluir conta** ou seguindo as instruções em [/delete-account](/delete-account).
+Ao abrir o app criamos uma conta anônima vinculada a este navegador ou dispositivo. Se você limpar os dados do navegador ou desinstalar o app, pode perder o acesso a ela. Para não perder, você pode guardar a conta em **Perfil**, por exemplo com o Google. Você pode apagar a conta e todos os dados a qualquer momento em **Perfil → Excluir conta** ou seguindo as instruções em [/delete-account](/delete-account).
 
 ## 4. Regras de uso
 
@@ -32,7 +33,9 @@ As respostas são geradas por modelos de linguagem. Podem conter imprecisões ou
 
 ## 6. Preço, limites e anúncios
 
-Hoje o serviço é gratuito. No futuro poderemos limitar o uso diário, exibir anúncios de terceiros e oferecer compras opcionais. Avisaremos antes de qualquer cobrança. [ПРОВЕРИТЬ: regras de consumidor para compras digitais e direito de arrependimento, quando houver pagamentos]
+Hoje o serviço é gratuito e não exibe anúncios. O uso diário é limitado por **velas**: cada pergunta ou leitura gasta velas, e o saldo se renova todos os dias. As velas são apenas uma medida de uso dentro do app: não têm valor em dinheiro e não podem ser vendidas, transferidas nem trocadas. Podemos ajustar a quantidade diária e quanto cada ação gasta.
+
+No futuro poderemos exibir anúncios de terceiros e oferecer compras opcionais. Nada será cobrado sem que você veja o preço e confirme a compra antes. Se houver compras, valerão as regras do Código de Defesa do Consumidor, inclusive o direito de se arrepender em até **7 dias** nas contratações pela internet (art. 49).
 
 ## 7. Propriedade intelectual
 
@@ -40,7 +43,9 @@ O app, os personagens, as imagens, os vídeos e os textos são nossos ou licenci
 
 ## 8. Disponibilidade e responsabilidade
 
-O serviço é oferecido "como está", sem garantia de funcionamento contínuo. Na medida permitida pela lei, não respondemos por decisões tomadas com base no conteúdo do app. Isso não limita direitos que o Código de Defesa do Consumidor assegura a você. [ПРОВЕРИТЬ: redação da limitação de responsabilidade]
+Trabalhamos para manter o Oracul no ar, mas ele pode ficar indisponível, mudar ou apresentar falhas.
+
+Como o conteúdo é de entretenimento, as decisões que você toma a partir dele são suas. **Nada nestes termos exclui ou reduz a nossa responsabilidade nos casos em que a lei não permite**, nem os direitos que o Código de Defesa do Consumidor garante a você.
 
 ## 9. Alterações e encerramento
 
@@ -48,6 +53,6 @@ Podemos alterar estes termos ou encerrar o serviço. Mudanças relevantes serão
 
 ## 10. Lei aplicável e contato
 
-Estes termos seguem a lei brasileira. [ПРОВЕРИТЬ: foro competente] Contato: oracul.my@gmail.com.
+Estes termos seguem a lei brasileira. Se houver um problema, escreva primeiro para oracul.my@gmail.com: queremos resolver com você. Se não for possível, você pode entrar com ação na Justiça da cidade onde mora, como prevê o Código de Defesa do Consumidor (art. 101, I).
 
 Veja também a [Política de privacidade](/legal/politica-de-privacidade).
