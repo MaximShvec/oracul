@@ -1,12 +1,12 @@
 # Política de privacidade
 
-Última atualização: [ПРОВЕРИТЬ: data de publicação]
+Última atualização: 23 de dezembro de 2026
 
 Esta política explica como o Oracul trata seus dados pessoais, conforme a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018).
 
 ## 1. Quem é o controlador
 
-O controlador dos dados é [ПЛЕЙСХОЛДЕР: nome completo, pessoa física, cidade e país]. Contato para assuntos de privacidade: [ПЛЕЙСХОЛДЕР: e-mail de contato].
+O controlador dos dados é Oracul. Contato para assuntos de privacidade: oracul.my@gmail.com.
 
 ## 2. Quais dados tratamos
 
@@ -57,7 +57,7 @@ Guardamos os dados enquanto a sua conta existir. Ao excluir a conta, apagamos o 
 
 ## 7. Seus direitos
 
-Você pode, a qualquer momento: confirmar que tratamos seus dados, acessá-los, corrigi-los, pedir anonimização, bloqueio ou eliminação, pedir portabilidade, saber com quem compartilhamos, revogar consentimentos e se opor a tratamentos. Para exercer esses direitos, escreva para [ПЛЕЙСХОЛДЕР: e-mail de contato].
+Você pode, a qualquer momento: confirmar que tratamos seus dados, acessá-los, corrigi-los, pedir anonimização, bloqueio ou eliminação, pedir portabilidade, saber com quem compartilhamos, revogar consentimentos e se opor a tratamentos. Para exercer esses direitos, escreva para oracul.my@gmail.com.
 
 **Excluir a conta:** em Perfil → Excluir conta, ou veja [/delete-account](/delete-account). A exclusão é definitiva.
 

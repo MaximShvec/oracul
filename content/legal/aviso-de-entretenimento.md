@@ -1,6 +1,6 @@
 # Aviso de entretenimento
 
-Última atualização: [ПРОВЕРИТЬ: data de publicação]
+Última atualização: 23 de dezembro de 2026
 
 **O Oracul é um serviço de entretenimento.** Tarô, sonhos, mapa astral, numerologia, compatibilidade e a mensagem do dia são feitos para diversão, reflexão e autoconhecimento.
 
@@ -20,6 +20,6 @@ Se você pensa em se machucar ou sente que precisa de ajuda agora, procure algu�
 
 ## Dúvidas
 
-Fale com a gente: [ПЛЕЙСХОЛДЕР: e-mail de contato].
+Fale com a gente: oracul.my@gmail.com.
 
 Veja também os [Termos de uso](/legal/termos-de-uso) e a [Política de privacidade](/legal/politica-de-privacidade).

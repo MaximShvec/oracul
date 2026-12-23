@@ -1,8 +1,8 @@
 # Termos de uso
 
-Última atualização: [ПРОВЕРИТЬ: data de publicação]
+Última atualização: 23 de dezembro de 2026
 
-Estes termos regulam o uso do Oracul, serviço de entretenimento oferecido por [ПЛЕЙСХОЛДЕР: nome completo do responsável, pessoa física] ("nós"). Ao usar o serviço você concorda com eles.
+Estes termos regulam o uso do Oracul, serviço de entretenimento oferecido por Oracul ("nós"). Ao usar o serviço você concorda com eles.
 
 ## 1. O serviço
 
@@ -48,6 +48,6 @@ Podemos alterar estes termos ou encerrar o serviço. Mudanças relevantes serão
 
 ## 10. Lei aplicável e contato
 
-Estes termos seguem a lei brasileira. [ПРОВЕРИТЬ: foro competente] Contato: [ПЛЕЙСХОЛДЕР: e-mail de contato].
+Estes termos seguem a lei brasileira. [ПРОВЕРИТЬ: foro competente] Contato: oracul.my@gmail.com.
 
 Veja também a [Política de privacidade](/legal/politica-de-privacidade).

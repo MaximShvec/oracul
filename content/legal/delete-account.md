@@ -12,7 +12,7 @@ Pronto: você sai do app e sua conta é apagada na hora.
 
 ## Sem acesso ao app
 
-Se você não consegue abrir o app (por exemplo, perdeu o aparelho), escreva para [ПЛЕЙСХОЛДЕР: e-mail de contato] com o assunto "Excluir conta". Como as contas são anônimas, pode ser difícil localizar a sua: informe o aparelho e o período aproximado de uso. [ПРОВЕРИТЬ: verificação de identidade e prazo de resposta]
+Se você não consegue abrir o app (por exemplo, perdeu o aparelho), escreva para oracul.my@gmail.com com o assunto "Excluir conta". Como as contas são anônimas, pode ser difícil localizar a sua: informe o aparelho e o período aproximado de uso. [ПРОВЕРИТЬ: verificação de identidade e prazo de resposta]
 
 ## O que é apagado
 
