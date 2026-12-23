@@ -11,7 +11,8 @@ export type PersonProps = {
   is_pwa: boolean;
 };
 
-let consent: Consent | null = null;
+// undefined: сохранённый ответ ещё не прочитан, null: человек не отвечал.
+let consent: Consent | null | undefined;
 let instance: Promise<PostHog> | null = null;
 let ready: Pick<PostHog, "isFeatureEnabled"> | null = null;
 const listeners = new Set<() => void>();
@@ -75,7 +76,7 @@ export function readStoredConsent(): Consent | null {
   return parseConsent(document.cookie);
 }
 
-export function getConsent(): Consent | null {
+export function getConsent(): Consent | null | undefined {
   return consent;
 }
 
@@ -93,7 +94,7 @@ export function track(event: AnalyticsEvent, props?: EventProps): void {
   const clean = sanitizeProps(props);
   if (process.env.NODE_ENV !== "production") console.debug("[analytics]", event, clean);
   if (!posthogKey || consent === "denied") return;
-  if (consent === null) {
+  if (!consent) {
     if (pending.length < PENDING_MAX) pending.push({ event, props: clean });
     return;
   }
