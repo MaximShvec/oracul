@@ -13,3 +13,7 @@ export const indexablePaths = [
   "/legal/aviso-de-entretenimento",
   "/delete-account",
 ] as const;
+
+/** `/tarot` и `/sonhos` заняты экранами приложения (noindex), поэтому у справочников свои адреса. */
+export const cardsHub = "/cartas-de-tarot";
+export const dreamsHub = "/significado-dos-sonhos";

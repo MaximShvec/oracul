@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CharacterPortrait } from "@/components/landing/character-portrait";
+import { GuideLinks } from "@/components/guide/guide-links";
 import { LegalLinks } from "@/components/legal/legal-links";
 import { Icon, type IconName } from "@/components/ui/icons";
 import { Ornament } from "@/components/ui/ornament";
@@ -158,7 +159,8 @@ export default function HomePage() {
         </section>
       </main>
       <footer className="mx-auto mt-16 max-w-5xl px-6 pb-[max(2rem,env(safe-area-inset-bottom))]">
-        <LegalLinks className="justify-center border-t border-gold/20 pt-4" />
+        <GuideLinks className="border-t border-gold/20 pt-4" />
+        <LegalLinks className="mt-2 justify-center" />
       </footer>
     </div>
   );

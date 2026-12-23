@@ -50,7 +50,7 @@ const MAJOR_NAMES: Record<(typeof MAJOR_ARCANA)[number], LocalText> = {
   world: { pt: "O Mundo", es: "El Mundo", en: "The World" },
 };
 
-const SUIT_NAMES: Record<Suit, LocalText> = {
+export const suitNames: Record<Suit, LocalText> = {
   wands: { pt: "Paus", es: "Bastos", en: "Wands" },
   cups: { pt: "Copas", es: "Copas", en: "Cups" },
   swords: { pt: "Espadas", es: "Espadas", en: "Swords" },
@@ -76,9 +76,9 @@ const RANK_NAMES: Record<(typeof MINOR_RANKS)[number], LocalText> = {
 
 function minorName(suit: Suit, rank: (typeof MINOR_RANKS)[number]): LocalText {
   return {
-    pt: `${RANK_NAMES[rank].pt} de ${SUIT_NAMES[suit].pt}`,
-    es: `${RANK_NAMES[rank].es} de ${SUIT_NAMES[suit].es}`,
-    en: `${RANK_NAMES[rank].en} of ${SUIT_NAMES[suit].en}`,
+    pt: `${RANK_NAMES[rank].pt} de ${suitNames[suit].pt}`,
+    es: `${RANK_NAMES[rank].es} de ${suitNames[suit].es}`,
+    en: `${RANK_NAMES[rank].en} of ${suitNames[suit].en}`,
   };
 }
 

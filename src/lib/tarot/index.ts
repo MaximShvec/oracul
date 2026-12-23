@@ -1,4 +1,4 @@
-export { cardById, DECK } from "./deck";
+export { cardById, DECK, suitNames } from "./deck";
 export type { TarotCard } from "./deck";
 export { drawSpread } from "./draw";
 export type { DrawnSlot, RandomInt } from "./draw";
