@@ -6,6 +6,7 @@ import {
   GuidePage,
   GuideSection,
 } from "@/components/guide/guide-page";
+import { CardPlate } from "@/components/tarot/card-plate";
 import { t } from "@/i18n";
 import { cardPages } from "@/lib/seo/content";
 import { metaDescription } from "@/lib/seo/parse";
@@ -69,16 +70,19 @@ export default async function CardPage(props: Props) {
     >
       <div className="mt-8 flex flex-col items-center gap-7 sm:flex-row sm:items-start">
         {assetsBase ? (
-          // Карта с CDN, а не оптимизируемая картинка Next.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={assetUrl(assetsBase, tarotFacePath(card.id))}
-            alt={`${name} ${t("guide.cardTitle")}`}
-            width={600}
-            height={1050}
-            fetchPriority="high"
-            className="h-auto w-44 shrink-0 rounded-xl border border-gold/40 shadow-[0_24px_50px_-20px_rgba(0,0,0,0.9)] sm:w-52"
-          />
+          <div className="relative w-44 shrink-0 overflow-hidden rounded-xl border border-gold/40 shadow-[0_24px_50px_-20px_rgba(0,0,0,0.9)] sm:w-52">
+            {/* Карта с CDN, а не оптимизируемая картинка Next. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={assetUrl(assetsBase, tarotFacePath(card.id))}
+              alt={`${name} ${t("guide.cardTitle")}`}
+              width={600}
+              height={1050}
+              fetchPriority="high"
+              className="h-auto w-full"
+            />
+            <CardPlate name={name} reversed={false} />
+          </div>
         ) : null}
         <div>
           <p className="text-[1.1rem] leading-relaxed text-parchment/90">
