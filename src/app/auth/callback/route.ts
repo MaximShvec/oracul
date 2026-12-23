@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { accountError } from "@/lib/account/errors";
-import { rewardSavedAccount } from "@/lib/account/server";
-import { loadProfile } from "@/lib/api/profile";
+import { googleOutcome } from "@/lib/account/google";
 import { getClientEnv } from "@/lib/env";
 import { logger } from "@/lib/log";
 import { accountReturnPath, type AccountOutcome } from "@/lib/shared/account";
@@ -40,10 +39,6 @@ export async function GET(request: Request) {
     logger.error({ code: error?.code }, "google code exchange failed");
     return back("failed");
   }
-  if (params.get("intent") === "link") {
-    await rewardSavedAccount(data.user.id);
-    return back("saved");
-  }
-  const profile = await loadProfile(data.user.id);
-  return back(profile?.onboardingCompleted ? "welcome" : "fresh");
+  const intent = params.get("intent") === "link" ? "link" : "login";
+  return back(await googleOutcome(intent, data.user.id));
 }

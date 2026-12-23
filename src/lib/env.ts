@@ -45,6 +45,8 @@ export const serverEnvSchema = z.object({
       const listed = value.split(",").map((method) => method.trim());
       return accountMethods.filter((method) => listed.includes(method));
     }),
+  // Client ID из Google Cloud (не секрет). Пусто — вход идёт через адрес Supabase.
+  GOOGLE_CLIENT_ID: z.string().min(1).optional(),
   LLM_DAILY_BUDGET_USD: z.coerce.number().positive().default(5),
   CHAT_RATE_PER_MINUTE: z.coerce.number().int().positive().default(10),
   CHAT_RATE_PER_DAY: z.coerce.number().int().positive().default(300),
@@ -73,6 +75,7 @@ export function parseServerEnv(source: EnvSource): ServerEnv {
     VELAS_DAILY: blankToUndefined(source.VELAS_DAILY),
     LIMITS_ALLOWLIST: blankToUndefined(source.LIMITS_ALLOWLIST),
     ACCOUNT_METHODS: blankToUndefined(source.ACCOUNT_METHODS),
+    GOOGLE_CLIENT_ID: blankToUndefined(source.GOOGLE_CLIENT_ID),
     LLM_DAILY_BUDGET_USD: blankToUndefined(source.LLM_DAILY_BUDGET_USD),
     CHAT_RATE_PER_MINUTE: blankToUndefined(source.CHAT_RATE_PER_MINUTE),
     CHAT_RATE_PER_DAY: blankToUndefined(source.CHAT_RATE_PER_DAY),

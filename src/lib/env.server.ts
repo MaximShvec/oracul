@@ -18,6 +18,7 @@ export function getServerEnv(): ServerEnv {
     VELAS_DAILY: process.env.VELAS_DAILY,
     LIMITS_ALLOWLIST: process.env.LIMITS_ALLOWLIST,
     ACCOUNT_METHODS: process.env.ACCOUNT_METHODS,
+    GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
     LLM_DAILY_BUDGET_USD: process.env.LLM_DAILY_BUDGET_USD,
     CHAT_RATE_PER_MINUTE: process.env.CHAT_RATE_PER_MINUTE,
     CHAT_RATE_PER_DAY: process.env.CHAT_RATE_PER_DAY,

@@ -19,7 +19,7 @@ export type AuthServerOptions = {
 
 /**
  * Заглушка Supabase Auth для тестов. Повторяет ответы GoTrue v2.200 (user.go, identity.go,
- * verify.go, external.go) для анонимного входа, почты с кодом и Google. Письма не отправляет:
+ * verify.go, external.go, token_oidc.go) для анонимного входа, почты с кодом и Google. Письма не отправляет:
  * последний код лежит в codes, а «страница Google» сразу возвращает googleEmail.
  */
 export async function startAuthServer(options: AuthServerOptions = {}) {
@@ -174,6 +174,28 @@ export async function startAuthServer(options: AuthServerOptions = {}) {
       if (!flow || flow.challenge !== challenge) return fail(400, "bad_code_verifier");
       flows.delete(String(body.auth_code));
       return json(200, session(users.get(flow.userId) as StubUser));
+    }
+    if (path === "/token" && url.searchParams.get("grant_type") === "id_token") {
+      const claims = JSON.parse(
+        Buffer.from(String(body.id_token).split(".")[1] ?? "", "base64url").toString(),
+      ) as { email: string; nonce: string };
+      const nonce = createHash("sha256").update(String(body.nonce)).digest("hex");
+      if (claims.nonce !== nonce) return fail(400, "invalid_nonce");
+      const owner = [...users.values()].find((u) => u.google === claims.email);
+      if (body.link_identity) {
+        if (!current) return fail(403, "bad_jwt");
+        if (owner) return fail(422, "identity_already_exists");
+        if (byEmail(claims.email)) return fail(400, "email_exists");
+      }
+      const user =
+        (body.link_identity ? current : (owner ?? byEmail(claims.email))) ??
+        (await createUser({}));
+      Object.assign(user, {
+        google: claims.email,
+        email: claims.email,
+        anonymous: false,
+      });
+      return json(200, session(user));
     }
     if (path === "/token") {
       const user = users.get(refresh.get(String(body.refresh_token)) ?? "");

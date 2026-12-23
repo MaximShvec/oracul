@@ -1,14 +1,16 @@
 import { NextResponse } from "next/server";
+import { startGoogleFlow } from "@/lib/account/google";
 import { accountFailure, methodEnabled, supabaseFailure } from "@/lib/account/server";
 import { errorJson, parseBody } from "@/lib/api/http";
 import { getClientEnv } from "@/lib/env";
+import { getServerEnv } from "@/lib/env.server";
 import { googleStartSchema } from "@/lib/shared/account";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Отдаёт адрес страницы Google. Проверочный код PKCE остаётся в cookie этого браузера. */
+/** Отдаёт адрес страницы Google. Проверочный код остаётся в cookie этого браузера. */
 export async function POST(request: Request) {
   if (!methodEnabled("google")) return errorJson("not_found", "Not available.", 404);
   const body = await parseBody(request, googleStartSchema);
@@ -16,6 +18,20 @@ export async function POST(request: Request) {
   const { intent, next } = body.data;
 
   const supabase = await createSupabaseServerClient();
+
+  if (intent === "link") {
+    const { data } = await supabase.auth.getUser();
+    if (!data.user) return errorJson("unauthorized", "Sign in required.", 401);
+    if (!data.user.is_anonymous) {
+      return errorJson("already_saved", "The account is already saved.", 409);
+    }
+  }
+
+  const clientId = getServerEnv().GOOGLE_CLIENT_ID;
+  if (clientId) {
+    return NextResponse.json({ url: await startGoogleFlow(clientId, intent, next) });
+  }
+
   const callback = new URL("/auth/callback", getClientEnv().NEXT_PUBLIC_APP_URL);
   callback.searchParams.set("intent", intent);
   callback.searchParams.set("next", next);
@@ -27,14 +43,6 @@ export async function POST(request: Request) {
       skipBrowserRedirect: true,
     },
   };
-
-  if (intent === "link") {
-    const { data } = await supabase.auth.getUser();
-    if (!data.user) return errorJson("unauthorized", "Sign in required.", 401);
-    if (!data.user.is_anonymous) {
-      return errorJson("already_saved", "The account is already saved.", 409);
-    }
-  }
   const { data, error } =
     intent === "link"
       ? await supabase.auth.linkIdentity(credentials)
