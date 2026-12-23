@@ -28,9 +28,47 @@ const localeNames: Record<Locale, { name: string; country: string }> = {
   en: { name: "English", country: "the user's country" },
 };
 
+// Коды знаков английские, и модель вставляет их в португальский текст как есть.
+const signNames: Partial<Record<Locale, Record<string, string>>> = {
+  "pt-BR": {
+    aries: "Áries",
+    taurus: "Touro",
+    gemini: "Gêmeos",
+    cancer: "Câncer",
+    leo: "Leão",
+    virgo: "Virgem",
+    libra: "Libra",
+    scorpio: "Escorpião",
+    sagittarius: "Sagitário",
+    capricorn: "Capricórnio",
+    aquarius: "Aquário",
+    pisces: "Peixes",
+  },
+  es: {
+    aries: "Aries",
+    taurus: "Tauro",
+    gemini: "Géminis",
+    cancer: "Cáncer",
+    leo: "Leo",
+    virgo: "Virgo",
+    libra: "Libra",
+    scorpio: "Escorpio",
+    sagittarius: "Sagitario",
+    capricorn: "Capricornio",
+    aquarius: "Acuario",
+    pisces: "Piscis",
+  },
+};
+
 export function localeName(locale: Locale): string {
   return localeNames[locale].name;
 }
+
+type HistoryMessage = {
+  role: "user" | "assistant";
+  content: string;
+  emotion?: string | null;
+};
 
 export type ChatContextInput = {
   characterId: CharacterId;
@@ -39,7 +77,7 @@ export type ChatContextInput = {
   user: { name: string; gender: Gender; sign: string | null };
   memory: { key: string; value: string }[];
   summary?: string | null;
-  history: { role: "user" | "assistant"; content: string }[];
+  history: HistoryMessage[];
   modeData?: string | null;
   vars?: Record<string, string | undefined>;
   now: Date;
@@ -80,11 +118,14 @@ export function buildChatContext(input: ChatContextInput): {
     .map((part) => fillTemplate(part, vars))
     .join("\n\n");
 
-  const sign = input.user.sign ?? "unknown";
+  const code = input.user.sign;
+  const sign = code ? (signNames[input.locale]?.[code] ?? code) : "unknown";
   const profile = [
     "USER PROFILE:",
     `Name: ${input.user.name}`,
-    `Gender: ${input.user.gender}`,
+    input.user.gender === "unspecified"
+      ? "Gender: unspecified (no gendered words about them)"
+      : `Gender: ${input.user.gender}`,
     `Sun sign: ${sign}`,
     `Address the user as: "${character.address[input.user.gender]}"`,
     `Today: ${vars.date}`,
@@ -110,7 +151,24 @@ export function buildChatContext(input: ChatContextInput): {
   }
 
   const history = trimHistory(input.history);
-  for (const message of history) messages.push(message);
+  // В базе реплики лежат без меток. Без них модель копирует свои прошлые ответы и
+  // перестаёт ставить эмоцию, поэтому возвращаем метку в историю.
+  for (const { role, content, emotion } of history) {
+    messages.push({
+      role,
+      content:
+        role === "assistant" ? `${content}\n\n[[emotion:${emotion ?? "idle"}]]` : content,
+    });
+  }
+  if (history.at(-1)?.role === "user") {
+    messages.push({
+      role: "system",
+      content: fillTemplate(templates.turn_reminder, {
+        ...vars,
+        character_name: character.name,
+      }),
+    });
+  }
 
   return {
     messages,

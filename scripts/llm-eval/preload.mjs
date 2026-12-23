@@ -16,4 +16,4 @@ Module._resolveFilename = function (request, parent, isMain, options) {
   return original.call(this, request, parent, isMain, options);
 };
 
-require("./run.mts");
+require(process.argv.includes("dialogues") ? "./dialogues.mts" : "./run.mts");

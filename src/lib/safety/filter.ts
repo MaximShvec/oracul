@@ -32,6 +32,7 @@ const promptMarkers = [
   "You are NOT an AI assistant",
   "EMOTION TAG:",
   "BOUNDARIES (never break",
+  "BEFORE YOU ANSWER the last message",
 ];
 
 export function leakedPrompt(text: string): boolean {

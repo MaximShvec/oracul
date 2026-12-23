@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { characterIds } from "@/lib/shared/profile";
+import { leakedPrompt } from "@/lib/safety/filter";
 import { MODES, buildChatContext, type ChatMode } from "./context";
 import { createTagStream, parseEmotionTag } from "./tags";
 
@@ -67,8 +68,46 @@ describe("buildChatContext", () => {
     });
     expect(built.debug.dropped).toBeGreaterThan(0);
     expect(built.debug.historyChars).toBeLessThanOrEqual(3000 * 3.5 + 500);
-    expect(built.messages.at(-1)?.content).toBe(history.at(-1)?.content);
+    const last = built.messages.findLast((message) => message.role !== "system");
+    expect(last?.content).toBe(`${history.at(-1)?.content}\n\n[[emotion:idle]]`);
     expect(built.messages[1]?.content).toContain("querido");
+  });
+});
+
+describe("реплики чата", () => {
+  const input = {
+    characterId: "luna" as const,
+    mode: "general" as const,
+    locale: "pt-BR" as const,
+    user: { name: "Alex", gender: "unspecified" as const, sign: "cancer" },
+    memory: [],
+    now,
+  };
+
+  it("возвращает эмоцию в прошлые ответы и напоминает правила перед ответом", () => {
+    const { messages } = buildChatContext({
+      ...input,
+      history: [
+        { role: "user", content: "Oi" },
+        { role: "assistant", content: "Oi, meu bem.", emotion: "smile" },
+        { role: "user", content: "Tudo bem?" },
+      ],
+    });
+    expect(messages.at(-3)?.content).toBe("Oi, meu bem.\n\n[[emotion:smile]]");
+    expect(messages.at(-2)).toEqual({ role: "user", content: "Tudo bem?" });
+    expect(messages.at(-1)?.role).toBe("system");
+    expect(messages.at(-1)?.content).toContain("Stay Luna");
+    expect(leakedPrompt(messages.at(-1)?.content ?? "")).toBe(true);
+  });
+
+  it("не добавляет напоминание, когда человек ничего не написал", () => {
+    const { messages } = buildChatContext({ ...input, history: [] });
+    expect(messages.some((message) => message.content.includes("Stay Luna"))).toBe(false);
+  });
+
+  it("называет знак на языке ответа", () => {
+    const { messages } = buildChatContext({ ...input, history: [] });
+    expect(messages[1]?.content).toContain("Sun sign: Câncer");
   });
 });
 

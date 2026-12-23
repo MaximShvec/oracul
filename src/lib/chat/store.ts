@@ -135,6 +135,7 @@ export async function contextFor(input: {
     history: dialog.map((row) => ({
       role: row.role as "user" | "assistant",
       content: row.content,
+      emotion: row.emotion,
     })),
     now: new Date(),
   });
