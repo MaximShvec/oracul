@@ -2,6 +2,8 @@
 
 import type { CSSProperties } from "react";
 import { useTranslations } from "next-intl";
+import { AccountScene } from "@/components/account/account-scene";
+import { useAccountOffer } from "@/components/account/use-account";
 import { useAvatar } from "@/components/avatar/use-avatar";
 import { SmokeAmbient } from "@/components/fx/smoke";
 import { Icon } from "@/components/ui/icons";
@@ -18,6 +20,7 @@ export function InstallPrompt() {
   const deferred = usePwa((state) => state.deferred);
   const setDeferred = usePwa((state) => state.setDeferred);
   const setOffer = usePwa((state) => state.setOffer);
+  const offerAccount = useAccountOffer();
   const open = platform !== "none";
 
   if (!open) return null;
@@ -35,6 +38,28 @@ export function InstallPrompt() {
     setDeferred(null);
     if (choice.outcome === "dismissed") writeDismissedAt(Date.now());
   };
+
+  // У PWA на iPhone своё хранилище, отдельное от Safari: без сохранения аккаунта история не переедет.
+  if (platform === "ios" && offerAccount) {
+    return (
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="fixed inset-0 z-50 flex justify-center overflow-y-auto"
+        style={{ animation: "fade-in 600ms var(--ease-mystic) both" }}
+      >
+        <div className="fixed inset-0 bg-background/95 backdrop-blur-xl" />
+        <div className="relative my-auto w-full max-w-[480px] px-7 py-10">
+          <AccountScene
+            characterId={characterId}
+            reason="install"
+            next="/chat"
+            onLogin={() => setOffer("none")}
+          />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

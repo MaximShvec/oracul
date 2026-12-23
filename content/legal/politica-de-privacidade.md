@@ -10,7 +10,7 @@ O controlador dos dados é [ПЛЕЙСХОЛДЕР: nome completo, pessoa físic
 
 ## 2. Quais dados tratamos
 
-- **Dados da conta:** um identificador anônimo gerado pelo app. Só pedimos e-mail se você optar por um acesso que o exija.
+- **Dados da conta:** um identificador anônimo gerado pelo app. Só pedimos e-mail se você optar por guardar a conta. Se você entrar com o Google, recebemos dele seu e-mail, nome e foto de perfil.
 - **Perfil:** nome ou apelido, gênero, idioma, fuso horário, personagem escolhido, preferências de aviso.
 - **Dados de nascimento:** data e, se você informar, hora e local de nascimento (usados para calcular o mapa astral).
 - **Conversas:** as mensagens que você troca com os personagens, leituras de tarô, sonhos registrados, parceiros cadastrados para compatibilidade e os "fatos" que os personagens guardam para lembrar de você (você pode ver e apagar esses fatos em Perfil).
@@ -40,6 +40,8 @@ Usamos cookies e armazenamento local para manter sua sessão (necessário), guar
 Usamos prestadores que tratam dados em nosso nome:
 
 - **Supabase** (banco de dados e autenticação);
+- **Google** (apenas se você escolher entrar com o Google);
+- **Resend** (envio do código de acesso, apenas se você guardar a conta por e-mail);
 - **DeepSeek e OpenRouter** (modelos de linguagem que geram as respostas; recebem o texto da conversa necessário para responder);
 - **PostHog** (análise de uso, apenas com consentimento);
 - **Sentry** (registro de erros, com remoção de textos, cookies e IP);

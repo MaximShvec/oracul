@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useFormatter, useTranslations } from "next-intl";
+import { AccountScene } from "@/components/account/account-scene";
+import { useAccountOffer } from "@/components/account/use-account";
 import { useAvatar } from "@/components/avatar";
 import { ChartWheel } from "@/components/natal/chart-wheel";
 import { ShareButton } from "@/components/share/share-button";
@@ -70,6 +72,7 @@ export function NatalScreen() {
   const [readingBusy, setReadingBusy] = useState(false);
   const [outOfVelas, setOutOfVelas] = useState(false);
   const refreshWallet = useRefreshWallet();
+  const offerAccount = useAccountOffer();
   const [addingTime, setAddingTime] = useState(false);
   const readingGeneration = useRef(0);
   const readingRef = useRef<HTMLElement>(null);
@@ -251,6 +254,14 @@ export function NatalScreen() {
               ))}
           </p>
         </article>
+      ) : null}
+      {offerAccount ? (
+        <AccountScene
+          characterId={characterId}
+          reason="chart"
+          next="/mapa"
+          className="surface mt-6 rounded-3xl px-5 pt-5 pb-2"
+        />
       ) : null}
       <PositionTable chart={chart} />
       <AspectList chart={chart} />

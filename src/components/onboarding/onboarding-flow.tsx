@@ -4,6 +4,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
+import { LoginLink } from "@/components/account/login-link";
 import { SmokeEdge, SmokeWisp } from "@/components/fx/smoke";
 import { BirthFields } from "@/components/onboarding/birth-fields";
 import { Icon, type IconName } from "@/components/ui/icons";
@@ -329,6 +330,7 @@ function Welcome({
       <button type="button" className="btn btn-primary mt-8 w-full" onClick={onStart}>
         {start}
       </button>
+      <LoginLink />
     </div>
   );
 }

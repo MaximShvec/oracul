@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { accountMethods } from "@/lib/shared/account";
 
 type EnvSource = Record<string, string | undefined>;
 
@@ -30,7 +31,20 @@ export const serverEnvSchema = z.object({
   LIMITS_ALLOWLIST: z
     .string()
     .default("")
-    .transform((value) => value.split(",").map((id) => id.trim()).filter(Boolean)),
+    .transform((value) =>
+      value
+        .split(",")
+        .map((id) => id.trim())
+        .filter(Boolean),
+    ),
+  // Какие способы сохранить аккаунт показывать: google, email. Пусто — ни одного.
+  ACCOUNT_METHODS: z
+    .string()
+    .default("")
+    .transform((value) => {
+      const listed = value.split(",").map((method) => method.trim());
+      return accountMethods.filter((method) => listed.includes(method));
+    }),
   LLM_DAILY_BUDGET_USD: z.coerce.number().positive().default(5),
   CHAT_RATE_PER_MINUTE: z.coerce.number().int().positive().default(10),
   CHAT_RATE_PER_DAY: z.coerce.number().int().positive().default(300),
@@ -58,6 +72,7 @@ export function parseServerEnv(source: EnvSource): ServerEnv {
     LIMITS_ENABLED: blankToUndefined(source.LIMITS_ENABLED),
     VELAS_DAILY: blankToUndefined(source.VELAS_DAILY),
     LIMITS_ALLOWLIST: blankToUndefined(source.LIMITS_ALLOWLIST),
+    ACCOUNT_METHODS: blankToUndefined(source.ACCOUNT_METHODS),
     LLM_DAILY_BUDGET_USD: blankToUndefined(source.LLM_DAILY_BUDGET_USD),
     CHAT_RATE_PER_MINUTE: blankToUndefined(source.CHAT_RATE_PER_MINUTE),
     CHAT_RATE_PER_DAY: blankToUndefined(source.CHAT_RATE_PER_DAY),

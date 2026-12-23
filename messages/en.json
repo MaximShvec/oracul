@@ -294,6 +294,55 @@
     "error": "The card could not be made. Try again.",
     "fileName": "oracul"
   },
+  "account": {
+    "title": "Keep our story",
+    "panelTitle": "Your account",
+    "panelLead": "Right now your story lives only in this browser. Save the account so you do not lose your chats, dreams and chart when you change phones or clear your data.",
+    "savedAs": "Account saved: {email}. On another device, tap “I already have an account” and sign in the same way.",
+    "savedPlain": "Account saved. On another device, tap “I already have an account” and sign in the same way.",
+    "days": {
+      "luna": "We have shared a few days now, dear. Let me keep our story, so it is not lost if you change phones.",
+      "dante": "A few days are behind us. It is wise to record the path, so it follows you to any device."
+    },
+    "chart": {
+      "luna": "Your sky is drawn, dear. Shall I keep it with you, so it does not get lost?",
+      "dante": "Your chart is ready. Save the account and it will be here whenever you return, on any device."
+    },
+    "install": {
+      "luna": "Before you take me to your home screen, save your account. On iPhone the app opens from scratch, and this is how I will know you when you sign in.",
+      "dante": "Before you install, save your account. On iPhone the app starts with no memory: sign in and everything returns."
+    },
+    "bonus": "A gift for saving the account: {count, plural, one {# candle} other {# candles}}.",
+    "google": "Continue with Google",
+    "or": "or",
+    "email": "Your email",
+    "sendCode": "Get a code",
+    "codeSent": "We sent a code to {email}. If it does not arrive in a minute, check your spam.",
+    "code": "Code from the email",
+    "confirm": "Confirm",
+    "changeEmail": "Use another email or ask again",
+    "later": "Not now",
+    "close": "Close",
+    "haveAccount": "I already have an account",
+    "saveInstead": "I want to save this account",
+    "loginInstead": "Sign in to that account",
+    "loginWarning": "If you sign in to another account, the chats, dreams and chart here will not come along, and you cannot return to them.",
+    "errors": {
+      "exists": "An account with this email already exists.",
+      "not_found": "I could not find an account with this email. Check the address.",
+      "bad_code": "The code does not match or has expired. Check it or ask for another.",
+      "too_many": "Too many attempts. Wait a few minutes and try again.",
+      "bad_email": "This email does not look right. Check the address.",
+      "failed": "That did not work. Try again in a moment."
+    },
+    "outcomes": {
+      "saved": "Done, your account is saved. Your story goes with you to any device.",
+      "welcome": "Good to see you again. Everything is here, just as you left it.",
+      "fresh": "I found no saved story with this Google account, so we opened a new one.",
+      "exists": "This Google account is already linked to another Oracul account.",
+      "failed": "I could not finish with Google. Try again."
+    }
+  },
   "admin": {
     "title": "Cost dashboard",
     "loginTitle": "Admin sign-in",

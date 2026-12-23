@@ -4,6 +4,7 @@ import { useEffect, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { AccountNotice } from "@/components/account/account-notice";
 import { VeilProvider } from "@/components/fx/veil";
 import { useTarotPreload } from "@/components/tarot/preload";
 import { Loader } from "@/components/ui/loader";
@@ -102,6 +103,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             )}
           </div>
           {showNav ? <BottomNav /> : null}
+          <AccountNotice />
         </div>
       </div>
     </VeilProvider>

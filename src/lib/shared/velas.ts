@@ -17,6 +17,9 @@ export { COMPAT_COST };
 /** Разовый подарок новому кошельку, сверх дневной нормы. */
 export const SIGNUP_BONUS = 10;
 
+/** Разовый подарок за сохранение аккаунта. */
+export const ACCOUNT_SAVED_BONUS = 10;
+
 export const INSUFFICIENT_FUNDS = "insufficient_funds";
 
 /** Ключ сохранённого толкования: раздел карты или `compat:<партнёр>` у конкретного персонажа. */

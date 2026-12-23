@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { AccountScene } from "@/components/account/account-scene";
+import { useAccountOffer } from "@/components/account/use-account";
 import { AvatarStage, useAvatar } from "@/components/avatar";
 import { DailyScene } from "@/components/chat/daily-scene";
 import { HistorySheet, SHEET_MS } from "@/components/chat/history-sheet";
@@ -18,6 +20,7 @@ import { Portrait } from "@/components/ui/portrait";
 import { useRefreshWallet, useWallet } from "@/components/velas/use-wallet";
 import { VelasScene } from "@/components/velas/velas-scene";
 import { track, trackOnce } from "@/lib/analytics/client";
+import { bumpActiveDays, OFFER_ACTIVE_DAYS } from "@/lib/account/offer";
 import { apiFetch, readSse } from "@/lib/api/browser";
 import { recordEngagement } from "@/lib/pwa/record";
 import { characters, type CharacterId } from "@/lib/shared";
@@ -37,7 +40,7 @@ type ChatMode =
   | "daily"
   | "numerology";
 
-type Scene = "chat" | "spread" | "daily" | "velas";
+type Scene = "chat" | "spread" | "daily" | "velas" | "account";
 type HistoryPhase = "closed" | "open" | "closing";
 
 const DAILY_SEEN_KEY = "oracul:daily-seen";
@@ -132,6 +135,7 @@ export function ChatScreen() {
   const velas = useTranslations("velas");
   const wallet = useWallet();
   const refreshWallet = useRefreshWallet();
+  const offerAccount = useAccountOffer();
   const [velasRefused, setVelasRefused] = useState(false);
 
   useEffect(() => {
@@ -174,6 +178,7 @@ export function ChatScreen() {
           new Date(),
           Intl.DateTimeFormat().resolvedOptions().timeZone,
         );
+        bumpActiveDays(today);
         try {
           if (window.localStorage.getItem(DAILY_SEEN_KEY) !== today) {
             window.localStorage.setItem(DAILY_SEEN_KEY, today);
@@ -457,6 +462,13 @@ export function ChatScreen() {
     swap(() => setScene("daily"));
   };
 
+  // С третьего дня после послания дня персонаж предлагает сохранить аккаунт.
+  const closeDaily = () => {
+    const today = localDate(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone);
+    const due = offerAccount && bumpActiveDays(today) >= OFFER_ACTIVE_DAYS;
+    setScene(due ? "account" : "chat");
+  };
+
   const openVelas = () => {
     refreshWallet();
     setVelasRefused(false);
@@ -466,7 +478,10 @@ export function ChatScreen() {
   const visibleRows = rows.filter((row) => row.content);
   const preview = visibleRows.slice(-3);
   const lastAssistant = [...preview].reverse().find((row) => row.role === "assistant");
-  const dimmed = history !== "closed" || scene === "daily" || scene === "velas";
+  // Аккаунт сохранён или предложение отклонено: сцена сама уступает место чату.
+  const accountScene = scene === "account" && offerAccount;
+  const dimmed =
+    history !== "closed" || scene === "daily" || scene === "velas" || accountScene;
   const name = characters[characterId].name;
   const other: CharacterId = characterId === "luna" ? "dante" : "luna";
 
@@ -565,9 +580,18 @@ export function ChatScreen() {
           />
         ) : null}
 
-        {scene === "daily" ? <DailyScene onClose={() => setScene("chat")} /> : null}
+        {scene === "daily" ? <DailyScene onClose={closeDaily} /> : null}
 
-        {scene === "chat" ? (
+        {accountScene ? (
+          <AccountScene
+            characterId={characterId}
+            reason="days"
+            next="/chat"
+            onClose={() => setScene("chat")}
+          />
+        ) : null}
+
+        {scene === "chat" || (scene === "account" && !accountScene) ? (
           <div className="step-in flex flex-col">
             {shuffling ? (
               <div className="flex flex-col items-center pb-3">

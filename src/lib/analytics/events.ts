@@ -19,6 +19,7 @@ export const analyticsEvents = [
   "safety_triggered",
   "pwa_prompt_shown",
   "pwa_installed",
+  "account_saved",
 ] as const;
 
 export type AnalyticsEvent = (typeof analyticsEvents)[number];

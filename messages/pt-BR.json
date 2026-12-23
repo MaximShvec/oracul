@@ -294,6 +294,55 @@
     "error": "O cartão não saiu. Tente de novo.",
     "fileName": "oracul"
   },
+  "account": {
+    "title": "Guardar a nossa história",
+    "panelTitle": "Sua conta",
+    "panelLead": "Hoje sua história vive só neste navegador. Guarde a conta para não perder conversas, sonhos e mapa ao trocar de celular ou limpar os dados.",
+    "savedAs": "Conta guardada: {email}. Em outro aparelho, toque em “Já tenho conta” e entre do mesmo jeito.",
+    "savedPlain": "Conta guardada. Em outro aparelho, toque em “Já tenho conta” e entre do mesmo jeito.",
+    "days": {
+      "luna": "Já são alguns dias juntos, meu bem. Deixa eu guardar a nossa história, para ela não se perder se você trocar de celular.",
+      "dante": "Alguns dias já ficaram para trás. Convém registrar o caminho, para que ele siga com você em qualquer aparelho."
+    },
+    "chart": {
+      "luna": "Seu céu está desenhado, meu bem. Quer que eu guarde ele com você, para não se perder?",
+      "dante": "Seu mapa está pronto. Guarde a conta e ele estará aqui sempre que você voltar, em qualquer aparelho."
+    },
+    "install": {
+      "luna": "Antes de me levar para a tela inicial, guarde a sua conta. No iPhone o app abre do zero, e assim eu te reconheço quando você entrar.",
+      "dante": "Antes de instalar, guarde a sua conta. No iPhone o app começa sem memória: basta entrar com ela e tudo volta."
+    },
+    "bonus": "Presente por guardar a conta: {count, plural, one {# vela} other {# velas}}.",
+    "google": "Continuar com Google",
+    "or": "ou",
+    "email": "Seu e-mail",
+    "sendCode": "Receber código",
+    "codeSent": "Enviamos um código para {email}. Se não chegar em um minuto, olhe no spam.",
+    "code": "Código do e-mail",
+    "confirm": "Confirmar",
+    "changeEmail": "Usar outro e-mail ou pedir de novo",
+    "later": "Agora não",
+    "close": "Fechar",
+    "haveAccount": "Já tenho conta",
+    "saveInstead": "Quero guardar esta conta",
+    "loginInstead": "Entrar nessa conta",
+    "loginWarning": "Ao entrar em outra conta, as conversas, os sonhos e o mapa que estão aqui não vão junto, e não dá para voltar a eles.",
+    "errors": {
+      "exists": "Já existe uma conta com este e-mail.",
+      "not_found": "Não encontrei uma conta com este e-mail. Confira o endereço.",
+      "bad_code": "O código não confere ou já expirou. Confira ou peça outro.",
+      "too_many": "Muitas tentativas. Espere alguns minutos e tente de novo.",
+      "bad_email": "Este e-mail não parece certo. Confira o endereço.",
+      "failed": "Não deu certo agora. Tente de novo daqui a pouco."
+    },
+    "outcomes": {
+      "saved": "Pronto, sua conta está guardada. Sua história vai com você para qualquer aparelho.",
+      "welcome": "Que bom te ver de novo. Está tudo aqui, como você deixou.",
+      "fresh": "Não encontrei uma história guardada com este Google, então abrimos uma conta nova.",
+      "exists": "Este Google já está ligado a outra conta do Oracul.",
+      "failed": "Não consegui concluir com o Google. Tente de novo."
+    }
+  },
   "admin": {
     "title": "Painel de custos",
     "loginTitle": "Entrar no painel",
