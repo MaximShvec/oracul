@@ -292,7 +292,23 @@
     "button": "Share",
     "busy": "Preparing…",
     "error": "The card could not be made. Try again.",
-    "fileName": "oracul"
+    "fileName": "oracul",
+    "close": "Close",
+    "preview": "Card preview",
+    "making": "Drawing your card…",
+    "retry": "Try again",
+    "apps": "Choose an app",
+    "copy": "Copy",
+    "save": "Save",
+    "copied": "Image copied. Just paste it into the chat.",
+    "copyFailed": "Could not copy. Save the image and attach it to the chat.",
+    "saved": "Image saved.",
+    "text": {
+      "daily": "My message of the day on Oracul ✨",
+      "tarot": "My tarot reading on Oracul ✨",
+      "natal": "My birth chart on Oracul ✨",
+      "compat": "Our compatibility on Oracul ✨"
+    }
   },
   "account": {
     "title": "Keep our story",

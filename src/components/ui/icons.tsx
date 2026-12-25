@@ -14,6 +14,8 @@ export type IconName =
   | "back"
   | "chevronDown"
   | "share"
+  | "copy"
+  | "download"
   | "plus"
   | "feather"
   | "candle";
@@ -93,6 +95,18 @@ const paths: Record<IconName, ReactNode> = {
     <>
       <path d="M12 3.8v11M8 7.6l4-3.8 4 3.8" />
       <path d="M7 11H6a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 18 11h-1" />
+    </>
+  ),
+  copy: (
+    <>
+      <rect x="9" y="9" width="10.5" height="10.5" rx="1.8" />
+      <path d="M15 6.2A1.7 1.7 0 0 0 13.3 4.5H6.2a1.7 1.7 0 0 0-1.7 1.7v7.1A1.7 1.7 0 0 0 6.2 15" />
+    </>
+  ),
+  download: (
+    <>
+      <path d="M12 4v10.5M8 10.8l4 3.9 4-3.9" />
+      <path d="M4.5 16.5v1.8a1.7 1.7 0 0 0 1.7 1.7h11.6a1.7 1.7 0 0 0 1.7-1.7v-1.8" />
     </>
   ),
   plus: <path d="M12 5v14M5 12h14" />,

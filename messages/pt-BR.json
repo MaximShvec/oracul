@@ -292,7 +292,23 @@
     "button": "Compartilhar",
     "busy": "Preparando…",
     "error": "O cartão não saiu. Tente de novo.",
-    "fileName": "oracul"
+    "fileName": "oracul",
+    "close": "Fechar",
+    "preview": "Prévia do cartão",
+    "making": "Desenhando o seu cartão…",
+    "retry": "Tentar de novo",
+    "apps": "Escolher aplicativo",
+    "copy": "Copiar",
+    "save": "Salvar",
+    "copied": "Imagem copiada. É só colar na conversa.",
+    "copyFailed": "Não deu para copiar. Salve a imagem e anexe na conversa.",
+    "saved": "Imagem salva.",
+    "text": {
+      "daily": "Minha mensagem do dia no Oracul ✨",
+      "tarot": "Minha tiragem de tarot no Oracul ✨",
+      "natal": "Meu mapa astral no Oracul ✨",
+      "compat": "Nossa compatibilidade no Oracul ✨"
+    }
   },
   "account": {
     "title": "Guardar a nossa história",
