@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { canShareFiles, shareFile } from "./client";
 
-const blob = new Blob(["x"], { type: "image/png" });
+const blob = new Blob(["x"], { type: "image/jpeg" });
 const withShare = (share: () => Promise<void>) =>
   vi.stubGlobal("navigator", { canShare: () => true, share });
 
