@@ -1,7 +1,7 @@
 import { apiFetch } from "@/lib/api/browser";
 import type { ShareType } from "./types";
 
-export type ShareOutcome = "shared" | "downloaded" | "cancelled" | "failed";
+export type ShareOutcome = "shared" | "cancelled" | "failed";
 
 export async function fetchShareImage(
   type: ShareType,
@@ -20,7 +20,7 @@ export async function fetchShareImage(
   }
 }
 
-function download(blob: Blob, fileName: string): void {
+export function downloadImage(blob: Blob, fileName: string): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
@@ -31,21 +31,39 @@ function download(blob: Blob, fileName: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
-/** Web Share API Level 2 (файл), иначе скачивание PNG. */
-export async function shareOrDownload(
-  blob: Blob,
-  fileName: string,
-): Promise<ShareOutcome> {
-  const file = new File([blob], `${fileName}.png`, { type: "image/png" });
-  if (typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file] });
-      return "shared";
-    } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError")
-        return "cancelled";
-    }
+function pngFile(blob: Blob, fileName: string): File {
+  return new File([blob], `${fileName}.png`, { type: "image/png" });
+}
+
+/** Умеет ли браузер отдать картинку системной панели «Поделиться». */
+export function canShareFiles(): boolean {
+  return (
+    typeof navigator.canShare === "function" &&
+    navigator.canShare({ files: [pngFile(new Blob(), "probe")] })
+  );
+}
+
+/**
+ * Системная панель. `failed` — браузер отказал: чаще всего картинка готовилась дольше,
+ * чем живёт разрешение от нажатия, и нужно новое нажатие.
+ */
+export async function shareFile(blob: Blob, fileName: string): Promise<ShareOutcome> {
+  if (!canShareFiles()) return "failed";
+  try {
+    await navigator.share({ files: [pngFile(blob, fileName)] });
+    return "shared";
+  } catch (error) {
+    return error instanceof DOMException && error.name === "AbortError"
+      ? "cancelled"
+      : "failed";
   }
-  download(blob, `${fileName}.png`);
-  return "downloaded";
+}
+
+export async function copyImage(blob: Blob): Promise<boolean> {
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+    return true;
+  } catch {
+    return false;
+  }
 }
