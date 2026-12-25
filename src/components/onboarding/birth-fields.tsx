@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { apiFetch } from "@/lib/api/browser";
+import { useState, type ReactNode } from "react";
+import { usePlaceSearch } from "@/components/onboarding/use-place-search";
 import type { PlaceHit } from "@/lib/geo/geonames";
 
 export type BirthFieldValues = {
@@ -48,30 +48,9 @@ export function BirthFields<T extends BirthFieldValues>({
   onPlace: (place: PlaceHit | null) => void;
 }) {
   const [query, setQuery] = useState(draft.placeLabel);
-  const [hits, setHits] = useState<PlaceHit[]>([]);
   // Подпись выбранного города: по ней поиск не запускаем, иначе список откроется снова.
-  const picked = useRef(draft.placeLabel);
-
-  useEffect(() => {
-    const text = query.trim();
-    if (text.length < 2 || query === picked.current) return;
-    const controller = new AbortController();
-    const timer = setTimeout(() => {
-      void apiFetch(`/api/v1/geo/search?q=${encodeURIComponent(text)}`, {
-        signal: controller.signal,
-      })
-        .then(async (response) => {
-          if (!response.ok) return [];
-          return (await response.json()) as PlaceHit[];
-        })
-        .then((next) => setHits(next))
-        .catch(() => undefined);
-    }, 300);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [query]);
+  const [picked, setPicked] = useState(draft.placeLabel);
+  const hits = usePlaceSearch(query, query !== picked);
 
   return (
     <div className="mt-7 space-y-5">
@@ -134,7 +113,6 @@ export function BirthFields<T extends BirthFieldValues>({
             onChange={(event) => {
               setQuery(event.target.value);
               onPlace(null);
-              if (event.target.value.trim().length < 2) setHits([]);
             }}
             className="field text-lg"
           />
@@ -150,9 +128,9 @@ export function BirthFields<T extends BirthFieldValues>({
                   type="button"
                   className="min-h-12 w-full px-4 text-left text-parchment"
                   onClick={() => {
-                    picked.current = `${hit.name}, ${hit.country}`;
-                    setQuery(picked.current);
-                    setHits([]);
+                    const label = `${hit.name}, ${hit.country}`;
+                    setPicked(label);
+                    setQuery(label);
                     onPlace(hit);
                   }}
                 >

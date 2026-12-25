@@ -7,6 +7,7 @@ import { AccountScene } from "@/components/account/account-scene";
 import { useAccountOffer } from "@/components/account/use-account";
 import { useAvatar } from "@/components/avatar";
 import { ChartWheel } from "@/components/natal/chart-wheel";
+import { usePlaceSearch } from "@/components/onboarding/use-place-search";
 import { ShareButton } from "@/components/share/share-button";
 import { Loader } from "@/components/ui/loader";
 import { Portrait } from "@/components/ui/portrait";
@@ -16,6 +17,7 @@ import { VelaCost } from "@/components/velas/vela-cost";
 import { VelasNotice } from "@/components/velas/velas-notice";
 import { track } from "@/lib/analytics/client";
 import { apiFetch, readSse } from "@/lib/api/browser";
+import type { PlaceHit } from "@/lib/geo/geonames";
 import { plainReply } from "@/lib/shared/text";
 import {
   natalSectionCost,
@@ -38,15 +40,6 @@ const sectionGlyph: Record<NatalSection, string> = {
   houses: "⌂",
   aspects: "△",
   summary: "✦",
-};
-
-type PlaceHit = {
-  name: string;
-  admin: string;
-  country: string;
-  lat: number;
-  lon: number;
-  tz: string;
 };
 
 export function NatalScreen() {
@@ -387,29 +380,9 @@ function BirthFix({
   const t = useTranslations("natal");
   const [date, setDate] = useState("");
   const [query, setQuery] = useState("");
-  const [hits, setHits] = useState<PlaceHit[]>([]);
   const [place, setPlace] = useState<PlaceHit | null>(null);
+  const hits = usePlaceSearch(query, place === null);
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    const text = query.trim();
-    if (text.length < 2 || place) return;
-    const controller = new AbortController();
-    const timer = setTimeout(() => {
-      void apiFetch(`/api/v1/geo/search?q=${encodeURIComponent(text)}`, {
-        signal: controller.signal,
-      })
-        .then(async (response) =>
-          response.ok ? ((await response.json()) as PlaceHit[]) : [],
-        )
-        .then((next) => setHits(next))
-        .catch(() => undefined);
-    }, 300);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [query, place]);
 
   const needsDate = missing.includes("date");
   const needsPlace = missing.includes("place");
@@ -476,7 +449,6 @@ function BirthFix({
                   onClick={() => {
                     setPlace(hit);
                     setQuery(`${hit.name}, ${hit.country}`);
-                    setHits([]);
                   }}
                 >
                   {hit.name}

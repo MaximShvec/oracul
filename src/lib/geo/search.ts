@@ -2,8 +2,8 @@ import "server-only";
 import { find } from "geo-tz";
 import { GeoNotConfiguredError, geoNamesSearch, type PlaceHit } from "./geonames";
 
-const ttlMs = 10 * 60_000;
-const maxEntries = 200;
+const ttlMs = 24 * 60 * 60_000;
+const maxEntries = 2000;
 const cache = new Map<string, { at: number; value: PlaceHit[] }>();
 
 function remember(key: string, value: PlaceHit[], now: number) {
