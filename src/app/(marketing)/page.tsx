@@ -3,6 +3,8 @@ import Link from "next/link";
 import { CharacterPortrait } from "@/components/landing/character-portrait";
 import { GuideLinks } from "@/components/guide/guide-links";
 import { LegalLinks } from "@/components/legal/legal-links";
+import { Astrolabe } from "@/components/scene/astrolabe";
+import { Room } from "@/components/scene/room";
 import { Icon, type IconName } from "@/components/ui/icons";
 import { Ornament } from "@/components/ui/ornament";
 import { t, type MessageKey } from "@/i18n";
@@ -67,14 +69,18 @@ function SectionHeading({ children }: { children: string }) {
 
 export default function HomePage() {
   return (
-    <div className="grain overflow-x-clip">
+    <div className="grain relative overflow-x-clip">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
-      <main className="mx-auto w-full max-w-5xl px-6 pt-[max(1.5rem,env(safe-area-inset-top))]">
+      <div aria-hidden className="scene-hero hidden md:block">
+        <Room character="luna" />
+      </div>
+      <main className="relative mx-auto w-full max-w-5xl px-6 pt-[max(1.5rem,env(safe-area-inset-top))]">
         <section className="flex flex-col items-center gap-7 md:min-h-[88dvh] md:flex-row-reverse md:justify-between md:gap-12">
-          <div className="flex w-full max-w-[21rem] items-end justify-center pt-2 md:max-w-[27rem]">
+          <div className="relative flex w-full max-w-[21rem] items-end justify-center pt-2 md:max-w-[27rem] lg:max-w-[29rem]">
+            <Astrolabe className="absolute top-1/2 left-1/2 hidden w-[136%] max-w-none -translate-x-1/2 -translate-y-1/2 opacity-60 lg:block" />
             <CharacterPortrait
               id="luna"
               alt={t("home.portraitAlt.luna")}
@@ -158,7 +164,7 @@ export default function HomePage() {
           <StartLink className="mt-6 w-full max-w-md md:w-auto md:px-10" />
         </section>
       </main>
-      <footer className="mx-auto mt-16 max-w-5xl px-6 pb-[max(2rem,env(safe-area-inset-bottom))]">
+      <footer className="relative mx-auto mt-16 max-w-5xl px-6 pb-[max(2rem,env(safe-area-inset-bottom))]">
         <GuideLinks className="border-t border-gold/20 pt-4" />
         <LegalLinks className="mt-2 justify-center" />
       </footer>

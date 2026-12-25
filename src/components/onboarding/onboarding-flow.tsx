@@ -105,7 +105,7 @@ export function OnboardingFlow() {
   const showFooter = step !== "welcome" && step !== "age" && step !== "blocked";
 
   return (
-    <div className="flex min-h-dvh flex-col overflow-x-clip px-6 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+    <div className="flex min-h-dvh flex-col overflow-x-clip px-6 md:overflow-x-visible pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
       {step !== "welcome" ? (
         <div className="mb-8 flex items-center gap-3">
           <button

@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { AccountNotice } from "@/components/account/account-notice";
 import { useAvatar } from "@/components/avatar/use-avatar";
 import { VeilProvider } from "@/components/fx/veil";
+import { AppBackdrop } from "@/components/scene/app-backdrop";
 import { useTarotPreload } from "@/components/tarot/preload";
 import { Loader } from "@/components/ui/loader";
 import { ensureMe } from "@/lib/api/browser";
@@ -49,26 +50,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <VeilProvider>
-      <div className="grain relative min-h-dvh">
-        {/* Фон с картинкой только на десктопе: на телефоне файл даже не запрашивается. */}
+      <div className="grain relative min-h-dvh overflow-x-clip">
+        <AppBackdrop />
         <div
-          aria-hidden
-          className="pointer-events-none fixed inset-0 hidden bg-cover bg-center md:block md:bg-[url(/bg-desktop.webp)]"
-        >
-          <div
-            className="absolute inset-0"
-            style={{
-              backgroundImage:
-                "radial-gradient(ellipse at 12% 50%, rgba(90,20,36,0.55), transparent 42%), radial-gradient(ellipse at 88% 40%, rgba(42,23,69,0.9), transparent 46%)",
-            }}
-          />
-        </div>
-        <div
-          className="relative mx-auto flex min-h-dvh w-full flex-col md:w-[480px] md:shadow-[0_0_80px_rgba(0,0,0,0.8)]"
-          style={{
-            background:
-              "radial-gradient(130% 55% at 50% -5%, rgba(42,23,69,0.9), transparent 62%), radial-gradient(100% 40% at 50% 105%, rgba(90,20,36,0.28), transparent 60%), #0e0b1f",
-          }}
+          className={`app-column relative mx-auto flex min-h-dvh w-full flex-col md:w-[480px] ${
+            pathname === "/chat" ? "" : "app-column-slab"
+          }`}
           onFocusCapture={(event) => {
             const target = event.target;
             // Навигацию прячем только под экранной клавиатурой. С мышью панель прыгала бы

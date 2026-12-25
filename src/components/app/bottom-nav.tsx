@@ -25,17 +25,13 @@ export function BottomNav() {
     <nav
       aria-label={t("label")}
       className="fixed inset-x-0 bottom-0 z-20 mx-auto w-full pb-[env(safe-area-inset-bottom)] md:w-[480px]"
-      style={{
-        background: "linear-gradient(180deg, rgba(14,11,31,0.72), rgba(14,11,31,0.94))",
-        backdropFilter: "blur(16px)",
-        WebkitBackdropFilter: "blur(16px)",
-      }}
     >
+      <span aria-hidden className="nav-glass column-feather absolute inset-0" />
       <span
         aria-hidden
         className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-gold/45 to-transparent"
       />
-      <ul className="grid h-[var(--nav-h)] grid-cols-5 px-2">
+      <ul className="relative grid h-[var(--nav-h)] grid-cols-5 px-2">
         {tabs.map((tab) => {
           const active = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
           return (

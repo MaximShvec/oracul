@@ -291,7 +291,7 @@ export function SmokeVeil({ phase }: { phase: VeilPhase }) {
     <div
       aria-hidden
       data-phase={phase}
-      className={`veil fixed inset-y-0 left-1/2 z-[65] w-full -translate-x-1/2 overflow-hidden md:w-[480px] ${
+      className={`veil fixed inset-y-0 left-1/2 z-[65] w-full -translate-x-1/2 overflow-hidden md:w-[1200px] ${
         phase === "cover" ? "pointer-events-auto" : "pointer-events-none"
       }`}
     >

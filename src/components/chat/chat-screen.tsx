@@ -479,7 +479,7 @@ export function ChatScreen() {
 
   return (
     <div
-      className={`relative overflow-hidden ${
+      className={`relative overflow-hidden md:[overflow-x:visible] md:[overflow-y:clip] ${
         inputFocused
           ? "h-[calc(100dvh-env(safe-area-inset-bottom))]"
           : "h-[calc(100dvh-var(--nav-h)-env(safe-area-inset-bottom))]"
@@ -493,11 +493,12 @@ export function ChatScreen() {
             : undefined
         }
       >
-        <AvatarStage className="h-full w-full" />
+        <div aria-hidden className="scene-wing" data-character={characterId} />
+        <AvatarStage className="stage-feather h-full w-full" />
       </div>
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-background/85 via-background/30 to-transparent"
+        className="column-feather pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-background/85 via-background/30 to-transparent"
       />
 
       <header className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-5 pt-[max(0.9rem,env(safe-area-inset-top))]">
@@ -546,12 +547,16 @@ export function ChatScreen() {
 
       <section
         className="absolute inset-x-0 bottom-0 z-10 flex flex-col px-4 pt-20 pb-3"
-        style={{
-          bottom: keyboard,
-          background:
-            "linear-gradient(to top, #0e0b1f 0%, #0e0b1f 50%, rgba(14,11,31,0.78) 70%, rgba(14,11,31,0) 100%)",
-        }}
+        style={{ bottom: keyboard }}
       >
+        <div
+          aria-hidden
+          className="column-feather pointer-events-none absolute inset-0 -z-10"
+          style={{
+            background:
+              "linear-gradient(to top, #0e0b1f 0%, #0e0b1f 50%, rgba(14,11,31,0.78) 70%, rgba(14,11,31,0) 100%)",
+          }}
+        />
         {scene === "spread" ? (
           <SpreadPicker
             busy={drawing}
