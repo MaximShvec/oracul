@@ -4,7 +4,9 @@ import { CharacterPortrait } from "@/components/landing/character-portrait";
 import { GuideLinks } from "@/components/guide/guide-links";
 import { LegalLinks } from "@/components/legal/legal-links";
 import { Astrolabe } from "@/components/scene/astrolabe";
+import { EntryPreloader } from "@/components/scene/entry-preloader";
 import { Room } from "@/components/scene/room";
+import { Comets, heroComets } from "@/components/scene/sky-backdrop";
 import { Icon, type IconName } from "@/components/ui/icons";
 import { Ornament } from "@/components/ui/ornament";
 import { t, type MessageKey } from "@/i18n";
@@ -52,6 +54,7 @@ function StartLink({ className = "" }: { className?: string }) {
   return (
     <Link href="/chat" prefetch={false} className={`btn btn-primary ${className}`}>
       {t("home.cta")}
+      <EntryPreloader brand={t("home.title")} text={t("home.opening")} />
     </Link>
   );
 }
@@ -76,6 +79,7 @@ export default function HomePage() {
       />
       <div aria-hidden className="scene-hero hidden md:block">
         <Room character="luna" />
+        <Comets items={heroComets} />
       </div>
       <main className="relative mx-auto w-full max-w-5xl px-6 pt-[max(1.5rem,env(safe-area-inset-top))]">
         <section className="flex flex-col items-center gap-7 md:min-h-[88dvh] md:flex-row-reverse md:justify-between md:gap-12">

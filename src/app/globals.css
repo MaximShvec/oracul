@@ -513,6 +513,10 @@ body::before {
 }
 
 /* Тень под текстом и портретами: боке комнаты не спорит с буквами. */
+.scene-hero .scene-comet {
+  z-index: 1;
+}
+
 .scene-hero::after {
   content: "";
   position: absolute;
@@ -549,27 +553,38 @@ body::before {
 
 .scene-comet {
   position: absolute;
-  top: 12%;
-  left: 78%;
-  width: 180px;
-  height: 1px;
+  height: 1.5px;
+  border-radius: 999px;
   opacity: 0;
-  background: linear-gradient(90deg, #fbe9bd, transparent);
-  animation: comet 17s ease-in 6s infinite;
+  background: linear-gradient(90deg, #fff6dc, rgba(243, 214, 150, 0.55) 18%, transparent);
+  animation: comet 17s ease-in infinite;
+}
+
+/* Светящаяся голова. */
+.scene-comet::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: #fff6dc;
+  box-shadow: 0 0 10px 3px rgba(246, 227, 168, 0.6);
 }
 
 @keyframes comet {
   0% {
     opacity: 0;
-    transform: rotate(-24deg) translateX(0);
+    transform: rotate(var(--angle)) translateX(0);
   }
   1.5% {
-    opacity: 0.9;
+    opacity: 0.95;
   }
   6%,
   100% {
     opacity: 0;
-    transform: rotate(-24deg) translateX(-620px);
+    transform: rotate(var(--angle)) translateX(-620px);
   }
 }
 
@@ -908,6 +923,119 @@ body::before {
   animation-delay: calc(var(--i, 0) * 90ms);
 }
 
+/* ---------- Прелоадер ---------- */
+
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 62;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background:
+    radial-gradient(38rem 38rem at 50% 42%, rgba(74, 36, 110, 0.55), transparent 70%),
+    radial-gradient(90% 45% at 50% 108%, rgba(90, 20, 36, 0.4), transparent 65%), #0e0b1f;
+  transition:
+    opacity 700ms var(--ease-mystic),
+    visibility 700ms;
+}
+
+.preloader-enter {
+  animation: fade-in 320ms ease both;
+}
+
+.preloader[data-leaving="true"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.preloader-dial {
+  position: relative;
+  width: min(74vw, 21rem);
+  aspect-ratio: 1;
+  transition: transform 900ms var(--ease-mystic);
+}
+
+/* Уходя, астролябия раскрывается навстречу, как врата. */
+.preloader[data-leaving="true"] .preloader-dial {
+  transform: scale(1.35);
+}
+
+.preloader .scene-orbit {
+  animation-duration: 48s;
+}
+
+.preloader .scene-orbit-back {
+  animation-duration: 36s;
+}
+
+.preloader-moon {
+  position: absolute;
+  inset: 34%;
+  overflow: hidden;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 26% 20% at 36% 32%, rgba(140, 95, 45, 0.34), transparent),
+    radial-gradient(ellipse 20% 26% at 62% 44%, rgba(140, 95, 45, 0.26), transparent),
+    radial-gradient(ellipse 30% 16% at 44% 68%, rgba(140, 95, 45, 0.28), transparent),
+    radial-gradient(ellipse 12% 10% at 72% 70%, rgba(140, 95, 45, 0.24), transparent),
+    radial-gradient(circle at 40% 35%, #fff3cf, #ecca84 55%, #b98a3e);
+}
+
+/* Тень проходит по диску: серп, полнолуние, серп. */
+.preloader-moon::after {
+  content: "";
+  position: absolute;
+  inset: -4%;
+  border-radius: 50%;
+  background: #140e2b;
+  box-shadow: 0 0 14px 6px #140e2b;
+  animation: moon-shadow 5s ease-in-out -0.9s infinite;
+}
+
+@keyframes moon-shadow {
+  0% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-122%);
+  }
+  50.01% {
+    transform: translateX(122%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.preloader-halo {
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(246, 214, 140, 0.5) 40%,
+    rgba(243, 181, 98, 0.16) 66%,
+    transparent
+  );
+  animation: moon-halo 5s ease-in-out -0.9s infinite;
+}
+
+@keyframes moon-halo {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ambient,
   .wisp {
@@ -917,6 +1045,8 @@ body::before {
   .scene-orbit,
   .scene-orbit-back,
   .scene-twinkle,
+  .preloader-moon::after,
+  .preloader-halo,
   .avatar-breathe,
   .card-shuffle,
   .shimmer,
@@ -924,6 +1054,9 @@ body::before {
   .rise-in,
   .card-deal {
     animation: none;
+  }
+  .preloader-moon::after {
+    transform: translateX(-62%);
   }
   .card-glint,
   .scene-comet {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -8,11 +8,16 @@ import { AccountNotice } from "@/components/account/account-notice";
 import { useAvatar } from "@/components/avatar/use-avatar";
 import { VeilProvider } from "@/components/fx/veil";
 import { AppBackdrop } from "@/components/scene/app-backdrop";
+import { Preloader } from "@/components/scene/preloader";
 import { useTarotPreload } from "@/components/tarot/preload";
 import { Loader } from "@/components/ui/loader";
 import { ensureMe } from "@/lib/api/browser";
 import { useUiStore } from "@/lib/ui-store";
 import { BottomNav } from "./bottom-nav";
+
+// Экран входа виден хотя бы столько, иначе при быстрой сети он мелькает. Чат грузится под ним.
+const introMinMs = 1100;
+const introFadeMs = 700;
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -29,7 +34,21 @@ export function AppShell({ children }: { children: ReactNode }) {
   const seeded = useAvatar((state) => state.seeded);
   const seedCharacter = useAvatar((state) => state.seedCharacter);
   const unseedCharacter = useAvatar((state) => state.unseedCharacter);
+  const waiting = me.isPending || redirecting || (completed === true && !seeded);
+  const [intro, setIntro] = useState<"held" | "free" | "gone">("held");
+  const leaving = intro !== "held" && !waiting;
   useTarotPreload(completed === true);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setIntro("free"), introMinMs);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!leaving || intro === "gone") return;
+    const timer = window.setTimeout(() => setIntro("gone"), introFadeMs);
+    return () => window.clearTimeout(timer);
+  }, [leaving, intro]);
 
   // До отрисовки экрана: иначе на миг виден персонаж по умолчанию вместо выбранного.
   useLayoutEffect(() => {
@@ -79,8 +98,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                 : "pb-[env(safe-area-inset-bottom)]"
             }
           >
-            {me.isPending || redirecting || (completed === true && !seeded) ? (
-              <Loader text={t("loading")} className="pt-[32dvh]" />
+            {waiting ? (
+              intro === "gone" ? (
+                <Loader text={t("loading")} className="pt-[32dvh]" />
+              ) : null
             ) : me.isError ? (
               <div className="flex flex-col items-center px-6 pt-[30dvh] text-center">
                 <p className="font-serif text-xl text-parchment/80 italic">
@@ -103,6 +124,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           {showNav ? <BottomNav /> : null}
           <AccountNotice />
         </div>
+        {intro === "gone" ? null : (
+          <Preloader brand={t("brand")} text={t("loading")} leaving={leaving} />
+        )}
       </div>
     </VeilProvider>
   );

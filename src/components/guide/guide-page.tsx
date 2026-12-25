@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LegalLinks } from "@/components/legal/legal-links";
+import { EntryPreloader } from "@/components/scene/entry-preloader";
 import { Ornament } from "@/components/ui/ornament";
 import { t } from "@/i18n";
 import { siteUrl } from "@/lib/seo/site";
@@ -138,6 +139,7 @@ export function GuideCta({
         className="btn btn-primary mt-5 w-full sm:w-auto sm:px-10"
       >
         {button}
+        <EntryPreloader brand={t("home.title")} text={t("home.opening")} />
       </Link>
     </aside>
   );
