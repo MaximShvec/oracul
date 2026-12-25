@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { AccountNotice } from "@/components/account/account-notice";
+import { useAvatar } from "@/components/avatar/use-avatar";
 import { VeilProvider } from "@/components/fx/veil";
 import { useTarotPreload } from "@/components/tarot/preload";
 import { Loader } from "@/components/ui/loader";
@@ -23,7 +24,17 @@ export function AppShell({ children }: { children: ReactNode }) {
   const onOnboarding = pathname === "/onboarding";
   const redirecting =
     (completed === false && !onOnboarding) || (completed === true && onOnboarding);
+  const savedCharacter = me.data?.profile.defaultCharacter;
+  const seeded = useAvatar((state) => state.seeded);
+  const seedCharacter = useAvatar((state) => state.seedCharacter);
+  const unseedCharacter = useAvatar((state) => state.unseedCharacter);
   useTarotPreload(completed === true);
+
+  // До отрисовки экрана: иначе на миг виден персонаж по умолчанию вместо выбранного.
+  useLayoutEffect(() => {
+    if (completed === true) seedCharacter(savedCharacter);
+    if (completed === false) unseedCharacter();
+  }, [completed, savedCharacter, seedCharacter, unseedCharacter]);
 
   useEffect(() => {
     if (completed === false && !onOnboarding) {
@@ -81,7 +92,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 : "pb-[env(safe-area-inset-bottom)]"
             }
           >
-            {me.isPending || redirecting ? (
+            {me.isPending || redirecting || (completed === true && !seeded) ? (
               <Loader text={t("loading")} className="pt-[32dvh]" />
             ) : me.isError ? (
               <div className="flex flex-col items-center px-6 pt-[30dvh] text-center">

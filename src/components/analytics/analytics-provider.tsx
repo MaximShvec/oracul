@@ -65,7 +65,7 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
           className="fixed inset-x-0 bottom-0 z-[60] mx-auto w-full px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:w-[480px]"
           style={{ animation: "sheet-up 600ms var(--ease-mystic) 800ms both" }}
         >
-          <div className="surface rounded-3xl bg-background/85 px-5 pt-4 pb-4">
+          <div className="surface-floating rounded-3xl px-5 pt-4 pb-4">
             <p className="font-display text-[0.62rem] tracking-[0.3em] text-gold/80 uppercase">
               {t("bannerTitle")}
             </p>

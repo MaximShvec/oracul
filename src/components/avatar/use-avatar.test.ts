@@ -2,7 +2,12 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { useAvatar, visibleState } from "./use-avatar";
 
 beforeEach(() => {
-  useAvatar.setState({ characterId: "luna", state: "idle", emotion: null });
+  useAvatar.setState({
+    characterId: "luna",
+    seeded: false,
+    state: "idle",
+    emotion: null,
+  });
 });
 
 describe("useAvatar", () => {
@@ -37,6 +42,26 @@ describe("useAvatar", () => {
       state: "idle",
       emotion: null,
     });
+  });
+
+  it("персонаж из профиля подставляется один раз и не отменяет выбор в чате", () => {
+    useAvatar.getState().seedCharacter("dante");
+    expect(useAvatar.getState()).toMatchObject({ characterId: "dante", seeded: true });
+    useAvatar.getState().setCharacter("luna");
+    useAvatar.getState().seedCharacter("dante");
+    expect(useAvatar.getState().characterId).toBe("luna");
+  });
+
+  it("без сохранённого персонажа остаётся Луна", () => {
+    useAvatar.getState().seedCharacter(null);
+    expect(useAvatar.getState()).toMatchObject({ characterId: "luna", seeded: true });
+  });
+
+  it("после удаления аккаунта персонаж берётся из нового профиля", () => {
+    useAvatar.getState().seedCharacter("luna");
+    useAvatar.getState().unseedCharacter();
+    useAvatar.getState().seedCharacter("dante");
+    expect(useAvatar.getState().characterId).toBe("dante");
   });
 
   it("setEmotion игнорирует нетемпорарные состояния", () => {

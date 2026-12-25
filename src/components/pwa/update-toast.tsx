@@ -26,7 +26,7 @@ export function UpdateToast() {
   return (
     <div
       role="status"
-      className="surface fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-50 mx-auto flex w-[calc(100%-2rem)] items-center justify-between gap-3 rounded-full bg-background/85 py-1.5 pr-1.5 pl-5 md:w-[448px]"
+      className="surface-floating fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-50 mx-auto flex w-[calc(100%-2rem)] items-center justify-between gap-3 rounded-full py-1.5 pr-1.5 pl-5 md:w-[448px]"
       style={{ animation: "step-in 600ms var(--ease-mystic) both" }}
     >
       <span className="text-[0.95rem] text-parchment/90">{t("updateAvailable")}</span>

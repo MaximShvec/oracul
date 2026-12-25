@@ -155,14 +155,6 @@ export function ChatScreen() {
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      const me = await apiFetch("/api/v1/me");
-      if (me.ok) {
-        const body = (await me.json()) as {
-          profile?: { defaultCharacter?: string | null };
-        };
-        const id = body.profile?.defaultCharacter;
-        if (id === "luna" || id === "dante") setCharacter(id);
-      }
       const loaded = await loadRows(useAvatar.getState().characterId);
       if (!cancelled && loaded) setRows(loaded);
       if (!cancelled) {
@@ -192,7 +184,7 @@ export function ChatScreen() {
     return () => {
       cancelled = true;
     };
-  }, [setCharacter]);
+  }, []);
 
   const send = useCallback(
     async (

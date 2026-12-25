@@ -59,6 +59,17 @@ body {
   -webkit-backdrop-filter: blur(14px);
 }
 
+/* Плашка поверх живого экрана: матовое стекло, под которым текст страницы не читается.
+   Префикс -webkit- добавляет сборка: если написать его руками, она выбросит обычное свойство. */
+@utility surface-floating {
+  background: linear-gradient(180deg, rgba(42, 25, 72, 0.93), rgba(20, 14, 40, 0.96));
+  border: 1px solid rgba(201, 162, 75, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(246, 227, 168, 0.12),
+    0 18px 48px -12px rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(24px) saturate(1.3);
+}
+
 @utility btn {
   display: inline-flex;
   align-items: center;
