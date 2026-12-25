@@ -31,15 +31,15 @@ export function downloadImage(blob: Blob, fileName: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
-function pngFile(blob: Blob, fileName: string): File {
-  return new File([blob], `${fileName}.png`, { type: "image/png" });
+function cardFile(blob: Blob, fileName: string): File {
+  return new File([blob], `${fileName}.jpg`, { type: "image/jpeg" });
 }
 
 /** Умеет ли браузер отдать картинку системной панели «Поделиться». */
 export function canShareFiles(): boolean {
   return (
     typeof navigator.canShare === "function" &&
-    navigator.canShare({ files: [pngFile(new Blob(), "probe")] })
+    navigator.canShare({ files: [cardFile(new Blob(), "probe")] })
   );
 }
 
@@ -50,7 +50,7 @@ export function canShareFiles(): boolean {
 export async function shareFile(blob: Blob, fileName: string): Promise<ShareOutcome> {
   if (!canShareFiles()) return "failed";
   try {
-    await navigator.share({ files: [pngFile(blob, fileName)] });
+    await navigator.share({ files: [cardFile(blob, fileName)] });
     return "shared";
   } catch (error) {
     return error instanceof DOMException && error.name === "AbortError"
@@ -59,9 +59,26 @@ export async function shareFile(blob: Blob, fileName: string): Promise<ShareOutc
   }
 }
 
+/** Буфер обмена принимает из картинок только PNG. */
+async function toPng(blob: Blob): Promise<Blob> {
+  const bitmap = await createImageBitmap(blob);
+  const canvas = document.createElement("canvas");
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  canvas.getContext("2d")?.drawImage(bitmap, 0, 0);
+  bitmap.close();
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (png) => (png ? resolve(png) : reject(new Error("png failed"))),
+      "image/png",
+    );
+  });
+}
+
 export async function copyImage(blob: Blob): Promise<boolean> {
   try {
-    await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+    // Обещание, а не готовый файл: Safari требует вызвать write сразу после нажатия.
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": toPng(blob) })]);
     return true;
   } catch {
     return false;

@@ -47,6 +47,13 @@ export async function cardFace(
   return `data:image/png;base64,${png.toString("base64")}`;
 }
 
+/** PNG карточки весит больше мегабайта; JPEG в десять раз легче, на глаз такой же. */
+export async function compressCard(png: ArrayBuffer): Promise<Buffer> {
+  return sharp(png)
+    .jpeg({ quality: 85, chromaSubsampling: "4:4:4", mozjpeg: true })
+    .toBuffer();
+}
+
 export type CardFont = { name: string; data: Buffer; weight: 400; style: "normal" };
 
 let fonts: Promise<CardFont[]> | undefined;

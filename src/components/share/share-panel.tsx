@@ -155,7 +155,7 @@ export function SharePanel({
           disabled={!blob}
           onClick={() => {
             if (!blob) return;
-            downloadImage(blob, `${fileName}.png`);
+            downloadImage(blob, `${fileName}.jpg`);
             setNotice("saved");
             onShared("download");
           }}

@@ -5,7 +5,7 @@ import { loadProfile } from "@/lib/api/profile";
 import { rateLimiter } from "@/lib/api/rate-limit";
 import { withAuth } from "@/lib/api/with-auth";
 import { logger } from "@/lib/log";
-import { cardFonts } from "@/lib/share/assets";
+import { cardFonts, compressCard } from "@/lib/share/assets";
 import { buildShareCard } from "@/lib/share/build";
 import { CARD_HEIGHT, CARD_WIDTH, ShareCard } from "@/lib/share/card";
 import { shareTypes, type ShareType } from "@/lib/share/types";
@@ -41,11 +41,18 @@ export async function GET(
       const card = await buildShareCard({ type, id, userId: user.id, profile, quote });
       if (!card) return errorJson("not_found", "Nothing to share yet.", 404);
       const fonts = await cardFonts();
-      return new ImageResponse(<ShareCard {...card} />, {
+      const image = new ImageResponse(<ShareCard {...card} />, {
         width: CARD_WIDTH,
         height: CARD_HEIGHT,
         fonts,
-        headers: { "Cache-Control": "private, max-age=300" },
+      });
+      const jpeg = await compressCard(await image.arrayBuffer());
+      return new Response(new Uint8Array(jpeg), {
+        headers: {
+          "Content-Type": "image/jpeg",
+          "Content-Length": String(jpeg.length),
+          "Cache-Control": "private, max-age=300",
+        },
       });
     } catch (error) {
       logger.error(
